@@ -57,15 +57,14 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .turnpill{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--panel2);font-size:13px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .turnpill span{overflow:hidden;text-overflow:ellipsis}
 .main{flex:1;display:flex;min-height:0;position:relative}
-.mapwrap{flex:1;position:relative;overflow:auto;background:
-  radial-gradient(circle at 30% 30%,#14324a,transparent 60%),
-  repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 40px),
-  repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 40px),var(--sea);touch-action:pan-x pan-y}
-#map{display:block;width:100%;height:auto;min-width:100%}
-.terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer;transition:fill .25s}
+.mapwrap{flex:1;position:relative;overflow:auto;background:var(--sea);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#map{display:block;width:100%;height:auto;min-width:100%;user-select:none;-webkit-user-select:none}
+.net{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer}
 .terr.free{fill:#d8ccb0}
 .terr.sel{stroke:var(--gold2);stroke-width:3.5}
-.terr.tgt{stroke:#fff;stroke-width:2.6;stroke-dasharray:5 3;animation:dash 1s linear infinite}
+.terr.tgt{stroke:#fff;stroke-width:2.6;stroke-dasharray:5 3}
+.terr.hot{stroke:#fff;stroke-width:3.2}
 .terr.dim{opacity:.45}
 @keyframes dash{to{stroke-dashoffset:-16}}
 .badge circle{stroke:#fff;stroke-width:1.4}
@@ -73,8 +72,9 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .tname{font:600 7px Inter,sans-serif;fill:rgba(10,20,30,.78);text-anchor:middle;pointer-events:none;letter-spacing:.02em}
 .cname{font:800 10px Cinzel,serif;fill:rgba(240,212,138,.55);letter-spacing:.15em;pointer-events:none}
 .sealine{stroke:rgba(255,255,255,.4);stroke-width:1.2;stroke-dasharray:3 3;fill:none}
-.flash{animation:flash .9s ease}
-@keyframes flash{0%{opacity:1}30%{opacity:.35}100%{opacity:1}}
+.badge.flash circle{animation:pop .5s ease}
+@keyframes pop{0%{stroke-width:5;stroke:#f0d48a}100%{stroke-width:1.4;stroke:#fff}}
+.arrow{stroke:#f0d48a;stroke-width:3;fill:none;marker-end:url(#ah);stroke-linecap:round;opacity:.95;pointer-events:none}
 .zoom{position:sticky;left:8px;bottom:8px;float:left;display:flex;flex-direction:column;gap:6px;margin:-100px 0 0 8px;z-index:3}
 .zoombox{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoombox button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(19,33,47,.92)}
@@ -210,7 +210,9 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <div id="game" class="hidden">
   <div class="top">
     <div class="title">FETİH</div>
+    <span class="net" id="netDot" title="Bağlantı"></span>
     <div class="turnpill" id="turnPill"></div>
+    <button class="small" id="soundBtn" title="Ses">🔊</button>
     <button class="small" id="cardsBtn">🂠 <span id="cardCount">0</span></button>
     <button class="small mobonly" id="sideBtn">☰</button>
   </div>
@@ -313,7 +315,7 @@ var watching = false;
 
 var room = null; // {code, version, state}
 var ui = { sel: null, tgt: null, dice: 3, amount: 1, cardsSel: [], zoom: 1, moveN: null, lastLogLen: 0, fortTo: null };
-var channel = null, pollTimer = null, busy = false;
+var channel = null, pollTimer = null;
 
 function toast(msg, info){
   var t = $('toast'); t.textContent = msg; t.className = 'toast' + (info ? ' info' : '');
@@ -329,50 +331,98 @@ async function fetchRoom(code){
   if (r.error) throw r.error;
   return r.data;
 }
-function setRoom(data){
+// Sunucuda onaylı durum + henüz gönderilmemiş (iyimser) eylemler
+var server = null;           // {version, state}
+var queue = [];              // [{a: action}] gönderilmeyi bekleyen eylemler
+var inflight = false, lastRemoteAt = 0, online = true;
+
+function setRoom(data){ // uzaktan gelen durum
   if (!data) return;
-  if (room && room.code === data.code && data.version <= room.version) return;
-  var prev = room && room.state;
+  if (server && room && room.code === data.code && data.version <= server.version) return;
+  lastRemoteAt = Date.now();
+  server = { version: data.version, state: data.state };
+  if (queue.length && room && room.code === data.code) return; // kendi gönderimimiz çakışmayı çözecek
+  var prev = room && room.code === data.code ? room.state : null;
   room = { code: data.code, version: data.version, state: data.state };
   render(prev);
 }
+function setOnline(v){ if (online === v) return; online = v; var d = $('netDot'); if (d) d.style.background = v ? 'var(--ok)' : 'var(--danger)'; }
+
 function subscribe(code){
   if (channel) sb.removeChannel(channel);
-  channel = sb.channel('fetih-' + code)
+  channel = sb.channel('fetih-room-' + code, { config: { broadcast: { self: false, ack: false } } })
+    .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
-      if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state });
-      else refresh();
+      if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
     })
-    .subscribe();
+    .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
   clearInterval(pollTimer);
-  pollTimer = setInterval(refresh, 4000);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  pollTimer = setInterval(function(){
+    // canlı bağlantı varsa seyrek, yoksa sık kontrol
+    var gap = online ? 12000 : 2500;
+    if (Date.now() - lastRemoteAt > gap) refresh();
+  }, 1500);
 }
-async function refresh(){ if (!room) return; try { setRoom(await fetchRoom(room.code)); } catch(e){} }
+document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+async function refresh(){
+  if (!room || inflight || queue.length) return;
+  try { var d = await fetchRoom(room.code); lastRemoteAt = Date.now(); setRoom(d); } catch(e){}
+}
 
-async function act(action){
-  if (!room || busy) return false;
-  busy = true;
+// Eylem: önce ekranda anında uygula, arka planda kaydet
+function act(action){
+  if (!room) return Promise.resolve(false);
+  var next;
+  try { next = E.apply(room.state, pid, action); }
+  catch(err){
+    if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
+    // ekrandaki durum eski olabilir: tazele, bir kez daha dene
+    return fetchRoom(room.code).then(function(d){
+      if (d && d.version !== room.version){ setRoom(d); act._retry = true; try { return act(action); } finally { act._retry = false; } }
+      if (err.message) toast(err.message); return false;
+    }).catch(function(){ if (err.message) toast(err.message); return false; });
+  }
+  queue.push(action);
+  var prev = room.state;
+  room = { code: room.code, version: room.version, state: next };
+  render(prev);
+  flush();
+  return Promise.resolve(true);
+}
+var flushWaiters = [];
+function waitFlush(){ return (!queue.length && !inflight) ? Promise.resolve() : new Promise(function(r){ flushWaiters.push(r); }); }
+async function flush(){
+  if (inflight || !queue.length || !server) return;
+  inflight = true;
+  var snapshot = room.state, n = queue.length, base = room.version;
   try {
-    for (var attempt = 0; attempt < 6; attempt++){
-      var next;
-      try { next = E.apply(room.state, pid, action); }
-      catch(err){
-        if (attempt === 0){ // durum eski olabilir: tazele ve bir kez daha dene
-          var fr = await fetchRoom(room.code).catch(function(){ return null; });
-          if (fr && fr.version !== room.version){ var p0 = room.state; room = { code: fr.code, version: fr.version, state: fr.state }; render(p0); continue; }
-        }
-        if (err.message) toast(err.message); return false;
-      }
-      var r = await sb.rpc('fetih_save', { p_code: room.code, p_version: room.version, p_state: next });
-      if (r.error){ toast('Bağlantı hatası: ' + r.error.message); return false; }
-      if (r.data){ var prev = room.state; room = { code: room.code, version: r.data, state: next }; render(prev); return true; }
-      var fresh = await fetchRoom(room.code); // başka biri önce yazdı
-      if (fresh){ var pv = room.state; room = { code: fresh.code, version: fresh.version, state: fresh.state }; render(pv); }
+    var r = await sb.rpc('fetih_save', { p_code: room.code, p_version: base, p_state: snapshot });
+    if (r.error) throw r.error;
+    if (r.data){
+      server = { version: r.data, state: snapshot };
+      queue.splice(0, n);
+      room.version = r.data;
+      setOnline(true);
+      if (channel) channel.send({ type: 'broadcast', event: 'state', payload: { version: r.data, state: snapshot } });
+    } else {
+      // biri bizden önce yazdı: güncel durumu al, bekleyen eylemleri onun üzerine tekrar uygula
+      var fresh = await fetchRoom(room.code);
+      server = { version: fresh.version, state: fresh.state };
+      var st = fresh.state, kept = [];
+      queue.forEach(function(a){ try { st = E.apply(st, pid, a); kept.push(a); } catch(e){} });
+      if (kept.length < queue.length) toast('Durum güncellendi, son hamlen geçersiz kaldı.');
+      queue = kept;
+      var pv = room.state; room = { code: room.code, version: fresh.version, state: st }; render(pv);
     }
-    toast('Çakışma oldu, tekrar dene.');
-    return false;
-  } finally { busy = false; }
+  } catch(e){
+    setOnline(false);
+    toast('Bağlantı zayıf, tekrar deneniyor…');
+    await new Promise(function(res){ setTimeout(res, 1500); });
+  } finally {
+    inflight = false;
+  }
+  if (queue.length) flush();
+  else { var w = flushWaiters; flushWaiters = []; w.forEach(function(f){ f(); }); }
 }
 
 async function createRoom(){
@@ -393,7 +443,7 @@ async function goRoom(code){
   var data;
   try { data = await fetchRoom(code); } catch(e){ toast('Bağlantı hatası'); show('home'); return; }
   if (!data){ toast('Oda bulunamadı: ' + code); history.replaceState(null, '', location.pathname); show('home'); return; }
-  room = null; setRoom(data); subscribe(code);
+  room = null; server = null; queue = []; setRoom(data); subscribe(code);
 }
 
 // ---------- Ekranlar ----------
@@ -453,7 +503,7 @@ function renderSeat(st){
 }
 
 // ---------- Harita ----------
-var mapBuilt = false, terrEls = {}, badgeEls = {};
+var mapBuilt = false, terrEls = {}, badgeEls = {}, cache = {}, arrowEl = null, lastPlayersKey = '', lastLogKey = '';
 var CONT_LABEL = { na: [40, 395], sa: [345, 560], eu: [520, 40], af: [440, 520], as: [690, 345], au: [785, 585] };
 function buildMap(){
   var s = $('map');
@@ -478,6 +528,9 @@ function buildMap(){
     gB.appendChild(b); badgeEls[id] = { g: b, c: ci, t: tx };
   });
   s.appendChild(gT); s.appendChild(gN); s.appendChild(gB);
+  var defs = svg('defs', {}); var mk = svg('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto' });
+  mk.appendChild(svg('path', { d: 'M0,0L10,5L0,10z', fill: '#f0d48a' })); defs.appendChild(mk); s.insertBefore(defs, s.firstChild);
+  arrowEl = svg('path', { class: 'arrow', d: '' }); s.appendChild(arrowEl);
   mapBuilt = true;
 }
 function shade(hex, f){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
@@ -487,7 +540,15 @@ function applyZoom(){ $('map').style.width = (100 * ui.zoom) + '%'; }
 function myTurn(st){ return (st.phase === 'claim' || st.phase === 'place' || st.phase === 'play') && st.players[st.turn] && st.players[st.turn].id === pid; }
 
 function onTerr(id){
-  var st = room.state, mi = myIdx(); if (!myTurn(st)) { refresh(); if (st.phase !== 'over') toast('Sıra ' + st.players[st.turn].name + ' oyuncusunda', true); return; }
+  var st = room.state, mi = myIdx();
+  if (!myTurn(st)){
+    if (onTerr._r || queue.length){ if (st.phase !== 'over') toast('Sıra ' + st.players[st.turn].name + ' oyuncusunda', true); return; }
+    fetchRoom(room.code).then(function(d){
+      if (d && d.version !== room.version) setRoom(d);
+      onTerr._r = true; try { onTerr(id); } finally { onTerr._r = false; }
+    }).catch(function(){});
+    return;
+  }
   if (st.phase === 'claim') return act({ type: 'claim', t: id });
   if (st.phase === 'place') return act({ type: 'place', t: id });
   if (st.stage === 'reinforce'){
@@ -524,25 +585,43 @@ function renderGame(st, mi, prev){
   if (ui.sel && st.stage === 'attack') M.territories[ui.sel].adj.forEach(function(a){ if (st.owner[a] !== mi) hl[a] = 1; });
   if (ui.sel && st.stage === 'fortify') M.order.forEach(function(t){ if (E.connected(st, mi, ui.sel, t)) hl[t] = 1; });
 
+  // sadece değişen bölgeleri güncelle (akıcılık için)
   M.order.forEach(function(id){
-    var p = terrEls[id], o = st.owner ? st.owner[id] : null;
-    var cls = 'terr';
-    if (o == null) { cls += ' free'; p.style.fill = ''; }
-    else p.style.fill = shade(hex(st, o), 1);
+    var o = st.owner ? st.owner[id] : null;
+    var col = o == null ? '' : hex(st, o);
+    var cls = 'terr' + (o == null ? ' free' : '');
     if (ui.sel === id) cls += ' sel';
-    if (ui.tgt === id || (hl[id] && !ui.tgt)) cls += ' tgt';
-    if (ui.sel && !hl[id] && ui.sel !== id) cls += ' dim';
-    p.setAttribute('class', cls);
-    var b = badgeEls[id];
-    if (o == null){ b.g.style.display = 'none'; }
-    else {
-      b.g.style.display = '';
-      b.c.setAttribute('fill', shade(hex(st, o), .55));
-      b.t.textContent = st.armies[id];
-      b.c.setAttribute('r', st.armies[id] >= 100 ? 12 : st.armies[id] >= 10 ? 10.5 : 9.5);
-      if (prev && prev.armies && prev.armies[id] !== st.armies[id]){ b.g.classList.remove('flash'); void b.g.getBBox; b.g.classList.add('flash'); }
+    else if (ui.tgt === id) cls += ' hot';
+    else if (hl[id] && !ui.tgt) cls += ' tgt';
+    else if (ui.sel) cls += ' dim';
+    var n = o == null ? 0 : st.armies[id];
+    var c = cache[id] || (cache[id] = {});
+    if (c.col !== col){ terrEls[id].style.fill = col ? shade(col, 1) : ''; badgeEls[id].c.setAttribute('fill', col ? shade(col, .55) : '#000'); badgeEls[id].g.style.display = col ? '' : 'none'; c.col = col; }
+    if (c.cls !== cls){ terrEls[id].setAttribute('class', cls); c.cls = cls; }
+    if (c.n !== n){
+      var b = badgeEls[id];
+      b.t.textContent = n;
+      b.c.setAttribute('r', n >= 100 ? 12 : n >= 10 ? 10.5 : 9.5);
+      if (c.n != null && col){ b.g.classList.remove('flash'); void b.g.getBoundingClientRect(); b.g.classList.add('flash'); }
+      c.n = n;
     }
   });
+  // son saldırı oku (herkes görür)
+  var lr = st.phase === 'play' ? st.lastRoll : null;
+  var ak = lr ? lr.from + '>' + lr.to : '';
+  if (cache.arrow !== ak){
+    cache.arrow = ak;
+    if (lr){
+      var A = M.territories[lr.from], B = M.territories[lr.to];
+      var dx = B.lx - A.lx, dy = B.ly - A.ly, L = Math.sqrt(dx*dx + dy*dy) || 1;
+      if (L > 400){ arrowEl.setAttribute('d', ''); } else {
+        var x1 = A.lx + dx / L * 11, y1 = A.ly + dy / L * 11, x2 = B.lx - dx / L * 13, y2 = B.ly - dy / L * 13;
+        var mx = (x1 + x2) / 2 - dy * .18, my = (y1 + y2) / 2 + dx * .18;
+        arrowEl.setAttribute('d', 'M' + x1 + ',' + y1 + 'Q' + mx + ',' + my + ' ' + x2 + ',' + y2);
+      }
+    } else arrowEl.setAttribute('d', '');
+  }
+  if (prev && st.lastRoll && (!prev.lastRoll || JSON.stringify(prev.lastRoll) !== JSON.stringify(st.lastRoll))) sfx('dice');
 
   // üst bilgi
   $('sideCode').textContent = room.code;
@@ -560,12 +639,24 @@ function renderGame(st, mi, prev){
   renderBottom(st, mi);
   if (!$('drawer').classList.contains('hidden')) renderDrawer(st, mi);
   renderWinner(st);
-  if (prev && prev.turn !== st.turn && myTurn(st) && st.phase === 'play'){ toast('Sıra sende! Takviye: ' + st.reinforcements, true); try { navigator.vibrate && navigator.vibrate(120); } catch(e){} }
+  var turnKey = st.phase + ':' + st.turn + ':' + (st.turnCount || 0);
+  if (prev && cache.turnKey && cache.turnKey !== turnKey && myTurn(st)){
+    if (st.phase === 'play') toast('Sıra sende! Takviye: ' + st.reinforcements, true);
+    sfx('turn'); try { navigator.vibrate && navigator.vibrate([80, 60, 120]); } catch(e){}
+  }
+  cache.turnKey = turnKey;
+  document.title = (myTurn(st) ? '🔔 Sıra sende — ' : '') + 'FETİH';
+  // fethedilen bölgeyi otomatik saldırı kaynağı yap
+  if (prev && prev.stage === 'occupy' && st.stage === 'attack' && myTurn(st) && prev.pending && st.armies[prev.pending.to] >= 2 && !ui.sel){
+    ui.sel = prev.pending.to; ui.tgt = null; renderGame(st, mi);
+  }
 }
 
 function totals(st, i){ var a = 0, t = 0; for (var k in st.owner) if (st.owner[k] === i){ t++; a += st.armies[k]; } return { t: t, a: a }; }
 
 function renderPlayers(st){
+  var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.color, p.alive, p.cards.length, t.t, t.a]; })]);
+  if (key === lastPlayersKey) return; lastPlayersKey = key;
   var box = $('players'); box.innerHTML = '';
   st.players.forEach(function(p, i){
     var tt = totals(st, i);
@@ -582,6 +673,8 @@ function renderPlayers(st){
   }
 }
 function renderLog(st){
+  var lk = st.log.length + ':' + (st.log.length ? st.log[st.log.length - 1].t : 0);
+  if (lk === lastLogKey) return; lastLogKey = lk;
   var box = $('log'); box.innerHTML = '';
   st.log.slice(-40).reverse().forEach(function(l){ box.appendChild(el('div', { text: l.m })); });
 }
@@ -745,6 +838,50 @@ function renderWinner(st){
   w.classList.remove('hidden');
 }
 
+// ---------- Ses ----------
+var soundOn = store('fetih_sound') !== '0', actx = null;
+function sfx(kind){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var t0 = actx.currentTime;
+    var seq = kind === 'turn' ? [[660, 0, .12], [880, .13, .18]] : [[220, 0, .04], [300, .05, .04], [180, .1, .05]];
+    seq.forEach(function(n){
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'turn' ? 'sine' : 'square'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(kind === 'turn' ? .18 : .05, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + n[2]);
+      o.connect(g); g.connect(actx.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + .02);
+    });
+  } catch(e){}
+}
+function updSoundBtn(){ $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
+$('soundBtn').onclick = function(){ soundOn = !soundOn; store('fetih_sound', soundOn ? '1' : '0'); updSoundBtn(); if (soundOn) sfx('turn'); };
+updSoundBtn();
+
+// ---------- İki parmakla yakınlaştırma ----------
+(function(){
+  var w = $('mapwrap'), start = null, raf = 0;
+  function dist(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx*dx + dy*dy); }
+  w.addEventListener('touchstart', function(e){
+    if (e.touches.length === 2){
+      var r = w.getBoundingClientRect();
+      var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+      start = { d: dist(e.touches), z: ui.zoom, cx: cx, cy: cy, fx: (w.scrollLeft + cx) / w.scrollWidth, fy: (w.scrollTop + cy) / Math.max(1, w.scrollHeight) };
+    }
+  }, { passive: true });
+  w.addEventListener('touchmove', function(e){
+    if (!start || e.touches.length !== 2) return;
+    e.preventDefault();
+    var z = Math.max(1, Math.min(4, start.z * dist(e.touches) / start.d));
+    if (raf) return;
+    raf = requestAnimationFrame(function(){
+      raf = 0; ui.zoom = z; applyZoom();
+      w.scrollLeft = start.fx * w.scrollWidth - start.cx; w.scrollTop = start.fy * w.scrollHeight - start.cy;
+    });
+  }, { passive: false });
+  w.addEventListener('touchend', function(e){ if (e.touches.length < 2) start = null; }, { passive: true });
+})();
+
 // ---------- Olaylar ----------
 $('createBtn').onclick = createRoom;
 $('joinBtn').onclick = function(){
@@ -755,7 +892,7 @@ $('joinRoomBtn').onclick = function(){
   var n = $('nameIn2').value.trim(); if (!n) return toast('Adını yaz');
   myName = n; store('fetih_name', n); act({ type: 'join', name: n });
 };
-$('leaveBtn').onclick = async function(){ if (!confirm('Odadan çıkılsın mı?')) return; await act({ type: 'leave' }); location.href = location.pathname; };
+$('leaveBtn').onclick = async function(){ if (!confirm('Odadan çıkılsın mı?')) return; await act({ type: 'leave' }); await waitFlush(); location.href = location.pathname; };
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('shareBtn').onclick = function(){
   var url = location.origin + location.pathname + '?oda=' + room.code;
