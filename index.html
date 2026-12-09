@@ -73,6 +73,10 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .cname{font:800 10px Cinzel,serif;fill:rgba(240,212,138,.55);letter-spacing:.15em;pointer-events:none}
 .sealine{stroke:rgba(255,255,255,.4);stroke-width:1.2;stroke-dasharray:3 3;fill:none}
 .badge.flash circle{animation:pop .5s ease}
+@keyframes conq{0%{opacity:.25}35%{opacity:1}55%{opacity:.55}100%{opacity:1}}
+.dice.anim .die{animation:roll .45s cubic-bezier(.3,1.6,.5,1)}
+.dice.anim .die:nth-child(2){animation-delay:.05s}.dice.anim .die:nth-child(3){animation-delay:.1s}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.4);opacity:0}100%{transform:none;opacity:1}}
 @keyframes pop{0%{stroke-width:5;stroke:#f0d48a}100%{stroke-width:1.4;stroke:#fff}}
 .arrow{stroke:#f0d48a;stroke-width:3;fill:none;marker-end:url(#ah);stroke-linecap:round;opacity:.95;pointer-events:none}
 .zoom{position:sticky;left:8px;bottom:8px;float:left;display:flex;flex-direction:column;gap:6px;margin:-100px 0 0 8px;z-index:3}
@@ -88,6 +92,23 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .pl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl .st{color:var(--muted);font-size:12px;white-space:nowrap}
 .log{flex:1;overflow:auto;padding:0 12px 12px;font-size:12.5px;line-height:1.45}
+.tabs{display:flex;gap:4px;padding:8px 10px 6px;border-top:1px solid var(--line);margin-top:6px}
+.tabs button{flex:1;padding:7px;font-size:12.5px;background:transparent;border-color:transparent;color:var(--muted)}
+.tabs button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+.badge2{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;margin-left:3px}
+#chatBtn .badge2{position:absolute;top:-6px;right:-6px;margin:0}
+.chatwrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.chatlist{flex:1;overflow:auto;padding:4px 12px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.msg{line-height:1.35;word-wrap:break-word}
+.msg b{font-weight:700;margin-right:5px}
+.msg .tm{color:var(--muted);font-size:10.5px;margin-left:5px}
+.msg.sys{color:var(--muted);font-size:12px;font-style:italic}
+.quick{display:flex;gap:5px;padding:4px 10px;overflow-x:auto;scrollbar-width:none}
+.quick button{white-space:nowrap;font-size:12px;padding:5px 9px;border-radius:999px}
+.chatform{display:flex;gap:6px;padding:6px 10px 10px}
+.chatform input{padding:9px 11px}
+.chatform button{padding:0 14px}
+.bubble .txt{max-width:62vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .log div{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);color:#c7d3de}
 
 .bottom{background:var(--panel);border-top:1px solid var(--line);padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
@@ -124,6 +145,10 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 .winner{position:fixed;inset:0;background:rgba(5,10,15,.75);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 .winner .inner{text-align:center;background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:28px;max-width:420px}
 .mobonly{display:none}
+.lvl{min-width:56px}
+.lvl.lv-kolay{color:#7ee0a1;border-color:#2f6b45}
+.lvl.lv-orta{color:var(--gold2);border-color:#7a6430}
+.lvl.lv-zor{color:#ff9b91;border-color:#6b2f2f}
 .emojibar{position:fixed;top:56px;right:10px;z-index:45;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .emojibar button{font-size:22px;padding:4px 6px;background:transparent;border:0}
 .bubbles{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:44;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
@@ -242,6 +267,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
     <div class="title">FETİH</div>
     <span class="net" id="netDot" title="Bağlantı"></span>
     <div class="turnpill" id="turnPill"></div>
+    <button class="small" id="chatBtn" title="Sohbet" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
     <button class="small" id="emojiBtn" title="Tepki">😀</button>
     <button class="small" id="soundBtn" title="Ses">🔊</button>
     <button class="small" id="cardsBtn">🂠 <span id="cardCount">0</span></button>
@@ -262,8 +288,13 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
       <h4>Komutanlar</h4>
       <div class="players" id="players"></div>
       <div class="row" style="padding:6px 12px" id="hostTools"></div>
-      <h4>Savaş günlüğü</h4>
-      <div class="log" id="log"></div>
+      <div class="tabs"><button id="tabChat" class="on">💬 Sohbet <span class="badge2 hidden" id="chatBadge2"></span></button><button id="tabLog">📜 Günlük</button></div>
+      <div class="chatwrap" id="chatWrap">
+        <div class="chatlist" id="chatList"></div>
+        <div class="quick" id="quick"></div>
+        <form class="chatform" id="chatForm"><input id="chatIn" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button class="primary" type="submit">➤</button></form>
+      </div>
+      <div class="log hidden" id="log"></div>
     </aside>
   </div>
   <div class="bottom" id="bottom"></div>
@@ -308,6 +339,13 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
       <li>Bir oyuncuyu elersen tüm kartlarını alırsın; 6+ kart olursa hemen takas edip orduları yerleştirirsin.</li>
       <li><i>Dünya Hakimiyeti</i>: tüm rakipleri yok eden kazanır.</li>
       <li><i>Gizli Görev</i>: herkese gizli bir görev verilir; görevini ilk tamamlayan kazanır.</li>
+    </ul>
+    <b>Online özellikler</b>
+    <ul>
+      <li><b>Bilgisayar oyuncu:</b> lobide kurucu bot ekler; bot satırındaki seviye butonuna dokunarak Kolay / Orta / Zor seçilir.</li>
+      <li><b>Tur süresi:</b> seçilirse süre dolunca tur otomatik tamamlanır (takviyeler dağıtılır, sıra geçer).</li>
+      <li><b>Sohbet ve emoji:</b> 💬 ile yazışın, 😀 ile anlık tepki gönderin.</li>
+      <li>Bağlantısı kopan oyuncu aynı linke girip "Bu benim" diyerek devam eder; kurucu gerekirse sırayı atlayabilir.</li>
     </ul>
     <p class="muted" style="font-size:12.5px">Online kolaylık: savunan zar sayısı otomatik en yüksek seçilir. "Sonuna kadar" butonu bölge düşene ya da ordun 1'e inene kadar arka arkaya zar atar.</p>
     <button class="primary" style="width:100%" id="rulesClose">Anladım</button>
@@ -386,6 +424,8 @@ function subscribe(code){
   if (channel) sb.removeChannel(channel);
   channel = sb.channel('fetih-room-' + code, { config: { broadcast: { self: false, ack: false } } })
     .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
+    .on('broadcast', { event: 'chat' }, function(m){ var p = m.payload; if (p && p.id && typeof p.body === 'string') addMsg({ id: p.id, name: String(p.name).slice(0, 20), color: p.color, body: p.body.slice(0, 200), created_at: p.created_at }); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
     .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1) { showBubble(String(p.n).slice(0, 16), p.c, p.e); sfx('pop'); } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
       if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
@@ -480,7 +520,7 @@ async function goRoom(code){
   var data;
   try { data = await fetchRoom(code); } catch(e){ toast('Bağlantı hatası'); show('home'); return; }
   if (!data){ toast('Oda bulunamadı: ' + code); history.replaceState(null, '', location.pathname); show('home'); return; }
-  room = null; server = null; queue = []; setRoom(data); subscribe(code);
+  room = null; server = null; queue = []; setRoom(data); subscribe(code); loadChat(code);
 }
 
 // ---------- Ekranlar ----------
@@ -504,6 +544,11 @@ function renderLobby(st, mi){
   st.players.forEach(function(p){
     var li = el('li', null, [ el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }), el('span', { text: (p.bot ? '🤖 ' : '') + p.name, style: 'flex:1' }) ]);
     if (p.id === st.hostId) li.appendChild(el('span', { class: 'muted', text: 'kurucu', style: 'font-size:12px' }));
+    if (p.bot){
+      var LV = { kolay: 'Kolay', orta: 'Orta', zor: 'Zor' }, nextLv = { kolay: 'orta', orta: 'zor', zor: 'kolay' };
+      var lvb = el('button', { class: 'small lvl lv-' + (p.level || 'orta'), text: LV[p.level || 'orta'], title: 'Zorluk', onclick: function(){ act({ type: 'botLevel', id: p.id, level: nextLv[p.level || 'orta'] }); } });
+      lvb.disabled = !host; li.appendChild(lvb);
+    }
     if (p.id === pid) li.appendChild(el('span', { text: '(sen)', style: 'font-size:12px;color:var(--gold2)' }));
     if (host && p.id !== pid) li.appendChild(el('button', { class: 'small', text: 'Çıkar', onclick: function(){ act({ type: 'kick', id: p.id }); } }));
     ul.appendChild(li);
@@ -635,7 +680,9 @@ function renderGame(st, mi, prev){
     else if (ui.sel) cls += ' dim';
     var n = o == null ? 0 : st.armies[id];
     var c = cache[id] || (cache[id] = {});
-    if (c.col !== col){ terrEls[id].style.fill = col ? shade(col, 1) : ''; badgeEls[id].c.setAttribute('fill', col ? shade(col, .55) : '#000'); badgeEls[id].g.style.display = col ? '' : 'none'; c.col = col; }
+    if (c.col !== col){
+      if (c.col && col && prev){ var pe = terrEls[id]; pe.style.animation = 'none'; void pe.getBoundingClientRect(); pe.style.animation = 'conq .9s ease'; }
+      terrEls[id].style.fill = col ? shade(col, 1) : ''; badgeEls[id].c.setAttribute('fill', col ? shade(col, .55) : '#000'); badgeEls[id].g.style.display = col ? '' : 'none'; c.col = col; }
     if (c.cls !== cls){ terrEls[id].setAttribute('class', cls); c.cls = cls; }
     if (c.n !== n){
       var b = badgeEls[id];
@@ -706,7 +753,7 @@ function renderPlayers(st){
     var row = el('div', { class: 'pl' + (i === st.turn && st.phase !== 'over' ? ' cur' : '') + (!p.alive ? ' dead' : '') }, [
       el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }),
       (function(){
-        var nm = el('span', { class: 'nm' }, [ (p.bot ? '🤖 ' : '') + p.name + (p.id === pid ? ' (sen)' : '') ]);
+        var nm = el('span', { class: 'nm' }, [ (p.bot ? '🤖 ' : '') + p.name + (p.id === pid ? ' (sen)' : '') + (p.bot ? ' · ' + ({ kolay: 'Kolay', orta: 'Orta', zor: 'Zor' })[p.level || 'orta'] : '') ]);
         if (st.owner && p.alive && !p.neutral && st.phase === 'play'){
           var cb = E.continentBonus(st, i);
           nm.appendChild(el('small', { text: '+' + E.calcReinforcements(st, i) + ' takviye/tur' }));
@@ -741,8 +788,9 @@ function rollBox(st){
   var box = el('div', { class: 'rollbox' });
   var who = st.players[r.by] ? st.players[r.by].name : '';
   box.appendChild(el('span', { text: who + ': ' + M.territories[r.from].name + ' → ' + M.territories[r.to].name }));
-  var d1 = el('div', { class: 'dice' }); r.a.forEach(function(v, i){ var lose = i < r.d.length ? v <= r.d[i] : false; d1.appendChild(el('div', { class: 'die a' + (lose ? ' lose' : ''), text: v })); });
-  var d2 = el('div', { class: 'dice' }); r.d.forEach(function(v, i){ var lose = i < r.a.length ? r.a[i] > v : false; d2.appendChild(el('div', { class: 'die d' + (lose ? ' lose' : ''), text: v })); });
+  var rk = JSON.stringify(r), fresh = cache.rollKey !== rk; cache.rollKey = rk;
+  var d1 = el('div', { class: 'dice' + (fresh ? ' anim' : '') }); r.a.forEach(function(v, i){ var lose = i < r.d.length ? v <= r.d[i] : false; d1.appendChild(el('div', { class: 'die a' + (lose ? ' lose' : ''), text: v })); });
+  var d2 = el('div', { class: 'dice' + (fresh ? ' anim' : '') }); r.d.forEach(function(v, i){ var lose = i < r.a.length ? r.a[i] > v : false; d2.appendChild(el('div', { class: 'die d' + (lose ? ' lose' : ''), text: v })); });
   box.appendChild(d1); box.appendChild(el('span', { class: 'muted', text: 'vs' })); box.appendChild(d2);
   box.appendChild(el('span', { class: 'muted', text: (r.rolls > 1 ? r.rolls + ' atış · ' : '') + 'kayıp ' + (r.lostA != null ? r.lostA : r.al) + ' / ' + (r.lostD != null ? r.lostD : r.dl) }));
   return box;
@@ -954,8 +1002,10 @@ setInterval(tickTimer, 1000);
 // ---------- Emoji tepkileri ----------
 var EMOJIS = ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'];
 var lastEmojiAt = 0;
-function showBubble(name, color, e){
-  var b = el('div', { class: 'bubble' }, [ el('span', { class: 'e', text: e }), el('span', { class: 'dot', style: 'background:' + E.colorOf(color).hex }), el('span', { text: name }) ]);
+function showBubble(name, color, e, txt){
+  var kids = [ el('span', { class: 'e', text: e, style: txt ? 'font-size:16px' : '' }), el('span', { class: 'dot', style: 'background:' + E.colorOf(color).hex }), el('b', { text: name }) ];
+  if (txt) kids.push(el('span', { class: 'txt', text: txt }));
+  var b = el('div', { class: 'bubble' }, kids);
   $('bubbles').appendChild(b);
   setTimeout(function(){ b.remove(); }, 3300);
   while ($('bubbles').children.length > 4) $('bubbles').firstChild.remove();
@@ -971,6 +1021,71 @@ EMOJIS.forEach(function(e){
   } }));
 });
 $('emojiBtn').onclick = function(){ $('emojiBar').classList.toggle('hidden'); };
+
+// ---------- Sohbet ----------
+var chat = { msgs: [], ids: {}, unread: 0, tab: 'chat', code: null, lastSent: 0 };
+var QUICK = ['Hadi sıra sende 😴', 'Ateşkes? 🤝', 'Bu zar hileli 😂', 'İntikamım acı olacak 😈', 'GG 👏'];
+QUICK.forEach(function(q){ $('quick').appendChild(el('button', { text: q, type: 'button', onclick: function(){ sendChat(q); } })); });
+function chatVisible(){
+  if (chat.tab !== 'chat' || $('game').classList.contains('hidden')) return false;
+  return window.innerWidth > 860 || $('side').classList.contains('open');
+}
+function setUnread(n){
+  chat.unread = n;
+  [$('chatBadge'), $('chatBadge2')].forEach(function(b){ b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', !n); });
+}
+function fmtTime(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function addMsg(m, quiet){
+  if (!m || chat.ids[m.id]) return;
+  chat.ids[m.id] = 1; chat.msgs.push(m);
+  chat.msgs.sort(function(a, b){ return a.id - b.id; });
+  if (chat.msgs.length > 150) chat.msgs.shift();
+  renderChat();
+  if (!quiet){
+    var mine = room && myIdx() >= 0 && room.state.players[myIdx()].name === m.name;
+    if (!mine && !chatVisible()){ setUnread(chat.unread + 1); showBubble(m.name, m.color, '💬', m.body); sfx('pop'); }
+  }
+}
+function renderChat(){
+  var box = $('chatList'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  box.innerHTML = '';
+  if (!chat.msgs.length) box.appendChild(el('div', { class: 'msg sys', text: 'Henüz mesaj yok. İlk lafı sen sok 😏' }));
+  chat.msgs.forEach(function(m){
+    box.appendChild(el('div', { class: 'msg' }, [ el('b', { text: m.name, style: 'color:' + E.colorOf(m.color).hex }), m.body, el('span', { class: 'tm', text: fmtTime(m.created_at) }) ]));
+  });
+  if (atBottom || chat.forceBottom){ box.scrollTop = box.scrollHeight; chat.forceBottom = false; }
+}
+async function loadChat(code){
+  chat = { msgs: [], ids: {}, unread: 0, tab: chat.tab, code: code, lastSent: 0, forceBottom: true };
+  setUnread(0); renderChat();
+  try {
+    var r = await sb.from('fetih_chat').select('id,name,color,body,created_at').eq('code', code).order('id', { ascending: false }).limit(60);
+    if (!r.error && r.data){ chat.forceBottom = true; r.data.reverse().forEach(function(m){ addMsg(m, true); }); }
+  } catch(e){}
+}
+async function sendChat(text){
+  text = String(text || '').trim().slice(0, 200);
+  if (!text || !room) return;
+  var mi = myIdx(); if (mi < 0) return toast('İzleyiciler mesaj yazamaz');
+  if (Date.now() - chat.lastSent < 800) return;
+  chat.lastSent = Date.now();
+  var me = room.state.players[mi];
+  var r = await sb.from('fetih_chat').insert({ code: room.code, name: me.name.slice(0, 20), color: me.color, body: text }).select('id,name,color,body,created_at').single();
+  if (r.error){ toast('Mesaj gönderilemedi'); return; }
+  chat.forceBottom = true;
+  addMsg(r.data, true);
+  if (channel) channel.send({ type: 'broadcast', event: 'chat', payload: r.data });
+}
+function setTab(t){
+  chat.tab = t;
+  $('tabChat').classList.toggle('on', t === 'chat'); $('tabLog').classList.toggle('on', t === 'log');
+  $('chatWrap').classList.toggle('hidden', t !== 'chat'); $('log').classList.toggle('hidden', t !== 'log');
+  if (t === 'chat'){ setUnread(0); chat.forceBottom = true; renderChat(); }
+}
+$('tabChat').onclick = function(){ setTab('chat'); };
+$('tabLog').onclick = function(){ setTab('log'); };
+$('chatForm').onsubmit = function(e){ e.preventDefault(); var v = $('chatIn').value; $('chatIn').value = ''; sendChat(v); };
+$('chatBtn').onclick = function(){ setTab('chat'); if (window.innerWidth <= 860) $('side').classList.add('open'); setTimeout(function(){ if (window.innerWidth > 860) $('chatIn').focus(); }, 50); };
 
 // ---------- Ses ----------
 var soundOn = store('fetih_sound') !== '0', actx = null;
@@ -1044,7 +1159,7 @@ $('cardsBtn').onclick = openDrawer;
 $('drawerClose').onclick = function(){ $('drawer').classList.add('hidden'); };
 $('drawer').onclick = function(e){ if (e.target === $('drawer')) $('drawer').classList.add('hidden'); };
 $('tradeBtn').onclick = doTrade;
-$('sideBtn').onclick = function(){ $('side').classList.add('open'); };
+$('sideBtn').onclick = function(){ $('side').classList.add('open'); if (chat.tab === 'chat') setUnread(0); };
 $('sideClose').onclick = function(){ $('side').classList.remove('open'); };
 document.querySelectorAll('[data-rules]').forEach(function(b){ b.onclick = function(){ $('rules').classList.remove('hidden'); }; });
 $('rulesClose').onclick = function(){ $('rules').classList.add('hidden'); };

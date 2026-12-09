@@ -350,8 +350,14 @@
         var bc = COLORS.filter(function (c) { return usedC.indexOf(c.key) === -1; })[0].key;
         var usedN = st.players.map(function (p) { return p.name; });
         var bn = BOT_NAMES.filter(function (n) { return usedN.indexOf(n) === -1; })[0] || ('Bot ' + st.players.length);
-        st.players.push({ id: 'bot_' + Math.random().toString(36).slice(2, 9), name: bn, color: bc, alive: true, cards: [], bot: true });
+        st.players.push({ id: 'bot_' + Math.random().toString(36).slice(2, 9), name: bn, color: bc, alive: true, cards: [], bot: true, level: a.level || 'orta' });
         log(st, bn + ' (bilgisayar) odaya eklendi.');
+        return st;
+      }
+      case 'botLevel': {
+        need(st.phase === 'lobby' && isHost, 'Sadece kurucu');
+        need(['kolay', 'orta', 'zor'].indexOf(a.level) !== -1, '');
+        st.players.forEach(function (p) { if (p.id === a.id && p.bot) p.level = a.level; });
         return st;
       }
       case 'settings': {
@@ -377,7 +383,7 @@
       }
       case 'newGame': {
         need(isHost && st.phase === 'over', 'Sadece kurucu');
-        var keep = st.players.filter(function (p) { return !p.neutral; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [], bot: p.bot }; });
+        var keep = st.players.filter(function (p) { return !p.neutral; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [], bot: p.bot, level: p.level }; });
         var fresh = { v: 1, phase: 'lobby', hostId: st.hostId, settings: st.settings, players: keep, log: [], created: Date.now() };
         log(fresh, 'Yeni oyun için lobiye dönüldü.');
         return fresh;
