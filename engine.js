@@ -15,6 +15,7 @@
   var START_ARMIES = { 2: 40, 3: 35, 4: 30, 5: 25, 6: 20 };
   var TRADE_VALUES = [4, 6, 8, 10, 12, 15];
   var SYMBOLS = ['Piyade', 'Süvari', 'Topçu', 'Joker'];
+  var BOT_NAMES = ['Bot Kartal', 'Bot Aslan', 'Bot Kurt', 'Bot Şahin', 'Bot Pars'];
 
   function rnd(n) { return Math.floor(Math.random() * n); }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -61,7 +62,7 @@
   function newRoom(hostId, hostName) {
     return {
       v: 1, phase: 'lobby', hostId: hostId,
-      settings: { mode: 'classic', setup: 'manual' },
+      settings: { mode: 'classic', setup: 'manual', turnTime: 0 },
       players: [{ id: hostId, name: hostName, color: COLORS[0].key, alive: true, cards: [] }],
       log: [], created: Date.now()
     };
@@ -101,6 +102,7 @@
 
   function startTurn(st, idx) {
     st.turn = idx;
+    st.turnStarted = Date.now();
     st.stage = 'reinforce';
     st.midTurn = false;
     st.conquered = false;
@@ -144,6 +146,8 @@
     }
     st.owner = {}; st.armies = {};
     st.tradeCount = 0;
+    st.stats = st.players.map(function () { return { rolls: 0, conq: 0, kill: 0, lost: 0, elim: 0, trades: 0 }; });
+    st.turnStarted = Date.now();
     st.deck = shuffle(MAP.order.concat(['joker1', 'joker2']));
     st.discard = [];
     st.winner = null;
@@ -247,6 +251,7 @@
     var al = 0, dl = 0;
     for (var i = 0; i < Math.min(ad, dd); i++) { if (a[i] > d[i]) dl++; else al++; }
     st.armies[from] -= al; st.armies[to] -= dl;
+    if (st.stats) { var sa = st.stats[me], sd = st.stats[st.owner[to]]; sa.rolls++; sa.kill += dl; sa.lost += al; if (sd) { sd.kill += al; sd.lost += dl; } }
     st.lastRoll = { from: from, to: to, a: a, d: d, al: al, dl: dl, by: me, def: st.owner[to] };
     if (st.armies[to] <= 0) {
       conquer(st, from, to, ad);
@@ -259,6 +264,7 @@
     var me = st.turn, victim = st.owner[to];
     st.owner[to] = me; st.armies[to] = 0;
     st.conquered = true;
+    if (st.stats) st.stats[me].conq++;
     var min = Math.min(diceUsed, st.armies[from] - 1), max = st.armies[from] - 1;
     st.pending = { from: from, to: to, min: Math.max(1, min), max: max };
     st.stage = 'occupy';
@@ -266,6 +272,7 @@
     if (playersOwned(st, victim) === 0) {
       var v = st.players[victim];
       v.alive = false; v.eliminatedBy = me;
+      if (st.stats) st.stats[me].elim++;
       log(st, '💀 ' + v.name + ' oyundan elendi (' + pname(st, me) + ' tarafından).');
       if (!v.neutral && v.cards.length) {
         st.players[me].cards = st.players[me].cards.concat(v.cards);
@@ -282,6 +289,7 @@
     if (!isValidSet(cards)) throw new Error('Geçersiz set');
     var val = tradeValue(st.tradeCount);
     st.tradeCount++;
+    if (st.stats && st.stats[idx]) st.stats[idx].trades++;
     p.cards = p.cards.filter(function (c) { return cards.indexOf(c) === -1; });
     st.discard = st.discard.concat(cards);
     st.reinforcements += val;
@@ -335,10 +343,22 @@
         st.players[actorIdx].color = a.color;
         return st;
       }
+      case 'addBot': {
+        need(st.phase === 'lobby' && isHost, 'Sadece kurucu');
+        need(st.players.length < 6, 'Oda dolu (en fazla 6)');
+        var usedC = st.players.map(function (p) { return p.color; });
+        var bc = COLORS.filter(function (c) { return usedC.indexOf(c.key) === -1; })[0].key;
+        var usedN = st.players.map(function (p) { return p.name; });
+        var bn = BOT_NAMES.filter(function (n) { return usedN.indexOf(n) === -1; })[0] || ('Bot ' + st.players.length);
+        st.players.push({ id: 'bot_' + Math.random().toString(36).slice(2, 9), name: bn, color: bc, alive: true, cards: [], bot: true });
+        log(st, bn + ' (bilgisayar) odaya eklendi.');
+        return st;
+      }
       case 'settings': {
         need(st.phase === 'lobby' && isHost, 'Sadece kurucu');
         if (a.mode) st.settings.mode = a.mode;
         if (a.setup) st.settings.setup = a.setup;
+        if (a.turnTime != null) st.settings.turnTime = a.turnTime | 0;
         return st;
       }
       case 'start': {
@@ -349,7 +369,7 @@
         // cihaz değiştiren oyuncu koltuğunu geri alır
         need(st.phase !== 'lobby', '');
         var seat = st.players[a.seat];
-        need(seat && !seat.neutral, 'Geçersiz');
+        need(seat && !seat.neutral && !seat.bot, 'Geçersiz');
         if (seat.id === st.hostId) st.hostId = actorId;
         seat.id = actorId;
         log(st, seat.name + ' yeni bir cihazdan bağlandı.');
@@ -357,7 +377,7 @@
       }
       case 'newGame': {
         need(isHost && st.phase === 'over', 'Sadece kurucu');
-        var keep = st.players.filter(function (p) { return !p.neutral; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [] }; });
+        var keep = st.players.filter(function (p) { return !p.neutral; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [], bot: p.bot }; });
         var fresh = { v: 1, phase: 'lobby', hostId: st.hostId, settings: st.settings, players: keep, log: [], created: Date.now() };
         log(fresh, 'Yeni oyun için lobiye dönüldü.');
         return fresh;
@@ -366,6 +386,13 @@
         need(isHost && st.phase === 'play', 'Sadece kurucu');
         log(st, 'Kurucu, ' + pname(st, st.turn) + ' sırasını atladı.');
         startTurn(st, nextActive(st, st.turn));
+        return st;
+      }
+      case 'timeout': {
+        var lim = (st.settings.turnTime | 0) * 1000;
+        need(lim > 0 && (st.phase === 'claim' || st.phase === 'place' || st.phase === 'play'), '');
+        need(a.turnStarted === st.turnStarted && Date.now() - st.turnStarted >= lim - 3000, 'Süre dolmadı');
+        forceFinish(st);
         return st;
       }
     }
@@ -380,9 +407,10 @@
         st.phase = 'place';
         log(st, 'Tüm bölgeler seçildi. Şimdi kalan orduları sırayla yerleştirin.');
         var n0 = st.setupLeft[0] > 0 ? 0 : nextSetup(st, 0);
-        if (n0 === -1) beginPlay(st); else st.turn = n0;
+        if (n0 === -1) beginPlay(st); else { st.turn = n0; st.turnStarted = Date.now(); }
       } else {
         st.turn = (st.turn + 1) % st.players.length;
+        st.turnStarted = Date.now();
       }
       return st;
     }
@@ -398,7 +426,7 @@
       } else throw new Error('Geçersiz eylem');
       var nx = nextSetup(st, st.turn);
       if (nx === -1) { log(st, 'Kurulum tamamlandı. Savaş başlasın!'); beginPlay(st); }
-      else st.turn = nx;
+      else { if (nx !== st.turn) st.turnStarted = Date.now(); st.turn = nx; }
       return st;
     }
 
@@ -490,6 +518,47 @@
     throw new Error('Bilinmeyen eylem');
   }
 
+  // Süre dolunca: sıradaki oyuncunun hamlesini otomatik tamamla
+  function forceFinish(st) {
+    var me = st.turn, nm = pname(st, me);
+    if (st.phase === 'claim') {
+      var free = MAP.order.filter(function (t) { return st.owner[t] == null; });
+      log(st, '⏰ ' + nm + ' süresi doldu, bölge rastgele seçildi.');
+      var ft = free[rnd(free.length)];
+      st.owner[ft] = me; st.armies[ft] = 1; st.setupLeft[me]--;
+      if (Object.keys(st.owner).length === 42) {
+        st.phase = 'place';
+        var n0 = st.setupLeft[0] > 0 ? 0 : nextSetup(st, 0);
+        if (n0 === -1) beginPlay(st); else st.turn = n0;
+      } else st.turn = (st.turn + 1) % st.players.length;
+      st.turnStarted = Date.now();
+      return;
+    }
+    if (st.phase === 'place') {
+      autoPlace(st, me, st.setupLeft[me]); st.setupLeft[me] = 0;
+      log(st, '⏰ ' + nm + ' süresi doldu, ordular otomatik yerleştirildi.');
+      var nx = nextSetup(st, me);
+      if (nx === -1) beginPlay(st); else { st.turn = nx; st.turnStarted = Date.now(); }
+      return;
+    }
+    var p = st.players[me];
+    if (st.stage === 'occupy' && st.pending) {
+      st.armies[st.pending.from] -= st.pending.min; st.armies[st.pending.to] += st.pending.min; st.pending = null; st.stage = 'attack';
+    }
+    if (st.stage === 'reinforce') {
+      while (p.cards.length >= 5) {
+        var c = p.cards, done = false;
+        for (var i = 0; i < c.length && !done; i++) for (var j = i + 1; j < c.length && !done; j++) for (var k = j + 1; k < c.length && !done; k++)
+          if (isValidSet([c[i], c[j], c[k]])) { tradeCards(st, me, [c[i], c[j], c[k]]); done = true; }
+        if (!done) break;
+      }
+      autoPlace(st, me, st.reinforcements); st.reinforcements = 0;
+    }
+    log(st, '⏰ ' + nm + ' süresi doldu, tur otomatik bitirildi.');
+    if (st.conquered) drawCard(st, me);
+    startTurn(st, nextActive(st, me));
+  }
+
   function endTurn(st) {
     var me = st.turn;
     if (st.settings.mode === 'mission' && checkWin(st)) return;
@@ -501,7 +570,7 @@
     COLORS: COLORS, NEUTRAL: NEUTRAL, SYMBOLS: SYMBOLS, START_ARMIES: START_ARMIES,
     colorOf: colorOf, cardSymbol: cardSymbol, tradeValue: tradeValue, isValidSet: isValidSet, hasValidSet: hasValidSet,
     newRoom: newRoom, apply: apply, calcReinforcements: calcReinforcements, playersOwned: playersOwned,
-    connected: connected, continentBonus: continentBonus, missionDone: missionDone, territoriesOf: territoriesOf
+    connected: connected, ownsContinent: ownsContinent, BOT_NAMES: BOT_NAMES, continentBonus: continentBonus, missionDone: missionDone, territoriesOf: territoriesOf
   };
   root.FetihEngine = api;
   if (typeof module !== 'undefined') module.exports = api;

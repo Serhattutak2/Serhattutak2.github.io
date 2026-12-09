@@ -124,10 +124,31 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 .winner{position:fixed;inset:0;background:rgba(5,10,15,.75);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 .winner .inner{text-align:center;background:var(--panel);border:1px solid var(--gold);border-radius:20px;padding:28px;max-width:420px}
 .mobonly{display:none}
+.emojibar{position:fixed;top:56px;right:10px;z-index:45;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.emojibar button{font-size:22px;padding:4px 6px;background:transparent;border:0}
+.bubbles{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:44;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.bubble{background:rgba(19,33,47,.95);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;display:flex;align-items:center;gap:7px;font-size:13px;animation:bub 3.2s ease forwards}
+.bubble .e{font-size:24px}
+@keyframes bub{0%{opacity:0;transform:translateY(-8px) scale(.8)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+.conts{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+.conts span{font-size:9.5px;padding:1px 5px;border-radius:5px;background:rgba(240,212,138,.15);color:var(--gold2);font-weight:700}
+.pl .nm small{display:block;color:var(--muted);font-size:11px}
+.stats{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 16px}
+.stats th,.stats td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold2)}
+.timer.low{color:var(--danger)}
 @media (max-width:860px){
   .side{position:fixed;right:0;top:0;bottom:0;z-index:35;transform:translateX(100%);transition:transform .25s;width:min(320px,88vw);box-shadow:-10px 0 40px rgba(0,0,0,.5)}
   .side.open{transform:none}
   .mobonly{display:inline-flex}
+}
+@media (max-width:520px){
+  .top{gap:5px;padding-left:6px;padding-right:6px}
+  .top .title{display:none}
+  .top button.small{padding:6px 7px}
+  .turnpill{padding:6px 8px;font-size:12.5px;gap:6px}
+  .turnpill .timer{margin-left:auto}
 }
 </style>
 </head>
@@ -168,6 +189,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
     <div>
       <label class="lbl">Oyuncular (<span id="pcount"></span>/6)</label>
       <ul class="plist" id="lobbyPlayers"></ul>
+      <button class="small" id="addBotBtn" style="width:100%;margin-top:4px">🤖 Bilgisayar oyuncu ekle</button>
     </div>
     <div id="colorBox" class="hidden">
       <label class="lbl">Rengin</label>
@@ -186,6 +208,14 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
         <button data-setup="random">Rastgele dağıt</button>
       </div>
       <div class="muted" style="font-size:12px;margin-top:6px" id="setupNote"></div>
+      <div style="height:10px"></div>
+      <label class="lbl">Tur süresi (dolunca tur otomatik biter)</label>
+      <div class="seg" id="timeSeg">
+        <button data-time="0">Sınırsız</button>
+        <button data-time="60">1 dk</button>
+        <button data-time="120">2 dk</button>
+        <button data-time="180">3 dk</button>
+      </div>
     </div>
     <button class="primary" id="startBtn" style="width:100%">Oyunu Başlat</button>
     <div class="muted" id="waitHost" style="text-align:center;font-size:13px"></div>
@@ -212,6 +242,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
     <div class="title">FETİH</div>
     <span class="net" id="netDot" title="Bağlantı"></span>
     <div class="turnpill" id="turnPill"></div>
+    <button class="small" id="emojiBtn" title="Tepki">😀</button>
     <button class="small" id="soundBtn" title="Ses">🔊</button>
     <button class="small" id="cardsBtn">🂠 <span id="cardCount">0</span></button>
     <button class="small mobonly" id="sideBtn">☰</button>
@@ -283,12 +314,15 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
   </div>
 </div>
 
+<div id="emojiBar" class="emojibar hidden"></div>
+<div id="bubbles" class="bubbles"></div>
 <div id="winner" class="winner hidden"><div class="inner" id="winnerInner"></div></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="map.js"></script>
 <script src="engine.js"></script>
+<script src="bot.js"></script>
 <script>
 (function(){
 'use strict';
@@ -352,6 +386,7 @@ function subscribe(code){
   if (channel) sb.removeChannel(channel);
   channel = sb.channel('fetih-room-' + code, { config: { broadcast: { self: false, ack: false } } })
     .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
+    .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1) { showBubble(String(p.n).slice(0, 16), p.c, p.e); sfx('pop'); } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
       if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
     })
@@ -370,11 +405,13 @@ async function refresh(){
 }
 
 // Eylem: önce ekranda anında uygula, arka planda kaydet
-function act(action){
+function act(action, asId){
   if (!room) return Promise.resolve(false);
+  var who = asId || pid;
   var next;
-  try { next = E.apply(room.state, pid, action); }
+  try { next = E.apply(room.state, who, action); }
   catch(err){
+    if (asId) return Promise.resolve(false); // bot hamlesi: sessizce geç
     if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
     // ekrandaki durum eski olabilir: tazele, bir kez daha dene
     return fetchRoom(room.code).then(function(d){
@@ -382,7 +419,7 @@ function act(action){
       if (err.message) toast(err.message); return false;
     }).catch(function(){ if (err.message) toast(err.message); return false; });
   }
-  queue.push(action);
+  queue.push({ a: action, as: who });
   var prev = room.state;
   room = { code: room.code, version: room.version, state: next };
   render(prev);
@@ -409,7 +446,7 @@ async function flush(){
       var fresh = await fetchRoom(room.code);
       server = { version: fresh.version, state: fresh.state };
       var st = fresh.state, kept = [];
-      queue.forEach(function(a){ try { st = E.apply(st, pid, a); kept.push(a); } catch(e){} });
+      queue.forEach(function(q){ try { st = E.apply(st, q.as, q.a); kept.push(q); } catch(e){} });
       if (kept.length < queue.length) toast('Durum güncellendi, son hamlen geçersiz kaldı.');
       queue = kept;
       var pv = room.state; room = { code: room.code, version: fresh.version, state: st }; render(pv);
@@ -465,7 +502,7 @@ function renderLobby(st, mi){
   $('pcount').textContent = st.players.length;
   var ul = $('lobbyPlayers'); ul.innerHTML = '';
   st.players.forEach(function(p){
-    var li = el('li', null, [ el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }), el('span', { text: p.name, style: 'flex:1' }) ]);
+    var li = el('li', null, [ el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }), el('span', { text: (p.bot ? '🤖 ' : '') + p.name, style: 'flex:1' }) ]);
     if (p.id === st.hostId) li.appendChild(el('span', { class: 'muted', text: 'kurucu', style: 'font-size:12px' }));
     if (p.id === pid) li.appendChild(el('span', { text: '(sen)', style: 'font-size:12px;color:var(--gold2)' }));
     if (host && p.id !== pid) li.appendChild(el('button', { class: 'small', text: 'Çıkar', onclick: function(){ act({ type: 'kick', id: p.id }); } }));
@@ -482,6 +519,8 @@ function renderLobby(st, mi){
   });
   ['classic','mission'].forEach(function(m){ var b = $('modeSeg').querySelector('[data-mode=' + m + ']'); b.classList.toggle('on', st.settings.mode === m); b.disabled = !host; });
   ['manual','random'].forEach(function(m){ var b = $('setupSeg').querySelector('[data-setup=' + m + ']'); b.classList.toggle('on', st.settings.setup === m); b.disabled = !host; });
+  ['0','60','120','180'].forEach(function(m){ var b = $('timeSeg').querySelector('[data-time="' + m + '"]'); b.classList.toggle('on', String(st.settings.turnTime || 0) === m); b.disabled = !host; });
+  $('addBotBtn').classList.toggle('hidden', !host || st.players.length >= 6);
   $('setupNote').textContent = st.players.length === 2 ? '2 kişide tarafsız ordu eklenir, kurulum rastgele ve mod Dünya Hakimiyeti olur.' : '';
   $('startBtn').classList.toggle('hidden', !host);
   $('startBtn').disabled = st.players.length < 2;
@@ -493,7 +532,7 @@ function renderLobby(st, mi){
 function renderSeat(st){
   var ul = $('seatList'); ul.innerHTML = '';
   st.players.forEach(function(p, i){
-    if (p.neutral) return;
+    if (p.neutral || p.bot) return;
     ul.appendChild(el('li', null, [
       el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }),
       el('span', { text: p.name, style: 'flex:1' }),
@@ -629,8 +668,12 @@ function renderGame(st, mi, prev){
   if (st.phase === 'over'){ pill.appendChild(el('span', { text: '🏆 ' + st.players[st.winner].name + ' kazandı' })); }
   else {
     pill.appendChild(el('span', { class: 'dot', style: 'background:' + hex(st, st.turn) }));
-    pill.appendChild(el('span', { text: myTurn(st) ? 'Sıra sende!' : st.players[st.turn].name + ' oynuyor' }));
+    var cp = st.players[st.turn];
+    pill.appendChild(el('span', { text: myTurn(st) ? 'Sıra sende!' : (cp.bot ? '🤖 ' : '') + cp.name + (cp.bot ? ' düşünüyor…' : ' oynuyor') }));
+    if (st.settings.turnTime && !cp.bot) pill.appendChild(el('span', { class: 'timer', id: 'timerEl' }));
   }
+  tickTimer();
+  scheduleAuto();
   var me = mi >= 0 ? st.players[mi] : null;
   $('cardCount').textContent = me ? me.cards.length : 0;
 
@@ -655,14 +698,22 @@ function renderGame(st, mi, prev){
 function totals(st, i){ var a = 0, t = 0; for (var k in st.owner) if (st.owner[k] === i){ t++; a += st.armies[k]; } return { t: t, a: a }; }
 
 function renderPlayers(st){
-  var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.color, p.alive, p.cards.length, t.t, t.a]; })]);
+  var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.color, p.alive, p.cards.length, t.t, t.a, st.owner && st.phase === 'play' ? E.continentBonus(st, i).list.join() : '']; })]);
   if (key === lastPlayersKey) return; lastPlayersKey = key;
   var box = $('players'); box.innerHTML = '';
   st.players.forEach(function(p, i){
     var tt = totals(st, i);
     var row = el('div', { class: 'pl' + (i === st.turn && st.phase !== 'over' ? ' cur' : '') + (!p.alive ? ' dead' : '') }, [
       el('span', { class: 'dot', style: 'background:' + E.colorOf(p.color).hex }),
-      el('span', { class: 'nm', text: p.name + (p.id === pid ? ' (sen)' : '') }),
+      (function(){
+        var nm = el('span', { class: 'nm' }, [ (p.bot ? '🤖 ' : '') + p.name + (p.id === pid ? ' (sen)' : '') ]);
+        if (st.owner && p.alive && !p.neutral && st.phase === 'play'){
+          var cb = E.continentBonus(st, i);
+          nm.appendChild(el('small', { text: '+' + E.calcReinforcements(st, i) + ' takviye/tur' }));
+          if (cb.list.length) nm.appendChild(el('div', { class: 'conts' }, cb.list.map(function(c){ return el('span', { text: CONT_SHORT[c] + ' +' + M.continents[c].bonus }); })));
+        }
+        return nm;
+      })(),
       el('span', { class: 'st', text: tt.t + '🏳 ' + tt.a + '⚔' + (p.neutral ? '' : ' ' + p.cards.length + '🂠') })
     ]);
     box.appendChild(row);
@@ -834,9 +885,92 @@ function renderWinner(st){
     st.players.forEach(function(q){ if (q.mission) ul.appendChild(el('div', { class: 'muted', text: q.name + ': ' + q.mission.text, style: 'margin-bottom:4px' })); });
     inn.appendChild(ul);
   }
+  if (st.stats){
+    var tb = el('table', { class: 'stats' });
+    tb.appendChild(el('tr', null, ['Komutan', 'Fetih', 'Elediği', 'Öldürdüğü', 'Kaybettiği', 'Takas'].map(function(h){ return el('th', { text: h }); })));
+    st.players.forEach(function(q, i){
+      if (q.neutral) return; var x = st.stats[i] || {};
+      tb.appendChild(el('tr', null, [ el('td', null, [ el('span', { class: 'dot', style: 'display:inline-block;vertical-align:middle;margin-right:5px;width:10px;height:10px;background:' + E.colorOf(q.color).hex }), (q.bot ? '🤖 ' : '') + q.name ]) ]
+        .concat([x.conq, x.elim, x.kill, x.lost, x.trades].map(function(v){ return el('td', { text: v || 0 }); }))));
+    });
+    inn.appendChild(tb);
+  }
   inn.appendChild(el('button', { class: 'primary', text: 'Haritaya dön', onclick: function(){ w.classList.add('hidden'); } }));
   w.classList.remove('hidden');
 }
+
+// ---------- Botlar ve süre ----------
+var CONT_SHORT = { na: 'K.AM', sa: 'G.AM', eu: 'AVR', af: 'AFR', as: 'ASYA', au: 'AVUS' };
+var autoTimer = null, lastChangeAt = Date.now();
+function activePhase(st){ return st.phase === 'claim' || st.phase === 'place' || st.phase === 'play'; }
+function scheduleAuto(){
+  clearTimeout(autoTimer);
+  if (!room) return;
+  var st = room.state; if (!activePhase(st)) return;
+  var cur = st.players[st.turn]; if (!cur) return;
+  var host = st.hostId === pid;
+  lastChangeAt = Date.now();
+  if (cur.bot){
+    // botu kurucunun cihazı oynatır; kurucu yoksa 10 sn sonra başka biri devralır
+    var d = st.phase === 'play' ? (st.stage === 'attack' ? 700 : 550) : 260;
+    autoTimer = setTimeout(botStep, host ? d : 10000 + Math.random() * 3000);
+    return;
+  }
+  var lim = (st.settings.turnTime | 0) * 1000;
+  if (lim > 0){
+    var left = st.turnStarted + lim - Date.now();
+    autoTimer = setTimeout(function(){
+      var s2 = room.state;
+      if (s2.turnStarted === st.turnStarted) act({ type: 'timeout', turnStarted: s2.turnStarted }, cur.id);
+    }, Math.max(0, left) + (host || cur.id === pid ? 300 : 8000 + Math.random() * 3000));
+  }
+}
+var botSteps = {};
+function botStep(){
+  var st = room.state; if (!activePhase(st)) return;
+  var cur = st.players[st.turn]; if (!cur || !cur.bot) return;
+  if (queue.length > 3){ autoTimer = setTimeout(botStep, 300); return; }
+  var key = st.turn + ':' + (st.turnCount || 0) + ':' + st.phase;
+  botSteps[key] = (botSteps[key] || 0) + 1;
+  var a = null;
+  try { a = window.FetihBot.decide(st, st.turn); } catch(e){ a = null; }
+  if (!a || (botSteps[key] > 90 && st.phase === 'play')) a = st.phase === 'play' ? { type: 'endTurn' } : null;
+  if (!a) return;
+  act(a, cur.id).then(function(ok){
+    if (ok) return;
+    // geçersiz hamle: turu bitirmeyi dene
+    if (st.phase === 'play') act(st.stage === 'occupy' ? { type: 'occupy', n: st.pending ? st.pending.min : 1 } : st.stage === 'reinforce' ? { type: 'place', t: E.territoriesOf(st, st.turn)[0], n: st.reinforcements || 1 } : { type: 'endTurn' }, cur.id);
+  });
+}
+function tickTimer(){
+  var t = $('timerEl'); if (!t || !room) return;
+  var st = room.state, lim = (st.settings.turnTime | 0) * 1000;
+  var left = Math.max(0, Math.ceil((st.turnStarted + lim - Date.now()) / 1000));
+  t.textContent = '⏱ ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2);
+  t.classList.toggle('low', left <= 15);
+}
+setInterval(tickTimer, 1000);
+
+// ---------- Emoji tepkileri ----------
+var EMOJIS = ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'];
+var lastEmojiAt = 0;
+function showBubble(name, color, e){
+  var b = el('div', { class: 'bubble' }, [ el('span', { class: 'e', text: e }), el('span', { class: 'dot', style: 'background:' + E.colorOf(color).hex }), el('span', { text: name }) ]);
+  $('bubbles').appendChild(b);
+  setTimeout(function(){ b.remove(); }, 3300);
+  while ($('bubbles').children.length > 4) $('bubbles').firstChild.remove();
+}
+EMOJIS.forEach(function(e){
+  $('emojiBar').appendChild(el('button', { text: e, onclick: function(){
+    if (Date.now() - lastEmojiAt < 1200) return; lastEmojiAt = Date.now();
+    var st = room.state, mi = myIdx(); if (mi < 0) return;
+    var me = st.players[mi];
+    showBubble(me.name, me.color, e);
+    if (channel) channel.send({ type: 'broadcast', event: 'emoji', payload: { n: me.name, c: me.color, e: e } });
+    $('emojiBar').classList.add('hidden');
+  } }));
+});
+$('emojiBtn').onclick = function(){ $('emojiBar').classList.toggle('hidden'); };
 
 // ---------- Ses ----------
 var soundOn = store('fetih_sound') !== '0', actx = null;
@@ -845,11 +979,11 @@ function sfx(kind){
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     var t0 = actx.currentTime;
-    var seq = kind === 'turn' ? [[660, 0, .12], [880, .13, .18]] : [[220, 0, .04], [300, .05, .04], [180, .1, .05]];
+    var seq = kind === 'turn' ? [[660, 0, .12], [880, .13, .18]] : kind === 'pop' ? [[520, 0, .07]] : [[220, 0, .04], [300, .05, .04], [180, .1, .05]];
     seq.forEach(function(n){
       var o = actx.createOscillator(), g = actx.createGain();
-      o.type = kind === 'turn' ? 'sine' : 'square'; o.frequency.value = n[0];
-      g.gain.setValueAtTime(kind === 'turn' ? .18 : .05, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + n[2]);
+      o.type = kind === 'dice' ? 'square' : 'sine'; o.frequency.value = n[0];
+      g.gain.setValueAtTime(kind === 'dice' ? .05 : .16, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + n[2]);
       o.connect(g); g.connect(actx.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + .02);
     });
   } catch(e){}
@@ -903,6 +1037,8 @@ $('shareBtn').onclick = function(){
 };
 $('modeSeg').onclick = function(e){ var m = e.target.getAttribute('data-mode'); if (m) act({ type: 'settings', mode: m }); };
 $('setupSeg').onclick = function(e){ var m = e.target.getAttribute('data-setup'); if (m) act({ type: 'settings', setup: m }); };
+$('timeSeg').onclick = function(e){ var m = e.target.getAttribute('data-time'); if (m != null) act({ type: 'settings', turnTime: +m }); };
+$('addBotBtn').onclick = function(){ act({ type: 'addBot' }); };
 $('watchBtn').onclick = function(){ watching = true; render(); };
 $('cardsBtn').onclick = openDrawer;
 $('drawerClose').onclick = function(){ $('drawer').classList.add('hidden'); };
