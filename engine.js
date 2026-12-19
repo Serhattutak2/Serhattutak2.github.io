@@ -375,17 +375,33 @@
         // cihaz değiştiren oyuncu koltuğunu geri alır
         need(st.phase !== 'lobby', '');
         var seat = st.players[a.seat];
-        need(seat && !seat.neutral && !seat.bot, 'Geçersiz');
-        if (seat.id === st.hostId) st.hostId = actorId;
+        need(seat && !seat.neutral && (!seat.bot || seat.wasHuman), 'Geçersiz');
+        need(!st.players.some(function (p) { return p.id === actorId; }), 'Zaten oyundasın');
+        if (seat.id === st.hostId || st.players.every(function (p) { return p.bot || p.neutral || p === seat; })) st.hostId = actorId;
         seat.id = actorId;
+        if (seat.wasHuman) { seat.bot = false; delete seat.wasHuman; }
         log(st, seat.name + ' yeni bir cihazdan bağlandı.');
         return st;
       }
+      case 'quit': {
+        // oyun sırasında çıkan oyuncunun yerini bilgisayar alır
+        need(st.phase !== 'lobby' && actorIdx !== -1, '');
+        var qp = st.players[actorIdx];
+        need(!qp.bot && !qp.neutral, '');
+        qp.bot = true; qp.level = qp.level || 'orta'; qp.wasHuman = true; qp.id = 'bot_' + Math.random().toString(36).slice(2, 9);
+        log(st, '🚪 ' + qp.name + ' oyundan ayrıldı, yerini bilgisayar aldı.');
+        if (isHost) {
+          var nh = st.players.filter(function (p) { return !p.bot && !p.neutral; })[0];
+          if (nh) { st.hostId = nh.id; log(st, nh.name + ' artık oda kurucusu.'); }
+          else st.hostId = qp.id;
+        }
+        return st;
+      }
       case 'newGame': {
-        need(isHost && st.phase === 'over', 'Sadece kurucu');
-        var keep = st.players.filter(function (p) { return !p.neutral; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [], bot: p.bot, level: p.level }; });
+        need(isHost && st.phase !== 'lobby', 'Sadece kurucu');
+        var keep = st.players.filter(function (p) { return !p.neutral && !p.wasHuman; }).map(function (p) { return { id: p.id, name: p.name, color: p.color, alive: true, cards: [], bot: p.bot, level: p.level }; });
         var fresh = { v: 1, phase: 'lobby', hostId: st.hostId, settings: st.settings, players: keep, log: [], created: Date.now() };
-        log(fresh, 'Yeni oyun için lobiye dönüldü.');
+        log(fresh, st.phase === 'over' ? 'Yeni oyun için lobiye dönüldü.' : 'Kurucu oyunu yeniden başlattı.');
         return fresh;
       }
       case 'skipTurn': {
