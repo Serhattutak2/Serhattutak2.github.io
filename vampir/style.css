@@ -1,0 +1,186 @@
+:root{
+  --bg:#0a0710; --panel:#16101f; --panel2:#211830; --line:#3a2b4d; --text:#f1e9f5; --muted:#a99bb7;
+  --blood:#c8283a; --blood2:#ff5468; --gold:#e9c46a; --moon:#f4ecd2; --ok:#5fd08b; --danger:#ff5468; --sky:#1a2550;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px}
+button{font:inherit;cursor:pointer;border-radius:11px;padding:10px 14px;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:transform .08s,filter .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:linear-gradient(180deg,#e0354a,#9e1527);border-color:#ff6b7c;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(200,40,58,.35)}
+button.ghost{background:transparent}
+button.small{padding:6px 10px;font-size:13px;border-radius:9px}
+button.on{border-color:var(--blood2);background:#3a1424;color:#fff}
+input{font:inherit;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:#0e0a15;color:var(--text);width:100%}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stack>*+*{margin-top:12px}
+.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:.03em}
+
+/* Arka plan: gökyüzü, ay ve yıldızlar */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 700px at 70% -10%,#2a1f4d 0%,transparent 60%),linear-gradient(180deg,#0d0a1d,#08060d 70%);transition:background 1.2s}
+.sky .moon{position:absolute;right:8%;top:6%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffdf0,#e8dcb0 55%,#b9aa7a);box-shadow:0 0 60px 18px rgba(244,236,210,.25);transition:all 1.2s}
+.sky .moon:after{content:"";position:absolute;left:28%;top:40%;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,.08);box-shadow:30px -18px 0 -3px rgba(0,0,0,.07),14px 26px 0 -5px rgba(0,0,0,.06)}
+.sky .stars{position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#ddd 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 15%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 80% 40%,#ccc 50%,transparent 51%),radial-gradient(1px 1px at 65% 85%,#eee 50%,transparent 51%),radial-gradient(1.3px 1.3px at 20% 50%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90% 75%,#ddd 50%,transparent 51%),radial-gradient(1px 1px at 42% 38%,#fff 50%,transparent 51%);background-size:420px 380px;animation:twinkle 6s ease-in-out infinite alternate;transition:opacity 1.2s}
+@keyframes twinkle{to{opacity:.55}}
+.sky .hills{position:absolute;left:-5%;right:-5%;bottom:0;height:26%;background:radial-gradient(60% 90% at 20% 100%,#120c1a 60%,transparent 61%),radial-gradient(55% 80% at 75% 100%,#0f0a17 60%,transparent 61%);}
+.sky .fog{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(0deg,rgba(120,90,160,.12),transparent);animation:fog 14s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translateX(-4%)}}
+body.day .sky{background:radial-gradient(1200px 700px at 30% -10%,#f3a56b 0%,transparent 55%),linear-gradient(180deg,#5a3f6e,#2b1d3a 55%,#140d1d)}
+body.day .sky .moon{top:3%;right:70%;width:120px;height:120px;background:radial-gradient(circle,#fff6d8,#ffc36b 60%,#ff8b3d);box-shadow:0 0 90px 30px rgba(255,170,90,.35)}
+body.day .sky .moon:after{display:none}
+body.day .sky .stars{opacity:0}
+body.vote .sky{background:radial-gradient(900px 600px at 50% -10%,#6b1f2e 0%,transparent 60%),linear-gradient(180deg,#2a1020,#0c0610)}
+
+.screen{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:rgba(22,16,31,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:460px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.back{color:var(--muted);text-decoration:none;font-size:13px}
+.logo{font-family:'Cinzel Decorative','Playfair Display',serif;font-weight:900;text-align:center;line-height:1;margin:14px 0 4px;font-size:38px;color:var(--moon);text-shadow:0 0 18px rgba(200,40,58,.55),0 2px 0 #000}
+.logo span{display:block;color:var(--blood2);font-size:30px;letter-spacing:.18em;margin-top:6px}
+.fangs{text-align:center;font-size:44px;filter:drop-shadow(0 0 12px rgba(255,60,80,.5));animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.sub{text-align:center;color:var(--muted);margin-bottom:18px;font-size:14px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.code{font-family:'Cinzel Decorative',serif;font-size:30px;letter-spacing:.25em;text-align:center;color:var(--gold)}
+.ttl{font-family:'Cinzel Decorative',serif;text-align:center;color:var(--moon);font-size:20px;letter-spacing:.06em}
+.plist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.plist li{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:13.5px;min-width:0}
+.plist li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist li button{padding:2px 7px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;border:2px solid;background:#0e0a15}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;min-width:70px;padding:8px 6px;font-size:13px}
+.seg button.on{background:#3a1424;border-color:var(--blood2)}
+.rolechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rolechips span{background:#0e0a15;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12.5px}
+
+/* OYUN */
+#game{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "village" "bottom"}
+.top{grid-area:top;display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:rgba(10,7,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.phase{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;min-width:0;flex:1}
+.phase .pi{font-size:22px}
+.phase .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;background:#0e0a15;border:1px solid var(--line);border-radius:9px;padding:4px 9px;font-size:14px}
+.timer.low{color:#fff;background:var(--blood);border-color:var(--blood2);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.net{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.badge2{position:absolute;top:-5px;right:-5px;background:var(--blood);color:#fff;border-radius:9px;font-size:10px;padding:1px 5px;font-weight:800}
+
+.village{grid-area:village;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.hint{text-align:center;font-size:14px;color:var(--moon);background:rgba(14,10,21,.6);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 auto;max-width:560px}
+.hint b{color:var(--gold)}
+.houses{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-width:900px;width:100%;margin:0 auto}
+.house{position:relative;background:linear-gradient(180deg,rgba(40,29,56,.92),rgba(22,16,31,.92));border:1px solid var(--line);border-radius:16px;padding:12px 6px 9px;text-align:center;cursor:default;transition:transform .15s,box-shadow .15s,border-color .15s;user-select:none}
+.house:before{content:"";position:absolute;left:50%;top:-9px;width:34px;height:18px;transform:translateX(-50%);background:linear-gradient(180deg,#3d2b52,#2a1d3a);clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.9}
+.house .face{width:52px;height:52px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:28px;border:3px solid;background:radial-gradient(circle at 40% 35%,#2e2240,#130e1b);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.house .n{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.house .s{font-size:11px;color:var(--muted);min-height:15px;margin-top:2px}
+.house.me{border-color:var(--gold)}
+.house.pick{cursor:pointer;border-color:var(--blood2);box-shadow:0 0 0 1px var(--blood2),0 0 18px rgba(255,84,104,.35);animation:glow 1.6s ease-in-out infinite}
+.house.pick:hover{transform:translateY(-3px)}
+@keyframes glow{50%{box-shadow:0 0 0 1px var(--blood2),0 0 26px rgba(255,84,104,.55)}}
+.house.sel{background:linear-gradient(180deg,#5a1a2b,#2a0f19);border-color:#fff;animation:none;box-shadow:0 0 0 2px #fff,0 0 22px rgba(255,84,104,.6)}
+.house.dead{opacity:.55;filter:grayscale(.85)}
+.house.dead .face{border-style:dashed}
+.house .tomb{position:absolute;right:6px;top:6px;font-size:18px}
+.house .votes{position:absolute;left:6px;top:6px;background:var(--blood);color:#fff;border-radius:999px;min-width:22px;height:22px;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 10px rgba(255,84,104,.6)}
+.house .who{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:4px;min-height:0}
+.house .who i{width:9px;height:9px;border-radius:50%;display:block}
+.house .rd{position:absolute;right:6px;top:6px;font-size:14px}
+.house .mate{position:absolute;right:6px;top:6px;font-size:16px}
+.house .seen{position:absolute;left:6px;bottom:6px;font-size:14px}
+
+.bottom{grid-area:bottom;background:rgba(10,7,16,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.bottom .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bottom .grow{flex:1}
+.mycard{display:flex;align-items:center;gap:9px;background:#0e0a15;border:1px solid var(--line);border-radius:12px;padding:6px 10px;cursor:pointer;min-width:0}
+.mycard .ri{font-size:26px}
+.mycard b{display:block;font-size:14px}
+.mycard small{color:var(--muted);font-size:11px}
+.mycard.v{border-color:var(--blood2);background:linear-gradient(90deg,#3a0f1a,#0e0a15)}
+.mycard.hide .ri{filter:blur(6px)}
+.mycard.hide b{filter:blur(5px)}
+
+/* Yan panel: sohbet / vampir sohbeti / günlük */
+.side{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s;z-index:30;box-shadow:-20px 0 50px rgba(0,0,0,.5);padding-top:env(safe-area-inset-top)}
+.side.open{transform:none}
+.tabs{display:flex;gap:6px;padding:10px 10px 6px}
+.tabs button{flex:1;padding:7px 6px;font-size:13px;position:relative}
+.tabs button.on{background:#3a1424;border-color:var(--blood2)}
+.tabs button.vamp.on{background:#5a0f1f}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.chatlist{flex:1;overflow:auto;padding:6px 12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.msg{background:var(--panel2);border-radius:10px;padding:6px 9px;line-height:1.35;word-wrap:break-word}
+.msg b{margin-right:6px}
+.msg .tm{float:right;color:var(--muted);font-size:10.5px;margin-left:6px}
+.msg.sys{background:transparent;color:var(--muted);text-align:center}
+.msg.v{background:#3a0f1a;border:1px solid #6b1f2e}
+.chatform{display:flex;gap:6px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.chatform button{padding:8px 14px}
+.quick{display:flex;gap:5px;padding:0 10px 2px;overflow-x:auto;scrollbar-width:none}
+.quick button{white-space:nowrap;padding:5px 9px;font-size:12px;border-radius:999px;flex:none}
+.log{flex:1;overflow:auto;padding:6px 12px 12px;font-size:13px;line-height:1.45}
+.log div{padding:4px 0;border-bottom:1px solid rgba(58,43,77,.5)}
+.log .death{color:#ffb0b9}.log .sun{color:var(--gold)}.log .night{color:#b6b9ff}.log .win{color:#fff;font-weight:800}
+.dead-note{padding:10px 12px;color:var(--muted);text-align:center;font-size:13px}
+
+/* Büyük duyuru */
+.announce{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,9,.72);animation:fadein .35s}
+@keyframes fadein{from{opacity:0}}
+.announce .box{max-width:420px;width:100%;text-align:center;background:linear-gradient(180deg,#24182f,#140e1c);border:1px solid var(--line);border-radius:22px;padding:26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.7);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.announce .big{font-size:64px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 0 18px rgba(255,84,104,.45))}
+.announce h2{font-family:'Cinzel Decorative',serif;margin:0 0 8px;color:var(--moon);font-size:22px}
+.announce p{margin:6px 0;color:var(--text);line-height:1.45}
+.announce .role{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:999px;background:#0e0a15;border:1px solid var(--line)}
+.announce.v .box{border-color:var(--blood2);background:linear-gradient(180deg,#3a0f1a,#160a10)}
+
+/* Rol kartı */
+.rolecard{text-align:center}
+.rolecard .ri{font-size:72px;filter:drop-shadow(0 0 20px rgba(255,84,104,.4))}
+.rolecard h2{font-family:'Cinzel Decorative',serif;margin:6px 0;color:var(--moon)}
+.rolecard .team{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.06em}
+.rolecard .team.v{background:var(--blood);color:#fff}.rolecard .team.k{background:#1f6b47;color:#fff}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:45;padding:16px}
+.modal .inner{background:var(--panel);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;max-height:88vh;max-height:88dvh;overflow:auto;padding:20px;overscroll-behavior:contain}
+.modal .inner>.hd{position:sticky;top:-20px;margin:-20px -20px 12px;padding:14px 20px;background:var(--panel);display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);z-index:2}
+.guide h3{margin:16px 0 6px;color:var(--gold);font-size:15px}
+.guide p,.guide li{line-height:1.5;font-size:14px}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.reveal div{display:flex;align-items:center;gap:7px;background:var(--panel2);border-radius:10px;padding:6px 8px;font-size:13px}
+.reveal div.v{background:#3a0f1a}
+.reveal div.dead{opacity:.6}
+.winbanner{text-align:center;font-family:'Cinzel Decorative',serif;font-size:26px;margin:4px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#2a0f19;border:1px solid var(--blood2);color:#fff;padding:9px 14px;border-radius:12px;z-index:60;font-size:14px;max-width:90vw;text-align:center}
+.toast.info{background:#1d1630;border-color:var(--line)}
+.bubbles{position:fixed;left:10px;top:64px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.bubble{display:flex;align-items:center;gap:6px;background:rgba(22,16,31,.95);border:1px solid var(--line);border-radius:999px;padding:5px 11px 5px 6px;font-size:13px;animation:fadein .25s;max-width:80vw}
+.bubble .e{font-size:20px}.bubble .txt{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bubble .dot{width:8px;height:8px;border-radius:50%}
+.emojibar{position:fixed;top:56px;right:10px;z-index:41;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+.emojibar button{font-size:22px;padding:4px 6px;background:transparent;border:0}
+.vb{position:absolute;top:-6px;right:-6px;background:#2fa356}
+
+/* Yatay / geniş ekran: yan panel sabit */
+@media (min-width:900px), (orientation:landscape) and (min-width:640px){
+  #game{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"top top" "village side" "bottom side"}
+  .side{position:static;transform:none;width:auto;box-shadow:none;z-index:auto;grid-area:side;padding-top:0;background:rgba(22,16,31,.85)}
+  .mobonly{display:none!important}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .village{padding:8px}
+  .houses{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+  .house{padding:9px 5px 6px}.house .face{width:40px;height:40px;font-size:22px;margin-bottom:3px}
+  .bottom{padding:6px 10px}
+  .sky .moon{width:70px;height:70px}
+}
+@media (max-width:420px){
+  .houses{grid-template-columns:repeat(3,1fr);gap:8px}
+  .house .face{width:46px;height:46px;font-size:25px}
+  .plist{grid-template-columns:1fr}
+}
+body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}

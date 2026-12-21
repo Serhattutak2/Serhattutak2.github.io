@@ -43,7 +43,7 @@ async function fetchRoom(code){
 var server = null, queue = [], inflight = false, lastRemoteAt = 0, online = true;
 function setRoom(data){
   if (!data) return;
-  if (data.state && data.state.game !== 'emlak'){ location.href = '../fetih/?oda=' + data.code; return; }
+  if (data.state && data.state.game !== 'emlak'){ location.href = '../' + (data.state.game || 'fetih') + '/?oda=' + data.code; return; }
   if (server && room && room.code === data.code && data.version <= server.version) return;
   lastRemoteAt = Date.now();
   server = { version: data.version, state: data.state };
@@ -136,7 +136,7 @@ async function goRoom(code){
   var data;
   try { data = await fetchRoom(code); } catch(e){ toast('Bağlantı hatası'); show('home'); return; }
   if (!data){ toast('Oda bulunamadı: ' + code); if (store('emlak_last') === code) store('emlak_last', ''); history.replaceState(null, '', location.pathname); renderHome(); show('home'); return; }
-  if (data.state.game !== 'emlak'){ location.href = '../fetih/?oda=' + code; return; }
+  if (data.state.game !== 'emlak'){ location.href = '../' + (data.state.game || 'fetih') + '/?oda=' + code; return; }
   store('emlak_last', code);
   room = null; server = null; queue = []; setRoom(data); subscribe(code); loadChat(code);
 }

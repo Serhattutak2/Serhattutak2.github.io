@@ -33,7 +33,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .hero h1{font-family:'Playfair Display',serif;font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 12px}
 .hero h1 span{background:linear-gradient(90deg,#f1c86b,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--muted);font-size:clamp(14px,2.4vw,17px);margin:0 auto;max-width:560px;line-height:1.5}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
 .game{position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);
   background:var(--card);backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s}
 .game:hover{transform:translateY(-4px);box-shadow:0 28px 60px rgba(0,0,0,.55)}
@@ -53,6 +53,10 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .g2 .art{background:radial-gradient(circle at 70% 20%,#1d6a4c,#0b2a20)}
 .g2 h2{font-family:'Playfair Display',serif;color:#f5efdc}
 .g2 h2 span{color:#e8c26a}
+.g3 .art{background:radial-gradient(circle at 75% 25%,#2a1f4d,#0a0710)}
+.g3 h2{font-family:'Cinzel Decorative',Cinzel,serif;color:#f4ecd2}
+.g3 h2 span{color:#ff5468}
+.g3 .play{background:linear-gradient(180deg,#e0354a,#9e1527);color:#fff}
 .g2 .play{background:linear-gradient(180deg,#9ee6b8,#3bb273);color:#06281a}
 .panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 .panel>*,.games>*{min-width:0}
@@ -70,7 +74,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
 .step{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.4}
 .step b{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(241,200,107,.15);color:var(--gold);font-size:13px}
 .foot{text-align:center;color:#6d6879;font-size:12px;margin-top:26px}
-@media (max-width:720px){ .games,.panel{grid-template-columns:1fr} .hero{margin:22px 0 18px} .art{height:170px} }
+@media (max-width:720px){ .panel{grid-template-columns:1fr} .games{grid-template-columns:1fr} .hero{margin:22px 0 18px} .art{height:170px} }
 </style>
 </head>
 <body>
@@ -147,6 +151,32 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
         <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
+    <a class="game g3" href="vampir/">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+          <defs><radialGradient id="vm" cx="35%" cy="35%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#e8dcb0"/><stop offset="1" stop-color="#b9aa7a"/></radialGradient></defs>
+          <g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.4"/><circle cx="120" cy="18" r="1"/><circle cx="170" cy="50" r="1.3"/><circle cx="230" cy="22" r="1"/><circle cx="90" cy="70" r="1"/><circle cx="360" cy="80" r="1.2"/></g>
+          <circle cx="310" cy="58" r="38" fill="url(#vm)"/>
+          <circle cx="310" cy="58" r="50" fill="none" stroke="rgba(244,236,210,.15)" stroke-width="14"/>
+          <path d="M0 150 Q60 120 120 140 T240 135 T400 140 V190 H0Z" fill="#140d1d"/>
+          <g fill="#1d1428" stroke="#0a0710" stroke-width="2">
+            <path d="M40 150 V118 L62 98 L84 118 V150Z"/><path d="M110 152 V112 L138 88 L166 112 V152Z"/><path d="M200 150 V122 L218 106 L236 122 V150Z"/><path d="M250 150 V116 L276 94 L302 116 V150Z"/>
+          </g>
+          <g fill="#f6c453"><rect x="55" y="126" width="10" height="10"/><rect x="130" y="122" width="12" height="12"/><rect x="268" y="124" width="12" height="12"/></g>
+          <rect x="212" y="128" width="10" height="10" fill="#c8283a"/>
+          <path d="M150 60 q12 -14 24 0 q12 -14 24 0 q-12 -4 -24 8 q-12 -12 -24 -8z" fill="#0a0710"/>
+          <text x="60" y="80" font-size="34">🧛</text>
+          <path d="M0 165 Q100 150 200 168 T400 160 V190 H0Z" fill="#0a0710" opacity=".9"/>
+        </svg>
+        <span class="badge">GİZLİ ROL · 5–12 KİŞİ</span>
+      </div>
+      <div class="info">
+        <h2>VAMPİR <span>KÖYLÜ</span></h2>
+        <p>Gece vampirler avlanır, gündüz köy tartışır. Kim yalan söylüyor? Şüphelileri bulun, oylayın, asın!</p>
+        <div class="feat"><span>🧛 Vampir</span><span>🩺 Doktor</span><span>🔮 Gözcü</span><span>🏹 Avcı</span><span>🤖 Botlar</span></div>
+        <span class="play">Oyna <span>→</span></span>
+      </div>
+    </a>
   </div>
 
   <div class="panel">
@@ -177,7 +207,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
   if (q){ location.replace('fetih/?oda=' + encodeURIComponent(q)); return; }
   function store(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   var last = document.getElementById('last');
-  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı']].forEach(function(x){
+  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı'], ['vampir_last', 'vampir', '🧛 Vampir Köylü']].forEach(function(x){
     var c = store(x[0]); if (!c) return;
     var a = document.createElement('a'); a.href = x[1] + '/?oda=' + encodeURIComponent(c); a.textContent = '↩ ' + x[2] + ' · ' + c; last.appendChild(a);
   });
@@ -191,7 +221,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
       var r = await sb.from('fetih_rooms').select('code,state->>game').eq('code', code).maybeSingle();
       if (r.error) throw r.error;
       if (!r.data){ msg.textContent = 'Bu kodla bir oda bulunamadı.'; return; }
-      location.href = (r.data.game === 'emlak' ? 'emlak/' : 'fetih/') + '?oda=' + code;
+      location.href = (r.data.game || 'fetih') + '/?oda=' + code;
     } catch(e){ location.href = 'fetih/?oda=' + code; }
   }
   document.getElementById('go').onclick = go;
