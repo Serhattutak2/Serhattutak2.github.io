@@ -287,7 +287,7 @@ function syncTokens(st, prev){
   st.players.forEach(function(p, i){
     var t = tokEls[i];
     if (!t){ t = el('div', { class: 'tok' }); layer.appendChild(t); tokEls[i] = t; }
-    t.textContent = p.token; t.style.background = E.colorOf(p.color).hex;
+    t.textContent = p.token; t.style.removeProperty('background'); t.style.setProperty('--tc', E.colorOf(p.color).hex);
     t.style.display = p.bankrupt ? 'none' : '';
     t.classList.toggle('cur', st.turn === i && st.phase === 'play');
     if (dispPos[i] == null || !prev){ dispPos[i] = p.pos; return; }
@@ -341,7 +341,9 @@ function renderCells(st, mi){
 
 function renderCenter(st){
   var d = st.dice || [0, 0];
-  $('d1').textContent = d[0] || '·'; $('d2').textContent = d[1] || '·';
+  [['d1', d[0]], ['d2', d[1]]].forEach(function(x){ var e = $(x[0]); if (e._v === x[1]) return; e._v = x[1]; e.innerHTML = '';
+    var P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }[x[1]] || [];
+    for (var k = 0; k < 9; k++) e.appendChild(el('i', { class: P.indexOf(k) !== -1 ? 'on' : '' })); });
   if (st.rollId && renderCenter.roll !== st.rollId){
     if (renderCenter.roll != null){ var cd = $('cdice'); cd.classList.remove('roll'); void cd.offsetWidth; cd.classList.add('roll'); sfx('dice'); }
     renderCenter.roll = st.rollId;

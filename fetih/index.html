@@ -92,17 +92,23 @@ body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touc
 @media (max-height:480px){.qcard{padding:10px 12px}.qtext{font-size:15px;margin:4px 0 8px}.qopts button{min-height:40px;padding:6px 10px}.qbar{margin:4px 0 8px}}
 #map{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .net{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
-.terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer}
+.terr{stroke:rgba(8,18,28,.85);stroke-width:1.1;cursor:pointer;transition:opacity .2s}
+.coast path{fill:none;stroke:rgba(150,210,255,.16);stroke-width:9;stroke-linejoin:round}
+.landshadow path{fill:rgba(0,0,0,.38);stroke:none}
+.bsh{fill:rgba(0,0,0,.35);stroke:none!important}
+.bgl{fill:url(#gloss);stroke:none!important}
 .terr.free{fill:#d8ccb0}
-.terr.sel{stroke:var(--gold2);stroke-width:3.5}
+.terr.sel{stroke:var(--gold2);stroke-width:3.5;animation:selp 1.2s ease-in-out infinite}
+@keyframes selp{50%{stroke-width:5.5}}
 .terr.tgt{stroke:#fff;stroke-width:2.6;stroke-dasharray:5 3}
 .terr.hot{stroke:#fff;stroke-width:3.2}
 .terr.dim{opacity:.45}
 @keyframes dash{to{stroke-dashoffset:-16}}
-.badge circle{stroke:#fff;stroke-width:1.4}
+.badge circle{stroke:#fff;stroke-width:1.6}
+.badge text{text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .badge text{font:800 12.5px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.tname{font:700 8.5px Inter,sans-serif;fill:rgba(10,20,30,.78);text-anchor:middle;pointer-events:none;letter-spacing:.02em}
-.cname{font:800 10px Cinzel,serif;fill:rgba(240,212,138,.55);letter-spacing:.15em;pointer-events:none}
+.tname{font:700 8.5px Inter,sans-serif;fill:rgba(10,20,30,.85);text-anchor:middle;pointer-events:none;letter-spacing:.02em;paint-order:stroke;stroke:rgba(255,255,255,.45);stroke-width:2.2px;stroke-linejoin:round}
+.cname{font:800 10.5px Cinzel,serif;fill:rgba(240,212,138,.7);letter-spacing:.18em;pointer-events:none;paint-order:stroke;stroke:rgba(5,15,25,.6);stroke-width:3px}
 .sealine{stroke:rgba(255,255,255,.4);stroke-width:1.2;stroke-dasharray:3 3;fill:none}
 .badge.flash circle{animation:pop .5s ease}
 @keyframes conq{0%{opacity:.25}35%{opacity:1}55%{opacity:.55}100%{opacity:1}}
@@ -714,6 +720,21 @@ var mapBuilt = false, terrEls = {}, badgeEls = {}, cache = {}, arrowEl = null, l
 var CONT_LABEL = { na: [40, 395], sa: [345, 560], eu: [520, 40], af: [440, 520], as: [690, 345], au: [785, 585] };
 function buildMap(){
   var s = $('map');
+  // Okyanus, kıyı ışıltısı ve kara gölgesi (bir kez çizilir)
+  var d0 = svg('defs', {});
+  d0.innerHTML = '<radialGradient id="ocean" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#1d4a6e"/><stop offset=".6" stop-color="#123352"/><stop offset="1" stop-color="#0a1d31"/></radialGradient>' +
+    '<pattern id="waves" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 q11.5 -7 23 0 t23 0" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1.4"/></pattern>' +
+    '<radialGradient id="relief" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>' +
+    '<pattern id="paper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="rgba(0,0,0,.09)"/><circle cx="4" cy="4" r=".5" fill="rgba(255,255,255,.08)"/></pattern>' +
+    '<radialGradient id="gloss" cx="40%" cy="28%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>';
+  var landClip = svg('clipPath', { id: 'landclip' });
+  M.order.forEach(function(id){ landClip.appendChild(svg('path', { d: M.territories[id].path })); });
+  d0.appendChild(landClip); s.appendChild(d0);
+  s.appendChild(svg('rect', { x: -500, y: -300, width: 2000, height: 1200, fill: 'url(#ocean)' }));
+  s.appendChild(svg('rect', { x: -500, y: -300, width: 2000, height: 1200, fill: 'url(#waves)' }));
+  var gGlow = svg('g', { class: 'coast' }), gShadow = svg('g', { class: 'landshadow', transform: 'translate(2.5 4)' });
+  M.order.forEach(function(id){ var d = M.territories[id].path; gGlow.appendChild(svg('path', { d: d })); gShadow.appendChild(svg('path', { d: d })); });
+  s.appendChild(gGlow); s.appendChild(gShadow);
   var gSea = svg('g', {});
   M.sea.forEach(function(l){ gSea.appendChild(svg('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], class: 'sealine' })); });
   s.appendChild(gSea);
@@ -730,11 +751,18 @@ function buildMap(){
     gT.appendChild(p); terrEls[id] = p;
     var nm = svg('text', { x: T.lx, y: T.ly + 17, class: 'tname' }); nm.textContent = T.name; gN.appendChild(nm);
     var b = svg('g', { class: 'badge' });
+    var sh = svg('circle', { cx: T.lx + .8, cy: T.ly + 2, r: 11, class: 'bsh' });
     var ci = svg('circle', { cx: T.lx, cy: T.ly, r: 9.5 }); var tx = svg('text', { x: T.lx, y: T.ly + .5 });
-    b.appendChild(ci); b.appendChild(tx); b.style.pointerEvents = 'none';
+    var gl = svg('circle', { cx: T.lx, cy: T.ly, r: 9.5, class: 'bgl' });
+    b.appendChild(sh); b.appendChild(ci); b.appendChild(gl); b.appendChild(tx); b.style.pointerEvents = 'none';
     gB.appendChild(b); badgeEls[id] = { g: b, c: ci, t: tx };
   });
-  s.appendChild(gT); s.appendChild(gN); s.appendChild(gB);
+  s.appendChild(gT);
+  var ov = svg('g', { 'clip-path': 'url(#landclip)', 'pointer-events': 'none' });
+  ov.appendChild(svg('rect', { x: 0, y: 0, width: 1000, height: 600, fill: 'url(#relief)' }));
+  ov.appendChild(svg('rect', { x: 0, y: 0, width: 1000, height: 600, fill: 'url(#paper)' }));
+  s.appendChild(ov);
+  s.appendChild(gN); s.appendChild(gB);
   var defs = svg('defs', {}); var mk = svg('marker', { id: 'ah', viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto' });
   mk.appendChild(svg('path', { d: 'M0,0L10,5L0,10z', fill: '#f0d48a' })); defs.appendChild(mk); s.insertBefore(defs, s.firstChild);
   arrowEl = svg('path', { class: 'arrow', d: '' }); s.appendChild(arrowEl);
@@ -862,7 +890,8 @@ function renderGame(st, mi, prev){
     if (c.n !== n){
       var b = badgeEls[id];
       b.t.textContent = n;
-      b.c.setAttribute('r', n >= 100 ? 14 : n >= 10 ? 12.5 : 11);
+      var rr = n >= 100 ? 14 : n >= 10 ? 12.5 : 11;
+      b.c.setAttribute('r', rr); b.g.children[2].setAttribute('r', rr); b.g.children[0].setAttribute('r', rr + .5);
       if (c.n != null && col){ b.g.classList.remove('flash'); void b.g.getBoundingClientRect(); b.g.classList.add('flash'); }
       c.n = n;
     }
