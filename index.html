@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0c0b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:wght@900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=Nunito:wght@900&family=Baloo+2:wght@800&family=Playfair+Display:wght@900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0c0b14;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--text:#f1eee8;--muted:#a19cae;--gold:#f1c86b}
 *{box-sizing:border-box}
@@ -57,6 +57,17 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .g3 h2{font-family:'Cinzel Decorative',Cinzel,serif;color:#f4ecd2}
 .g3 h2 span{color:#ff5468}
 .g3 .play{background:linear-gradient(180deg,#e0354a,#9e1527);color:#fff}
+.g4 .art{background:radial-gradient(circle at 50% 40%,#3b2f8f,#120f2b)}
+.g4 h2{font-family:Nunito,Inter,sans-serif;font-weight:900;color:#fff}
+.g4 .play{background:linear-gradient(180deg,#ffdd7a,#ffb703);color:#3a2300}
+.g5 .art{background:#fff7e8}
+.g5 h2{font-family:'Baloo 2',Nunito,sans-serif;color:#ff6b4a}
+.g5 h2 span{color:#5aa0ff}
+.g5 .play{background:linear-gradient(180deg,#ff8a6b,#ff6b4a);color:#fff}
+.cats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-8px 0 18px}
+.cats button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);font-size:14px}
+.cats button.on{background:#f1eee8;color:#14121c}
+.game.off{display:none}
 .g2 .play{background:linear-gradient(180deg,#9ee6b8,#3bb273);color:#06281a}
 .panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 .panel>*,.games>*{min-width:0}
@@ -90,8 +101,9 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
     <p>Bir oyun seç, oda kur, linki WhatsApp grubuna at. Kimse uygulama indirmez; telefondan ya da bilgisayardan herkes aynı masada.</p>
   </section>
 
+  <div class="cats" id="cats"><button class="on" data-c="">🎲 Hepsi</button><button data-c="strateji">🗺 Strateji</button><button data-c="kart">🃏 Kart</button><button data-c="parti">🎉 Parti</button></div>
   <div class="games">
-    <a class="game g1" href="fetih/">
+    <a class="game g1" href="fetih/" data-cat="strateji">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
           <defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs>
@@ -120,7 +132,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
         <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
-    <a class="game g2" href="emlak/">
+    <a class="game g2" href="emlak/" data-cat="strateji">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
           <g transform="translate(200 108) rotate(-10)">
@@ -151,7 +163,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
         <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
-    <a class="game g3" href="vampir/">
+    <a class="game g3" href="vampir/" data-cat="parti">
       <div class="art" aria-hidden="true">
         <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
           <defs><radialGradient id="vm" cx="35%" cy="35%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#e8dcb0"/><stop offset="1" stop-color="#b9aa7a"/></radialGradient></defs>
@@ -174,6 +186,47 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
         <h2>VAMPİR <span>KÖYLÜ</span></h2>
         <p>Gece vampirler avlanır, gündüz köy tartışır. Kim yalan söylüyor? Şüphelileri bulun, oylayın, asın!</p>
         <div class="feat"><span>🧛 Vampir</span><span>🩺 Doktor</span><span>🔮 Gözcü</span><span>🏹 Avcı</span><span>🤖 Botlar</span></div>
+        <span class="play">Oyna <span>→</span></span>
+      </div>
+    </a>
+    <a class="game g4" href="renk/" data-cat="kart">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+          <g font-family="Nunito,Inter" font-weight="900" text-anchor="middle">
+            <g transform="translate(130 105) rotate(-18)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#e5383b"/><ellipse rx="28" ry="40" fill="#fff" transform="rotate(-28)"/><text y="14" font-size="40" fill="#e5383b">7</text></g>
+            <g transform="translate(200 95) rotate(-4)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#1f6fd1"/><ellipse rx="28" ry="40" fill="#fff" transform="rotate(-28)"/><text y="12" font-size="32" fill="#1f6fd1">+2</text></g>
+            <g transform="translate(270 105) rotate(14)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#1b1b1b"/><g transform="rotate(-28)"><path d="M0 -40 A28 40 0 0 1 28 0 L0 0Z" fill="#e5383b"/><path d="M28 0 A28 40 0 0 1 0 40 L0 0Z" fill="#f4b400"/><path d="M0 40 A28 40 0 0 1 -28 0 L0 0Z" fill="#21a35a"/><path d="M-28 0 A28 40 0 0 1 0 -40 L0 0Z" fill="#1f6fd1"/></g><text y="12" font-size="30" fill="#fff" stroke="#000" stroke-width="1">+4</text></g>
+          </g>
+        </svg>
+        <span class="badge">KART · 2–8 KİŞİ</span>
+      </div>
+      <div class="info">
+        <h2><span style="color:#e5383b">R</span><span style="color:#f4b400">E</span><span style="color:#21a35a">N</span><span style="color:#5aa0ff">K</span> KARTI</h2>
+        <p>Rengi ya da sayıyı tuttur, +2 ve +4 ile rakibini yık. Elindeki kartları ilk bitiren kazanır. "SON KART!" demeyi unutma!</p>
+        <div class="feat"><span>🃏 108 kart</span><span>➕ Yığma</span><span>🔔 Son kart</span><span>🤖 Botlar</span></div>
+        <span class="play">Oyna <span>→</span></span>
+      </div>
+    </a>
+    <a class="game g5" href="ciz/" data-cat="parti">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+          <defs><pattern id="gp" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="rgba(43,35,64,.07)"/></pattern></defs>
+          <rect width="400" height="190" fill="url(#gp)"/>
+          <rect x="95" y="28" width="210" height="140" rx="14" fill="#fff" stroke="#2b2340" stroke-width="4"/>
+          <g fill="none" stroke-linecap="round" stroke-width="6">
+            <path d="M150 130 Q170 70 200 110 T250 95" stroke="#ff6b4a"/>
+            <circle cx="230" cy="70" r="18" stroke="#f4c430"/>
+            <path d="M130 150 H270" stroke="#36b36a"/>
+          </g>
+          <g transform="translate(300 120) rotate(35)"><rect x="-6" y="-50" width="12" height="70" rx="3" fill="#3d7be0" stroke="#2b2340" stroke-width="3"/><path d="M-6 20 L0 34 L6 20Z" fill="#f2d6a0" stroke="#2b2340" stroke-width="3"/></g>
+          <g font-family="Baloo 2,Nunito" font-weight="800" font-size="20" fill="#2b2340"><text x="100" y="22" font-size="16">güneş?</text><text x="262" y="22" font-size="16">top!</text></g>
+        </svg>
+        <span class="badge">PARTİ · 2–12 KİŞİ</span>
+      </div>
+      <div class="info">
+        <h2>ÇİZ <span>BİL</span></h2>
+        <p>Biri çizer, herkes tahmin eder. Ne kadar hızlı bilirsen o kadar puan. Kahkaha garantili!</p>
+        <div class="feat"><span>🎨 Canlı çizim</span><span>📝 300 kelime</span><span>💡 Harf ipucu</span></div>
         <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
@@ -207,7 +260,7 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
   if (q){ location.replace('fetih/?oda=' + encodeURIComponent(q)); return; }
   function store(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   var last = document.getElementById('last');
-  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı'], ['vampir_last', 'vampir', '🧛 Vampir Köylü']].forEach(function(x){
+  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı'], ['vampir_last', 'vampir', '🧛 Vampir Köylü'], ['renk_last', 'renk', '🃏 Renk Kartı'], ['ciz_last', 'ciz', '🎨 Çiz Bil']].forEach(function(x){
     var c = store(x[0]); if (!c) return;
     var a = document.createElement('a'); a.href = x[1] + '/?oda=' + encodeURIComponent(c); a.textContent = '↩ ' + x[2] + ' · ' + c; last.appendChild(a);
   });
@@ -227,6 +280,9 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
   document.getElementById('go').onclick = go;
   document.getElementById('code').addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
 })();
+</script>
+<script>
+document.getElementById('cats').onclick=function(e){var c=e.target.getAttribute('data-c');if(c==null)return;Array.prototype.forEach.call(this.children,function(b){b.classList.toggle('on',b===e.target);});Array.prototype.forEach.call(document.querySelectorAll('.game'),function(g){g.classList.toggle('off',!!c&&g.getAttribute('data-cat')!==c);});};
 </script>
 </body>
 </html>

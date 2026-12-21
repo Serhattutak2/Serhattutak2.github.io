@@ -1,0 +1,235 @@
+/* Ahbap Masası ortak oda altyapısı: oda kurma/katılma, senkron, sohbet, emoji, sesli oda.
+   Kullanım: var K = RoomKit({ game: 'renk', E: Engine, render: function(prev){...}, colorHex: function(key){...} }) */
+(function(){
+'use strict';
+var SUPA_URL = 'https://szxvlrcqgaiufsrutuko.supabase.co';
+var SUPA_KEY = 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq';
+
+function $(id){ return document.getElementById(id); }
+function el(tag, attrs, kids){
+  var e = document.createElement(tag);
+  if (attrs) for (var k in attrs){ var v = attrs[k]; if (v == null) continue; if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'class') e.className = v; else if (k.slice(0, 2) === 'on') e[k] = v; else e.setAttribute(k, v); }
+  (kids || []).forEach(function(c){ if (c == null || c === '') return; e.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+  return e;
+}
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+function toast(msg, info){ var t = $('toast'); if (!t) return; t.textContent = msg; t.className = 'toast' + (info ? ' info' : ''); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.add('hidden'); }, 2800); }
+
+window.RoomKit = function(opts){
+  var sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+  var E = opts.E, GAME = opts.game, LAST = GAME + '_last';
+  var pid = store('fetih_pid'); if (!pid){ pid = 'p' + Math.random().toString(36).slice(2, 12); store('fetih_pid', pid); }
+  var K = { sb: sb, pid: pid, room: null, channel: null, myName: store('fetih_name') || '', lastChangeAt: Date.now(), $: $, el: el, store: store, toast: toast, listeners: {} };
+  var server = null, queue = [], inflight = false, lastRemoteAt = 0, online = true, pollTimer = null;
+  function colorHex(k){ return opts.colorHex ? opts.colorHex(k) : '#ccc'; }
+
+  function genCode(){ var a = 'ABCDEFGHJKLMNPRSTUVYZ23456789', s = ''; for (var i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+  async function fetchRoom(code){ var r = await sb.from('fetih_rooms').select('code,state,version').eq('code', code).maybeSingle(); if (r.error) throw r.error; return r.data; }
+  function wrongGame(data){ var g = (data.state && data.state.game) || 'fetih'; if (g !== GAME){ location.href = '../' + g + '/?oda=' + data.code; return true; } return false; }
+  function setRoom(data){
+    if (!data || wrongGame(data)) return;
+    if (server && K.room && K.room.code === data.code && data.version <= server.version) return;
+    lastRemoteAt = Date.now();
+    server = { version: data.version, state: data.state };
+    if (queue.length && K.room && K.room.code === data.code) return;
+    var prev = K.room && K.room.code === data.code ? K.room.state : null;
+    K.room = { code: data.code, version: data.version, state: data.state };
+    doRender(prev);
+  }
+  function doRender(prev){
+    var st = K.room.state;
+    if (!prev || JSON.stringify([prev.phase, prev.turn]) !== JSON.stringify([st.phase, st.turn])) K.lastChangeAt = Date.now();
+    opts.render(prev);
+  }
+  function setOnline(v){ if (online === v) return; online = v; var d = $('netDot'); if (d) d.style.background = v ? 'var(--ok)' : 'var(--danger)'; }
+  function subscribe(code){
+    if (K.channel) sb.removeChannel(K.channel);
+    var ch = sb.channel('fetih-room-' + code, { config: { broadcast: { self: false, ack: false } } })
+      .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
+      .on('broadcast', { event: 'chat' }, function(m){ var p = m.payload; if (p && p.id && typeof p.body === 'string') addMsg({ id: p.id, name: String(p.name).slice(0, 20), color: p.color, body: p.body.slice(0, 200), created_at: p.created_at }); })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
+      .on('broadcast', { event: 'voice' }, function(m){ if (window.Voice) window.Voice.onMsg(m.payload); })
+      .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1){ showBubble(String(p.n).slice(0, 16), p.c, p.e); K.sfx && K.sfx('pop'); } })
+      .on('broadcast', { event: 'x' }, function(m){ var p = m.payload; if (p && p.k && K.listeners[p.k]) K.listeners[p.k](p.d); })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){ if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh(); })
+      .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
+    K.channel = ch;
+    if (window.Voice) window.Voice.setChannel(ch, pid, function(){ var i = K.myIdx(); return i >= 0 ? K.room.state.players[i].name : (K.myName || 'İzleyici'); });
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function(){ var gap = online ? 12000 : 2500; if (Date.now() - lastRemoteAt > gap) refresh(); }, 1500);
+  }
+  // Oyuna özel anlık yayın (ör. çizim çizgileri)
+  K.send = function(k, d){ if (K.channel) K.channel.send({ type: 'broadcast', event: 'x', payload: { k: k, d: d } }); };
+  K.on = function(k, fn){ K.listeners[k] = fn; };
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  async function refresh(){ if (!K.room || inflight || queue.length) return; try { var d = await fetchRoom(K.room.code); lastRemoteAt = Date.now(); setRoom(d); } catch(e){} }
+  K.refresh = refresh;
+  K.busy = function(){ return inflight || queue.length > 0; };
+  K.act = function act(action, asId){
+    if (!K.room) return Promise.resolve(false);
+    var who = asId || pid, next;
+    try { next = E.apply(K.room.state, who, action); }
+    catch(err){
+      if (asId) return Promise.resolve(false);
+      if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
+      return fetchRoom(K.room.code).then(function(d){
+        if (d && d.version !== K.room.version){ setRoom(d); act._retry = true; try { return act(action); } finally { act._retry = false; } }
+        if (err.message) toast(err.message); return false;
+      }).catch(function(){ if (err.message) toast(err.message); return false; });
+    }
+    queue.push({ a: action, as: who });
+    var prev = K.room.state;
+    K.room = { code: K.room.code, version: K.room.version, state: next };
+    doRender(prev); flush();
+    return Promise.resolve(true);
+  };
+  async function flush(){
+    if (inflight || !queue.length || !server) return;
+    inflight = true;
+    var snapshot = K.room.state, n = queue.length, base = K.room.version;
+    try {
+      var r = await sb.rpc('fetih_save', { p_code: K.room.code, p_version: base, p_state: snapshot });
+      if (r.error) throw r.error;
+      if (r.data){
+        server = { version: r.data, state: snapshot }; queue.splice(0, n); K.room.version = r.data; setOnline(true);
+        if (K.channel) K.channel.send({ type: 'broadcast', event: 'state', payload: { version: r.data, state: snapshot } });
+      } else {
+        var fresh = await fetchRoom(K.room.code);
+        server = { version: fresh.version, state: fresh.state };
+        var st = fresh.state, kept = [];
+        queue.forEach(function(q){ try { st = E.apply(st, q.as, q.a); kept.push(q); } catch(e){} });
+        queue = kept;
+        var pv = K.room.state; K.room = { code: K.room.code, version: fresh.version, state: st }; doRender(pv);
+      }
+    } catch(e){
+      setOnline(false); toast('Bağlantı zayıf, tekrar deneniyor…');
+      await new Promise(function(res){ setTimeout(res, 1500); });
+    } finally { inflight = false; }
+    if (queue.length) flush();
+  }
+  K.createRoom = async function(name){
+    name = String(name || '').trim(); if (!name){ toast('Önce adını yaz'); return; }
+    K.myName = name; store('fetih_name', name);
+    for (var i = 0; i < 5; i++){
+      var code = genCode();
+      var r = await sb.rpc('fetih_create', { p_code: code, p_state: E.newRoom(pid, name) });
+      if (r.error){ toast('Oda kurulamadı: ' + r.error.message); return; }
+      if (r.data){ K.goRoom(code); return; }
+    }
+  };
+  K.goRoom = async function(code){
+    code = String(code).toUpperCase().trim();
+    history.replaceState(null, '', location.pathname + '?oda=' + code);
+    var data;
+    try { data = await fetchRoom(code); } catch(e){ toast('Bağlantı hatası'); opts.onHome && opts.onHome(); return; }
+    if (!data){ toast('Oda bulunamadı: ' + code); if (store(LAST) === code) store(LAST, ''); history.replaceState(null, '', location.pathname); opts.onHome && opts.onHome(); return; }
+    if (wrongGame(data)) return;
+    store(LAST, code);
+    K.room = null; server = null; queue = [];
+    setRoom(data); subscribe(code); loadChat(code);
+  };
+  K.leave = function(){ history.replaceState(null, '', location.pathname); store(LAST, ''); K.room = null; if (K.channel) sb.removeChannel(K.channel); K.channel = null; clearInterval(pollTimer); };
+  K.lastCode = function(){ return store(LAST); };
+  K.myIdx = function(st){ st = st || (K.room && K.room.state); if (!st) return -1; for (var i = 0; i < st.players.length; i++) if (st.players[i].id === pid) return i; return -1; };
+  K.shareUrl = function(){ return location.origin + location.pathname + '?oda=' + K.room.code; };
+  K.share = function(title, text){
+    var url = K.shareUrl();
+    if (navigator.share) navigator.share({ title: title, text: text + ' ' + url, url: url }).catch(function(){});
+    else { try { navigator.clipboard.writeText(url); toast('Link kopyalandı', true); } catch(e){ prompt('Linki kopyala:', url); } }
+  };
+  K.copy = function(){ var url = K.shareUrl(); try { navigator.clipboard.writeText(url); toast('Link kopyalandı', true); } catch(e){ prompt('Linki kopyala:', url); } };
+
+  // ---------- Sohbet ----------
+  var chat = K.chat = { msgs: [], ids: {}, unread: 0, lastSent: 0 };
+  function chatVisible(){ return opts.chatVisible ? opts.chatVisible() : true; }
+  function setUnread(n){ chat.unread = n; ['chatBadge', 'chatBadge2'].forEach(function(id){ var b = $(id); if (!b) return; b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', !n); }); }
+  K.setUnread = setUnread;
+  function fmtTime(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function addMsg(m, quiet){
+    if (!m || chat.ids[m.id]) return;
+    chat.ids[m.id] = 1; chat.msgs.push(m); chat.msgs.sort(function(a, b){ return a.id - b.id; });
+    if (chat.msgs.length > 150) chat.msgs.shift();
+    if (opts.onChat && opts.onChat(m, quiet) === false) return;
+    renderChat();
+    if (!quiet){ var mi = K.myIdx(), mine = K.room && mi >= 0 && K.room.state.players[mi].name === m.name; if (!mine && !chatVisible()){ setUnread(chat.unread + 1); showBubble(m.name, m.color, '💬', m.body); K.sfx && K.sfx('pop'); } }
+  }
+  K.addMsg = addMsg;
+  function renderChat(){
+    var box = $('chatList'); if (!box) return;
+    var atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = '';
+    if (!chat.msgs.length) box.appendChild(el('div', { class: 'msg sys', text: 'Henüz mesaj yok.' }));
+    chat.msgs.forEach(function(m){ box.appendChild(el('div', { class: 'msg' + (m.ok ? ' okm' : '') }, [ el('b', { text: m.name, style: 'color:' + colorHex(m.color) }), m.body, el('span', { class: 'tm', text: fmtTime(m.created_at) }) ])); });
+    if (atBottom || chat.forceBottom){ box.scrollTop = box.scrollHeight; chat.forceBottom = false; }
+  }
+  K.renderChat = function(){ chat.forceBottom = true; renderChat(); };
+  async function loadChat(code){
+    chat.msgs = []; chat.ids = {}; chat.forceBottom = true; setUnread(0); renderChat();
+    try { var r = await sb.from('fetih_chat').select('id,name,color,body,created_at').eq('code', code).order('id', { ascending: false }).limit(60);
+      if (!r.error && r.data){ chat.forceBottom = true; r.data.reverse().forEach(function(m){ addMsg(m, true); }); } } catch(e){}
+  }
+  K.sendChat = async function(text, asIdx){
+    text = String(text || '').trim().slice(0, 200); if (!text || !K.room) return false;
+    var st = K.room.state, mi = asIdx != null ? asIdx : K.myIdx();
+    if (mi < 0) { toast('İzleyiciler mesaj yazamaz'); return false; }
+    if (asIdx == null){ if (Date.now() - chat.lastSent < 700) return false; chat.lastSent = Date.now(); }
+    var me = st.players[mi];
+    var r = await sb.from('fetih_chat').insert({ code: K.room.code, name: me.name.slice(0, 20), color: me.color, body: text }).select('id,name,color,body,created_at').single();
+    if (r.error){ if (asIdx == null) toast('Mesaj gönderilemedi'); return false; }
+    chat.forceBottom = true; addMsg(r.data, true);
+    if (K.channel) K.channel.send({ type: 'broadcast', event: 'chat', payload: r.data });
+    return true;
+  };
+
+  // ---------- Emoji ----------
+  var EMOJIS = opts.emojis || ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'], lastEmojiAt = 0;
+  function showBubble(name, color, e, txt){
+    var bx = $('bubbles'); if (!bx) return;
+    var kids = [ el('span', { class: 'e', text: e }), el('span', { class: 'dot', style: 'background:' + colorHex(color) }), el('b', { text: name }) ];
+    if (txt) kids.push(el('span', { class: 'txt', text: txt }));
+    var b = el('div', { class: 'bubble' }, kids); bx.appendChild(b);
+    setTimeout(function(){ b.remove(); }, 3300);
+    while (bx.children.length > 4) bx.firstChild.remove();
+  }
+  K.showBubble = showBubble;
+  K.initUI = function(){
+    var eb = $('emojiBar');
+    if (eb) EMOJIS.forEach(function(e){
+      eb.appendChild(el('button', { text: e, onclick: function(){
+        if (Date.now() - lastEmojiAt < 1200) return; lastEmojiAt = Date.now();
+        var mi = K.myIdx(); if (mi < 0) return; var me = K.room.state.players[mi];
+        showBubble(me.name, me.color, e);
+        if (K.channel) K.channel.send({ type: 'broadcast', event: 'emoji', payload: { n: me.name, c: me.color, e: e } });
+        eb.classList.add('hidden');
+      } }));
+    });
+    if ($('emojiBtn')) $('emojiBtn').onclick = function(){ eb.classList.toggle('hidden'); };
+    if ($('voiceBtn') && window.Voice){
+      $('voiceBtn').onclick = function(){ window.Voice.open(); };
+      window.Voice.onChange(function(){ var n = window.Voice.count(), b = $('voiceBadge'); if (b){ b.textContent = n; b.classList.toggle('hidden', !n); } $('voiceBtn').style.background = window.Voice.isJoined() ? '#1f6b47' : ''; });
+    }
+    if ($('chatForm')) $('chatForm').onsubmit = function(e){ e.preventDefault(); var v = $('chatIn').value; $('chatIn').value = ''; (opts.onSend || K.sendChat)(v); };
+    document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+  };
+
+  // ---------- Ses efektleri ----------
+  var soundOn = store('ahbap_sound') !== '0', actx = null;
+  K.soundOn = function(v){ if (v != null){ soundOn = v; store('ahbap_sound', v ? '1' : '0'); } return soundOn; };
+  K.sfx = function(kind){
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = actx.currentTime;
+      var seq = (opts.sounds || {})[kind] || { pop: [[620, 0, .07]], turn: [[660, 0, .12], [880, .13, .18]], card: [[300, 0, .05, 'triangle'], [520, .03, .06, 'triangle']], good: [[523, 0, .12], [659, .1, .12], [784, .2, .2]], bad: [[220, 0, .25, 'sawtooth']] }[kind] || [];
+      seq.forEach(function(n){
+        var o = actx.createOscillator(), g = actx.createGain();
+        o.type = n[3] || 'sine'; o.frequency.value = n[0];
+        var vol = n[3] === 'square' || n[3] === 'sawtooth' ? .035 : .13;
+        g.gain.setValueAtTime(vol, t0 + n[1]); g.gain.exponentialRampToValueAtTime(.0001, t0 + n[1] + n[2]);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + n[1]); o.stop(t0 + n[1] + n[2] + .05);
+      });
+    } catch(e){}
+  };
+  return K;
+};
+})();
