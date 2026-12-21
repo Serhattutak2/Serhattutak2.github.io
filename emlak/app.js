@@ -271,7 +271,7 @@ function fitNames(){
   cellEls.forEach(function(c){
     var nm = c && c.querySelector('.nm'); if (!nm) return;
     var box = nm.parentNode, maxW = box.clientWidth - 2;
-    var maxF = Math.min(16, Math.max(8, c.clientHeight * 0.32, c.clientWidth * 0.2));
+    var maxF = Math.min(10.5, Math.max(7.5, Math.min(c.clientHeight * 0.3, c.clientWidth * 0.2)));
     nm.classList.remove('two');
     var f = maxF; nm.style.fontSize = f + 'px';
     while (f > 6 && nm.scrollWidth > maxW){ f -= 0.5; nm.style.fontSize = f + 'px'; }
