@@ -117,7 +117,7 @@ body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touc
 
 .side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .side h4{margin:0;padding:10px 12px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-.players{padding:0 8px}
+.players{padding:0 8px;position:relative}
 .pl{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;font-size:13px}
 .pl.cur{background:var(--panel2);outline:1px solid var(--gold)}
 .pl.dead{opacity:.4;text-decoration:line-through}
@@ -160,7 +160,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 
 /* Kartlar */
 .drawer{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-.drawer .inner{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;max-height:85vh;overflow:auto;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.drawer .inner{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:760px;max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .cards{display:flex;gap:10px;flex-wrap:wrap}
 .rcard{width:96px;height:136px;border-radius:10px;background:linear-gradient(160deg,#f6efdc,#e2d4b0);color:#2a2112;border:2px solid #b49a62;padding:8px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;position:relative;font-size:11.5px;font-weight:600;text-align:center}
 .rcard.on{outline:3px solid var(--gold2);transform:translateY(-6px)}
@@ -929,7 +929,10 @@ function totals(st, i){ var a = 0, t = 0; for (var k in st.owner) if (st.owner[k
 function renderPlayers(st){
   var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.id, p.bot, p.color, p.alive, p.cards.length, t.t, t.a, st.owner && st.phase === 'play' ? E.continentBonus(st, i).list.join() : '']; })]);
   if (key === lastPlayersKey) return; lastPlayersKey = key;
-  var box = $('players'); box.innerHTML = '';
+  var box = $('players'), keepTop = box.scrollTop; box.innerHTML = '';
+  setTimeout(function(){ box.scrollTop = keepTop; var tk = st.phase + ':' + st.turn; if (box._tk === tk) return; box._tk = tk;
+    var c = box.querySelector('.cur'); if (!c) return;
+    try { box.scrollTo({ top: Math.max(0, c.offsetTop - (box.clientHeight - c.offsetHeight) / 2), behavior: 'smooth' }); } catch(e){} }, 0);
   st.players.forEach(function(p, i){
     var tt = totals(st, i);
     var row = el('div', { class: 'pl' + (i === st.turn && st.phase !== 'over' ? ' cur' : '') + (!p.alive ? ' dead' : '') }, [

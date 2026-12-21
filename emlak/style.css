@@ -228,3 +228,11 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 
 body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
 #game{touch-action:manipulation}
+
+/* Kapat düğmesi her zaman görünsün */
+.drawer .inner>.row:first-child{position:sticky;top:-16px;margin:-16px -16px 10px!important;padding:12px 16px;background:var(--panel);z-index:3;border-bottom:1px solid var(--line);border-radius:18px 18px 0 0}
+.drawer .inner{max-height:86vh;max-height:86dvh;overscroll-behavior:contain}
+.modal .inner{max-height:88vh;max-height:88dvh;overscroll-behavior:contain}
+.deedhead{position:relative}
+.deedx{position:absolute;top:6px;right:6px;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);color:#fff;font-size:16px;line-height:1;text-shadow:none}
+.pstrip,.players{position:relative}

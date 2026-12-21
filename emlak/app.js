@@ -407,7 +407,21 @@ function tickTimer(){
 }
 setInterval(tickTimer, 1000);
 
-function renderStrip(st, mi){
+// Liste yeniden çizilince kaydırma sıfırlanmasın; sıra değişince sıradaki oyuncu ortalansın
+function keepScroll(box, horiz, turnKey, fn){
+  var pos = horiz ? box.scrollLeft : box.scrollTop;
+  fn();
+  if (horiz) box.scrollLeft = pos; else box.scrollTop = pos;
+  if (box._tk === turnKey) return;
+  box._tk = turnKey;
+  var c = box.querySelector('.cur'); if (!c) return;
+  requestAnimationFrame(function(){
+    var t = horiz ? c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2 : c.offsetTop - (box.clientHeight - c.offsetHeight) / 2;
+    try { box.scrollTo(horiz ? { left: Math.max(0, t), behavior: 'smooth' } : { top: Math.max(0, t), behavior: 'smooth' }); } catch(e){ if (horiz) box.scrollLeft = t; else box.scrollTop = t; }
+  });
+}
+function renderStrip(st, mi){ keepScroll($('pstrip'), true, st.phase + ':' + st.turn, function(){ renderStrip0(st, mi); }); }
+function renderStrip0(st, mi){
   var s = $('pstrip'); s.innerHTML = '';
   st.players.forEach(function(p, i){
     s.appendChild(el('div', { class: 'pchip' + (i === st.turn && st.phase === 'play' ? ' cur' : '') + (p.bankrupt ? ' out' : ''), onclick: function(){ if (i !== mi && !p.bankrupt && mi >= 0 && st.phase === 'play') openTrade(i); } }, [
@@ -416,7 +430,8 @@ function renderStrip(st, mi){
     ]));
   });
 }
-function renderPlayers(st, mi){
+function renderPlayers(st, mi){ keepScroll($('players'), false, st.phase + ':' + st.turn, function(){ renderPlayers0(st, mi); }); }
+function renderPlayers0(st, mi){
   var box = $('players'); box.innerHTML = '';
   st.players.forEach(function(p, i){
     var props = E.propsOf(st, i);
@@ -523,7 +538,8 @@ function openDeed(i, keep){
   var st = room ? room.state : null, mi = myIdx(), pr = st && st.props ? st.props[i] : null;
   var box = $('deedInner'); box.innerHTML = '';
   var col = sq.t === 'street' ? E.G[sq.g].hex : sq.t === 'rail' ? '#333' : sq.t === 'util' ? '#5b6b75' : '#13503a';
-  box.appendChild(el('div', { class: 'deedhead', style: 'background:' + col + (sq.g === 'yellow' || sq.g === 'lblue' ? ';color:#1f2a24;text-shadow:none' : '') }, [ el('small', { text: sq.t === 'street' ? 'TAPU SENEDİ' : sq.t === 'rail' ? 'GAR' : sq.t === 'util' ? 'İDARE' : 'KARE' }), sq.name ]));
+  box.appendChild(el('div', { class: 'deedhead', style: 'background:' + col + (sq.g === 'yellow' || sq.g === 'lblue' ? ';color:#1f2a24;text-shadow:none' : '') }, [ el('small', { text: sq.t === 'street' ? 'TAPU SENEDİ' : sq.t === 'rail' ? 'GAR' : sq.t === 'util' ? 'İDARE' : 'KARE' }), sq.name,
+    el('button', { class: 'deedx', text: '✕', title: 'Kapat', onclick: function(){ $('deed').classList.add('hidden'); ui.deed = null; } }) ]));
   var body = el('div', { class: 'deedbody' });
   var DESC = { go: 'Buradan her geçişte 200₺ alırsın.', jail: 'Hapse düşen oyuncular burada bekler. Sadece üstüne gelen ziyaretçidir, ceza yok.', park: 'Dinlenme alanı. Hiçbir şey olmaz.', gotojail: 'Buraya gelen doğrudan hapse girer; BAŞLA\'dan geçse de 200₺ almaz.', chance: 'Bir Şans kartı çek: para, ceza ya da başka bir kareye gitme olabilir.', chest: 'Bir Kasa kartı çek: çoğunlukla para alır ya da ödersin.', tax: 'Buraya gelen bankaya ' + (sq.amount || 0) + '₺ öder.' };
   if (DESC[sq.t]){ body.appendChild(el('p', { text: DESC[sq.t] })); }
@@ -932,4 +948,9 @@ $('nameIn').value = myName;
 renderHome();
 var q = new URLSearchParams(location.search).get('oda');
 if (q) goRoom(q); else show('home');
+// Boşluğa dokununca pencereyi kapat
+['assets', 'trade', 'deed'].forEach(function(id){
+  var m = $(id); if (!m) return;
+  m.addEventListener('click', function(e){ if (e.target === m){ m.classList.add('hidden'); if (id === 'deed') ui.deed = null; } });
+});
 })();
