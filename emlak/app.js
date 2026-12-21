@@ -223,6 +223,7 @@ function cellRC(i){
   if (i === 30) return [1, 11]; return [i - 29, 11];
 }
 function sideOf(i){ return i < 10 ? 'b' : i < 20 ? 'l' : i < 30 ? 't' : 'r'; }
+var SHORT = { 'Gaziantep': 'Antep', 'Elektrik İdaresi': 'Elektrik', 'Su İdaresi': 'Su', 'Haydarpaşa Garı': 'H.paşa', 'Gelir Vergisi': 'Gelir Vergisi', 'Lüks Vergisi': 'Lüks Vergi' };
 var ICON = { go: '➡️', jail: '🚔', park: '🅿️', gotojail: '👮', chance: '❓', chest: '💼', tax: '💰', rail: '🚂', util: '' };
 function buildBoard(){
   var bd = $('board');
@@ -237,7 +238,7 @@ function buildBoard(){
       if (sq.t === 'street') band.style.background = E.G[sq.g].hex; else band.style.display = 'none';
       var ic = sq.t === 'util' ? (i === 12 ? '💡' : '🚰') : ICON[sq.t];
       var txt = el('div', { class: 'txt' }, [
-        (function(){ var nmT = sq.t === 'rail' ? sq.name.replace(' Garı', '') : sq.name; return el('div', { class: 'nm' + (nmT.length > 9 ? ' long' : ''), text: nmT }); })(),
+        el('div', { class: 'nm', text: SHORT[sq.name] || (sq.t === 'rail' ? sq.name.replace(' Garı', '') : sq.name) }),
         ic ? el('div', { class: 'ic', text: ic }) : null,
         el('div', { class: 'pr', text: sq.price ? sq.price + '₺' : sq.amount ? sq.amount + '₺' : '' })
       ]);
@@ -253,10 +254,34 @@ function buildBoard(){
 }
 function layoutBoard(){
   var w = $('boardwrap'); if (!w.clientWidth) return;
-  var avail = Math.min(w.clientWidth - 16, w.clientHeight - 16);
-  var size = Math.max(200, avail);
-  var bd = $('board'); bd.style.width = size + 'px'; bd.style.height = size + 'px'; bd.style.setProperty('--u', (size / 100) + 'px');
+  var aw = w.clientWidth - 12, ah = w.clientHeight - 12;
+  // tahta ekranı doldursun: yatayda geniş, dikeyde uzun dikdörtgen
+  var W = aw, H = ah;
+  if (W > H * 1.7) W = H * 1.7;
+  if (H > W * 1.45) H = W * 1.45;
+  W = Math.max(240, W); H = Math.max(240, H);
+  var m = Math.min(W, H), D = Math.round(m * 0.165);
+  var bd = $('board'); bd.style.width = W + 'px'; bd.style.height = H + 'px';
+  bd.style.setProperty('--u', (m / 100) + 'px'); bd.style.setProperty('--d', D + 'px');
+  fitNames();
   placeTokens(true);
+}
+// her kareye sığan en büyük yazı boyutu
+function fitNames(){
+  cellEls.forEach(function(c){
+    var nm = c && c.querySelector('.nm'); if (!nm) return;
+    var box = nm.parentNode, maxW = box.clientWidth - 2;
+    var maxF = Math.min(16, Math.max(8, c.clientHeight * 0.32, c.clientWidth * 0.2));
+    nm.classList.remove('two');
+    var f = maxF; nm.style.fontSize = f + 'px';
+    while (f > 6 && nm.scrollWidth > maxW){ f -= 0.5; nm.style.fontSize = f + 'px'; }
+    // iki kelimeli isimler küçülmek yerine iki satıra bölünebilir
+    if (f < maxF * 0.75 && nm.textContent.indexOf(' ') > 0){
+      nm.classList.add('two'); var f2 = maxF * 0.9; nm.style.fontSize = f2 + 'px';
+      while (f2 > 6 && (nm.scrollWidth > maxW || nm.offsetHeight > f2 * 2.4)){ f2 -= 0.5; nm.style.fontSize = f2 + 'px'; }
+      if (f2 < f){ nm.classList.remove('two'); nm.style.fontSize = f + 'px'; }
+    }
+  });
 }
 window.addEventListener('resize', function(){ if (room && room.state.phase !== 'lobby') layoutBoard(); });
 
@@ -346,17 +371,27 @@ function renderCenter(st){
     renderCenter.roll = st.rollId;
   }
   var cc = $('ccard'), lc = st.lastCard;
-  if (lc && lc.t >= (st.turnStarted || 0) - 50 && st.phase === 'play'){
+  if (lc && lc.t >= (st.rollAt || 0) - 50 && st.phase === 'play'){
     cc.className = 'ccard' + (lc.deck === 'chest' ? ' chest' : '');
     cc.innerHTML = '';
-    cc.appendChild(el('b', { text: lc.deck === 'chest' ? '💼 KASA' : '❓ ŞANS' }));
+    cc.appendChild(el('b', { text: lc.deck === 'chest' ? '💼 KASA KARTI' : '❓ ŞANS KARTI' }));
     cc.appendChild(document.createTextNode(lc.text));
+    if (st.players[lc.by]) cc.appendChild(el('small', { text: st.players[lc.by].token + ' ' + st.players[lc.by].name + ' çekti' }));
     if (renderCenter.card !== lc.t){ renderCenter.card = lc.t; sfx('pop'); }
   } else cc.className = 'ccard hidden';
+  // son olaylar: en yenisi büyük
+  var feed = $('cfeed'), evs = (st.log || []).filter(function(l){ return !/^(❓ Şans|💼 Kasa) \(/.test(l.m); }).slice(-3);
+  var fk = evs.map(function(l){ return l.t + l.m; }).join('|');
+  if (feed._k !== fk){
+    feed._k = fk; feed.innerHTML = '';
+    evs.forEach(function(l, k){ feed.appendChild(el('div', { class: k === evs.length - 1 ? 'new' : '', text: l.m })); });
+  }
   var info = '';
   if (st.phase === 'play'){
-    var cp = st.players[st.turn];
-    info = cp.token + ' ' + cp.name + (st.round ? ' · ' + st.round + '. tur' + (st.settings.roundLimit ? '/' + st.settings.roundLimit : '') : '');
+    var cp = st.players[st.turn], what = { roll: cp.jail ? 'hapisten çıkmaya çalışıyor' : 'zar atacak', buy: 'satın alıp almamaya karar veriyor', end: 'turunu bitirecek', auction: 'açık artırma sürüyor' }[st.stage] || '';
+    if (st.stage === 'auction') info = '🔨 ' + B[st.auction.pos].name + ' açık artırmada';
+    else info = 'Sıra: ' + cp.token + ' ' + cp.name + (what ? ' · ' + what : '');
+    if (st.round) info += ' · ' + st.round + '. tur' + (st.settings.roundLimit ? '/' + st.settings.roundLimit : '');
   }
   $('cinfo').textContent = info;
 }

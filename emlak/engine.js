@@ -354,7 +354,7 @@
   function doRoll(st, idx, forced) {
     var p = st.players[idx];
     var d = forced || rollDice();
-    st.dice = d; st.rollId = (st.rollId || 0) + 1;
+    st.dice = d; st.rollId = (st.rollId || 0) + 1; st.rollAt = Date.now();
     var dbl = d[0] === d[1];
     if (p.jail) {
       if (dbl) { p.jail = 0; log(st, '🎲 ' + p.name + ' ' + d[0] + '-' + d[1] + ' çift attı, hapisten çıktı!'); st.again = false; }
