@@ -131,7 +131,7 @@ window.RoomKit = function(opts){
   K.leave = function(){ history.replaceState(null, '', location.pathname); store(LAST, ''); K.room = null; if (K.channel) sb.removeChannel(K.channel); K.channel = null; clearInterval(pollTimer); };
   K.lastCode = function(){ return store(LAST); };
   K.myIdx = function(st){ st = st || (K.room && K.room.state); if (!st) return -1; for (var i = 0; i < st.players.length; i++) if (st.players[i].id === pid) return i; return -1; };
-  K.shareUrl = function(){ return location.origin + location.pathname + '?oda=' + K.room.code; };
+  K.shareUrl = function(){ return (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + K.room.code; };
   K.share = function(title, text){
     var url = K.shareUrl();
     if (navigator.share) navigator.share({ title: title, text: text + ' ' + url, url: url }).catch(function(){});

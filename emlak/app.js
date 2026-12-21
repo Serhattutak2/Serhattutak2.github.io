@@ -924,7 +924,7 @@ $('leaveBtn').onclick = quitGame;
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('addBotBtn').onclick = function(){ act({ type: 'addBot' }); };
 $('shareBtn').onclick = function(){
-  var url = location.origin + location.pathname + '?oda=' + room.code, text = 'ŞEHİRLERİN KRALI masasına gel! Oda: ' + room.code;
+  var url = (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + room.code, text = 'ŞEHİRLERİN KRALI masasına gel! Oda: ' + room.code;
   if (navigator.share) navigator.share({ title: 'ŞEHİRLERİN KRALI', text: text, url: url }).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('Link kopyalandı', true); });
   else prompt('Linki kopyala:', url);

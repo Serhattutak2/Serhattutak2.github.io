@@ -1537,7 +1537,7 @@ $('joinRoomBtn').onclick = function(){
 $('leaveBtn').onclick = quitGame;
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('shareBtn').onclick = function(){
-  var url = location.origin + location.pathname + '?oda=' + room.code;
+  var url = (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + room.code;
   var text = 'CİHAN FATİHİ oyununa gel! Oda: ' + room.code;
   if (navigator.share) navigator.share({ title: 'CİHAN FATİHİ', text: text, url: url }).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('Link kopyalandı', true); });

@@ -544,13 +544,13 @@ document.addEventListener('click', function(e){ var t = e.target.closest && e.ta
 
 // ---------- Lobi düğmeleri ----------
 function share(){
-  var url = location.origin + location.pathname + '?oda=' + room.code;
+  var url = (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + room.code;
   var txt = '🧛 VAMPİR KÖYLÜ oynuyoruz! Köye gel: ' + url;
   if (navigator.share) navigator.share({ title: 'Vampir Köylü', text: txt, url: url }).catch(function(){});
   else { try { navigator.clipboard.writeText(url); toast('Link kopyalandı', true); } catch(e){ prompt('Linki kopyala:', url); } }
 }
 $('shareBtn').onclick = share;
-$('copyBtn').onclick = function(){ var url = location.origin + location.pathname + '?oda=' + room.code; try { navigator.clipboard.writeText(url); toast('Link kopyalandı', true); } catch(e){ prompt('Linki kopyala:', url); } };
+$('copyBtn').onclick = function(){ var url = (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + room.code; try { navigator.clipboard.writeText(url); toast('Link kopyalandı', true); } catch(e){ prompt('Linki kopyala:', url); } };
 $('addBotBtn').onclick = function(){ act({ type: 'addBot' }); };
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('roleSeg').onclick = function(e){ var r = e.target.getAttribute('data-r'); if (r){ var o = {}; o.type = 'settings'; o[r] = !room.state.settings[r]; act(o); } };
