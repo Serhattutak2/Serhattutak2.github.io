@@ -463,10 +463,12 @@ function renderBottom(st, mi){
     var a = st.auction, sq = B[a.pos];
     var left = Math.max(0, Math.ceil((a.deadline - Date.now()) / 1000));
     var box = el('div', { class: 'auc' }, [
-      el('div', { class: 'row', style: 'justify-content:space-between' }, [ el('b', { text: '🔨 Açık artırma: ' + sq.name }), el('span', { class: 'muted', id: 'aucLeft', text: left + ' sn' }) ]),
+      el('div', { class: 'row', style: 'justify-content:space-between' }, [ el('b', { text: (a.fore != null ? '🔨 Haciz artırması: ' : '🔨 Açık artırma: ') + sq.name }), el('span', { class: 'muted', id: 'aucLeft', text: left + ' sn' }) ]),
+      a.fore != null ? el('div', { class: 'muted', style: 'font-size:12px;margin-top:4px', text: st.players[a.fore].name + ' ipoteği ' + E.MORT_HANDS + ' el boyunca kaldırmadı. Banka önce ' + M(a.debt) + ' borcunu alır, artanı ' + st.players[a.fore].name + '\'e gider. Sahibi teklif veremez.' }) : '',
       el('div', { class: 'row', style: 'margin:6px 0' }, [ el('span', { class: 'big', text: a.bid ? M(a.bid) : 'Teklif yok' }), el('span', { class: 'muted', text: a.bidder >= 0 ? '· ' + st.players[a.bidder].name : '· başlangıç 10₺' }), el('span', { class: 'muted', text: '· liste fiyatı ' + M(sq.price) }) ])
     ]);
-    if (me && !me.bankrupt){
+    if (me && !me.bankrupt && a.fore === mi) box.appendChild(el('div', { class: 'muted', style: 'font-size:12.5px;margin-top:6px', text: 'Bu senin haczedilen mülkün, teklif veremezsin.' }));
+    else if (me && !me.bankrupt){
       var ab = el('div', { class: 'actions' });
       [10, 50, 100].forEach(function(inc2){
         var amt = Math.max(10, a.bid + inc2);
@@ -545,7 +547,7 @@ function openDeed(i, keep){
     var meta = 'Fiyat ' + M(sq.price) + ' · İpotek değeri ' + M(sq.price / 2);
     if (sq.t === 'street') meta += ' · Ev/otel ' + M(E.G[sq.g].house);
     body.appendChild(el('div', { class: 'meta', text: meta }));
-    body.appendChild(el('div', { class: 'meta', text: pr ? 'Sahibi: ' + st.players[pr.owner].token + ' ' + st.players[pr.owner].name + (pr.mort ? ' · İPOTEKLİ' : '') + (pr.houses ? ' · ' + (pr.houses === 5 ? 'otel' : pr.houses + ' ev') : '') : 'Sahipsiz (bankada)' }));
+    body.appendChild(el('div', { class: 'meta', text: pr ? 'Sahibi: ' + st.players[pr.owner].token + ' ' + st.players[pr.owner].name + (pr.mort ? ' · İPOTEKLİ' + (E.mortLeft(st, i) > 0 ? ' · ⏳ ' + E.mortLeft(st, i) + ' el kaldı' : ' · ⚠️ SON EL') : '') + (pr.houses ? ' · ' + (pr.houses === 5 ? 'otel' : pr.houses + ' ev') : '') : 'Sahipsiz (bankada)' }));
     if (pr && pr.owner === mi && st.phase === 'play') body.appendChild(propActions(st, mi, i));
     if (!pr && st && myTurn(st) && st.stage === 'buy' && st.players[mi].pos === i){
       var bb = el('button', { class: 'primary', text: 'Satın al (' + M(sq.price) + ')', onclick: function(){ act({ type: 'buy' }); $('deed').classList.add('hidden'); } });
@@ -582,7 +584,7 @@ function renderAssets(){
   var st = room.state, mi = myIdx(), box = $('assetsInner'); box.innerHTML = '';
   var me = st.players[mi];
   box.appendChild(el('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:10px' }, [ el('b', { text: '🏠 Mülklerim · ' + M(me.money) }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ $('assets').classList.add('hidden'); } }) ]));
-  box.appendChild(el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:10px', text: 'Ev kurmak için bir rengin bütün mülkleri senin olmalı. Evler eşit dağıtılır. Paraya sıkışınca ipotek edebilirsin; ipotekli mülkten kira alınmaz.' }));
+  box.appendChild(el('div', { class: 'muted', style: 'font-size:12.5px;margin-bottom:10px', text: 'Ev kurmak için bir rengin bütün mülkleri senin olmalı. Evler eşit dağıtılır. Paraya sıkışınca ipotek edebilirsin; ipotekli mülkten kira alınmaz. İpoteği 3 el içinde kaldırmazsan banka mülke el koyup açık artırmaya çıkarır.' }));
   var mine = E.propsOf(st, mi);
   if (!mine.length) box.appendChild(el('div', { class: 'muted', text: 'Henüz mülkün yok. Sahipsiz bir kareye gelince satın alabilirsin.' }));
   var groups = {};
@@ -593,7 +595,7 @@ function renderAssets(){
     g.appendChild(el('div', { class: 'gh' }, [ el('i', { style: 'background:' + (E.G[k] ? E.G[k].hex : '#666') }), gname ]));
     groups[k].forEach(function(q){
       var pr = st.props[q];
-      var status = pr.mort ? 'İpotekli' : B[q].t === 'street' ? (pr.houses === 5 ? 'Otel' : pr.houses ? pr.houses + ' ev' : 'Boş arsa') : '';
+      var status = pr.mort ? 'İpotekli' + (E.mortLeft(st, q) > 0 ? ' · ⏳ ' + E.mortLeft(st, q) + ' el kaldı' : ' · ⚠️ SON EL') : B[q].t === 'street' ? (pr.houses === 5 ? 'Otel' : pr.houses ? pr.houses + ' ev' : 'Boş arsa') : '';
       var rent = E.rentOf(st, q, 7);
       var row = el('div', { class: 'prow' }, [ el('div', { class: 'pn', onclick: function(){ openDeed(q); } }, [ el('b', { text: B[q].name }), el('small', { text: status + (pr.mort ? '' : ' · kira ' + (B[q].t === 'util' ? 'zar×' + (E.groupCount(st, mi, 'util') === 2 ? 10 : 4) : M(rent))) }) ]) ]);
       var acts = propActions(st, mi, q); acts.className = ''; acts.style.display = 'flex'; acts.style.gap = '5px'; acts.style.flexWrap = 'wrap'; acts.style.justifyContent = 'flex-end';
@@ -819,7 +821,7 @@ var GUIDE = [
   { i: '🏠', t: 'Set, ev ve otel', h: '<p>Bir rengin <b>bütün arsaları</b> senin olursa (ör. 3 sarı) o renge <b>ev kurabilirsin</b>. Kira çok büyür!</p><p class="gbox">4 ev → sonra 1 <b>otel</b>. Evleri eşit dağıtmalısın: birine 2. ev için diğerlerinde en az 1 ev olmalı.</p><p>🏠 <b>Mülklerim</b> butonundan ev kur, sat, ipotek et. Ev kurmak sıra sende olmasa da olur.</p><p>💡 En kârlısı her mülke <b>3 ev</b> kurmaktır.</p>' },
   { i: '❓', t: 'Şans, Kasa ve vergiler', h: '<p><b>❓ Şans</b> ve <b>💼 Kasa</b> karelerinde kart çekersin: para alabilir, ceza ödeyebilir, başka kareye gidebilir ya da <b>Hapisten Çıkış</b> kartı kazanabilirsin. Kart tahtanın ortasında görünür.</p><p><b>💰 Vergi</b> karelerinde bankaya ödeme yaparsın.</p>' },
   { i: '🚔', t: 'Hapis', h: '<p>Hapse girmenin yolları: <b>👮 Hapse Gir</b> karesi, kart ya da üst üste 3 çift.</p><p>Hapisteyken sıran gelince:</p><ul><li><b>Çift atmayı dene</b>: çift gelirse çıkarsın.</li><li><b>50₺ öde</b> ve normal zar at.</li><li><b>Hapisten Çıkış kartını</b> kullan.</li></ul><p>3. denemede de çift gelmezse 50₺ ödeyip çıkarsın. Hapisteyken de kira toplarsın!</p>' },
-  { i: '🏦', t: 'İpotek, borç ve iflas', h: '<p>Paraya sıkışınca mülkünü <b>ipotek edip</b> fiyatının yarısını alabilirsin. İpoteği kaldırmak için bu tutar +%10 ödenir.</p><p>Borcunu ödeyemezsen oyun otomatik olarak önce mülk ipotek eder, sonra bina satar. Yine yetmezse <b>iflas</b> edersin: mülklerin alacaklına geçer.</p>' },
+  { i: '🏦', t: 'İpotek, borç ve iflas', h: '<p>Paraya sıkışınca mülkünü <b>ipotek edip</b> fiyatının yarısını alabilirsin. İpoteği kaldırmak için bu tutar +%10 ödenir.</p><p class="gbox">⏳ İpotekli mülk <b>3 el</b> bekleyebilir. 3 el içinde ipoteği kaldırmazsan banka el koyar ve mülk <b>açık artırmaya</b> çıkar. Sen teklif veremezsin; banka satıştan önce ipotek borcunu alır, artan para sana kalır. Teklif gelmezse mülk bankaya geçer.</p><p>Borcunu ödeyemezsen oyun otomatik olarak önce mülk ipotek eder, sonra bina satar. Yine yetmezse <b>iflas</b> edersin: mülklerin alacaklına geçer.</p>' },
   { i: '🤝', t: 'Takas', h: '<p>İstediğin an <b>🤝 Takas</b> ile başka bir oyuncuya teklif yapabilirsin: mülk, para ve hapis kartı verip karşılığında bir şey istersin. Karşı taraf kabul ederse anında olur.</p><p>Üstteki oyuncu şeridinde bir oyuncuya dokunmak da takası açar.</p><p>💡 Seti tamamlamanın en hızlı yolu takastır. Botlar da adil teklifleri kabul eder.</p>' },
   { i: '💡', t: 'Kazanma taktikleri', h: '<ul><li><b>Turuncu ve kırmızı</b> en çok gelinen bölgeler (hapisten çıkanlar oraya gelir).</li><li>Erken oyunda <b>bulduğun her şeyi al</b>, sonra takasla set tamamla.</li><li>Set tamamlayınca hemen <b>3 ev</b> kur.</li><li>Kenarda biraz <b>nakit</b> tut, ani kiralara hazırlıklı ol.</li><li>Oyun sonunda hapiste kalmak işine yarayabilir: zar atmazsan kira ödemezsin.</li></ul>' },
   { i: '⚙', t: 'Menü ve iletişim', h: '<p><b>⚙ Menü</b>: rehber, ses, oda kurucusu için yeniden başlatma ve <b>🚪 oyundan çık</b>. Çıkarsan yerini bilgisayar oynar; aynı linkle girip "Bu benim" diyerek dönebilirsin.</p><p>💬 sohbet, 😀 emoji. Telefonda ☰ oyuncu listesini ve günlüğü açar.</p>' }

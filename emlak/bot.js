@@ -52,9 +52,14 @@
   // Tur sonunda: ipotek kaldır, ev kur
   function manage(st, i) {
     var p = st.players[i], L = lv(st, i);
+    var mine = E.propsOf(st, i);
+    // son eli gelen ipoteği (açık artırmaya düşmeden) kurtar
+    for (var u = 0; u < mine.length; u++) {
+      var qq = mine[u];
+      if (E.mortLeft && E.mortLeft(st, qq) !== null && E.mortLeft(st, qq) <= 0 && p.money - E.unmortCost(qq) >= 20) return { type: 'unmortgage', pos: qq };
+    }
     if (Math.random() > L.build) return null;
     // önce tam setlerdeki ipotekleri kaldır
-    var mine = E.propsOf(st, i);
     for (var k = 0; k < mine.length; k++) {
       var q = mine[k];
       if (st.props[q].mort && p.money - E.unmortCost(q) > L.reserve + 100) return { type: 'unmortgage', pos: q };
@@ -75,7 +80,7 @@
   function bid(st, i) {
     var a = st.auction; if (!a) return null;
     var p = st.players[i], L = lv(st, i);
-    if (a.bidder === i) return null;
+    if (a.bidder === i || a.fore === i) return null;
     var max = Math.min(p.money - L.reserve / 2, value(st, i, a.pos, true) * L.bidF);
     var others = othersIn(st, i, grpKey(a.pos));
     if (Object.keys(others).some(function (o) { return others[o] === G[grpKey(a.pos)].length - 1; })) max = Math.min(p.money - 20, Math.max(max, B[a.pos].price * 1.3));

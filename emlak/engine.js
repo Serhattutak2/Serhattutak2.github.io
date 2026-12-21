@@ -226,7 +226,7 @@
     mine.forEach(function (q) {
       var pr = st.props[q];
       if (pr.houses) { if (pr.houses === 5) st.bank.hotels++; else st.bank.houses += pr.houses; pr.houses = 0; }
-      if (to >= 0) { pr.owner = to; }
+      if (to >= 0) { pr.owner = to; delete pr.mw; }
       else { delete st.props[q]; }
     });
     if (to >= 0) {
@@ -314,8 +314,50 @@
     st.auction = { pos: pos, bid: 0, bidder: -1, deadline: Date.now() + 15000, n: 0 };
     log(st, '🔨 ' + BOARD[pos].name + ' açık artırmaya çıktı!');
   }
+  // İpotekli mülk 3 el boyunca kurtarılmazsa haciz açık artırması
+  var MORT_HANDS = 3;
+  function mortLeft(st, q) { var pr = st.props[q]; return pr && pr.mort ? MORT_HANDS - (pr.mw || 0) : null; }
+  function startForeclosure(st) {
+    while (st.foreQ && st.foreQ.length) {
+      var q = st.foreQ.shift(), pr = st.props[q];
+      if (!pr || !pr.mort || pr.owner !== st.turn) continue;
+      st.stage = 'auction';
+      st.auction = { pos: q, bid: 0, bidder: -1, deadline: Date.now() + 20000, n: 0, fore: pr.owner, debt: unmortCost(q) };
+      log(st, '🔨 ' + BOARD[q].name + ' ' + MORT_HANDS + ' el ipotekte bekledi, banka el koydu ve açık artırmaya çıkardı! (Sahibi ' + pn(st, pr.owner) + ' teklif veremez.)');
+      return true;
+    }
+    st.foreQ = null; st.stage = 'roll';
+    return false;
+  }
+  function checkMortgages(st) {
+    var idx = st.turn, due = [];
+    Object.keys(st.props).forEach(function (k) {
+      var q = +k, pr = st.props[q];
+      if (!pr || pr.owner !== idx || !pr.mort) return;
+      pr.mw = (pr.mw || 0) + 1;
+      if (pr.mw > MORT_HANDS) due.push(q);
+      else if (pr.mw === MORT_HANDS) log(st, '⚠️ ' + pn(st, idx) + ': ' + BOARD[q].name + ' ipoteğini bu el kaldırmazsan açık artırmaya çıkacak!');
+    });
+    if (due.length) { st.foreQ = due; startForeclosure(st); }
+  }
+  function finishForeclosure(st, a) {
+    var owner = a.fore, q = a.pos;
+    var w = a.bidder >= 0 && !st.players[a.bidder].bankrupt && st.players[a.bidder].money >= a.bid ? a.bidder : -1;
+    if (w >= 0) {
+      st.players[w].money -= a.bid;
+      var back = Math.max(0, a.bid - a.debt);
+      if (!st.players[owner].bankrupt) st.players[owner].money += back;
+      st.props[q] = { owner: w, houses: 0, mort: false };
+      log(st, '🔨 ' + pn(st, w) + ', ' + BOARD[q].name + ' mülkünü ' + money(a.bid) + ' ile aldı. Banka ' + money(Math.min(a.bid, a.debt)) + ' ipotek borcunu aldı' + (back ? ', ' + pn(st, owner) + '\'e ' + money(back) + ' kaldı.' : '.'));
+    } else {
+      delete st.props[q];
+      log(st, '🔨 ' + BOARD[q].name + ' için teklif gelmedi, mülk bankaya geçti.');
+    }
+    if (st.phase === 'play') startForeclosure(st);
+  }
   function finishAuction(st) {
     var a = st.auction; st.auction = null;
+    if (a.fore != null) { finishForeclosure(st, a); return; }
     if (a.bidder >= 0 && !st.players[a.bidder].bankrupt && st.players[a.bidder].money >= a.bid) {
       st.players[a.bidder].money -= a.bid;
       st.props[a.pos] = { owner: a.bidder, houses: 0, mort: false };
@@ -326,6 +368,7 @@
   }
 
   function nextTurn(st) {
+    st.auction = null; st.foreQ = null;
     var n = st.players.length, cur = st.turn;
     for (var k = 1; k <= n; k++) {
       var i = (cur + k) % n;
@@ -341,6 +384,7 @@
     st.turnStarted = Date.now();
     var p = st.players[st.turn];
     if (p.jail) log(st, p.name + ' hapiste (' + p.jail + '. tur).');
+    checkMortgages(st);
   }
   function endByWorth(st) {
     var best = -1, bw = -1;
@@ -425,7 +469,7 @@
     });
   }
   function transfer(st, from, to, side) {
-    (side.props || []).forEach(function (q) { st.props[q].owner = to; });
+    (side.props || []).forEach(function (q) { st.props[q].owner = to; delete st.props[q].mw; });
     var m = side.money | 0; st.players[from].money -= m; st.players[to].money += m;
     var c = side.cards | 0;
     for (var k = 0; k < c; k++) {
@@ -578,6 +622,7 @@
       case 'bid': {
         need(st.stage === 'auction' && st.auction, 'Açık artırma yok');
         need(me !== -1 && !st.players[me].bankrupt, '');
+        need(st.auction.fore !== me, 'Haczedilen kendi mülküne teklif veremezsin');
         var amt = a.amount | 0;
         need(amt > st.auction.bid && amt >= 10, 'Teklif mevcut tekliften yüksek olmalı');
         need(st.players[me].money >= amt, 'Paran yetmiyor');
@@ -618,7 +663,7 @@
         need(me !== -1, ''); var pr3 = st.props[a.pos];
         need(pr3 && pr3.owner === me && pr3.mort, 'İpotekli değil');
         var c3 = unmortCost(a.pos); need(st.players[me].money >= c3, 'Paran yetmiyor (' + money(c3) + ')');
-        st.players[me].money -= c3; pr3.mort = false;
+        st.players[me].money -= c3; pr3.mort = false; delete pr3.mw;
         log(st, pn(st, me) + ', ' + BOARD[a.pos].name + ' ipoteğini kaldırdı (−' + money(c3) + ').');
         return st;
       }
@@ -715,7 +760,7 @@
   var api = {
     BOARD: BOARD, G: G, GROUPS: GROUPS, COLORS: COLORS, TOKENS: TOKENS, CHANCE: CHANCE, CHEST: CHEST, RAIL_RENT: RAIL_RENT,
     colorOf: colorOf, newRoom: newRoom, apply: apply, rentOf: rentOf, netWorth: netWorth, liquidValue: liquidValue, propsOf: propsOf,
-    ownsGroup: ownsGroup, groupCount: groupCount, canBuild: canBuild, canSell: canSell, canMortgage: canMortgage, unmortCost: unmortCost,
+    ownsGroup: ownsGroup, groupCount: groupCount, canBuild: canBuild, canSell: canSell, canMortgage: canMortgage, unmortCost: unmortCost, mortLeft: mortLeft, MORT_HANDS: MORT_HANDS,
     money: money, describeSide: describeSide, validTradeSide: validTradeSide
   };
   root.EmlakEngine = api;
