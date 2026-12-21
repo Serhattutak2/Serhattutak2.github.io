@@ -29,6 +29,7 @@ function toast(msg, info){
 var _fitted = false;
 function show(id){
   ['home','lobby','seat','game'].forEach(function(s){ $(s).classList.toggle('hidden', s !== id); });
+  document.body.classList.toggle('locked', id === 'game');
   if (id === 'game'){ setTimeout(layoutBoard, 20); if (!_fitted){ _fitted = true; if (!store('emlak_guided')) setTimeout(function(){ openGuide(0); }, 500); } }
 }
 
@@ -385,7 +386,7 @@ function renderGame(st, mi, prev){
   var seen = renderGame.seenT || {};
   mineIn.forEach(function(t){ if (!seen[t.id]){ seen[t.id] = 1; if (prev){ toast('🤝 ' + st.players[t.from].name + ' sana takas teklif etti!', true); sfx('turn'); } } });
   renderGame.seenT = seen;
-  document.title = (myTurn(st) ? '🔔 Sıra sende — ' : '') + 'EMLAK KRALI';
+  document.title = (myTurn(st) ? '🔔 Sıra sende — ' : '') + 'ŞEHİRLERİN KRALI';
 }
 
 function renderTop(st, mi){
@@ -677,7 +678,7 @@ function renderWinner(st){
   var p = st.players[st.winner];
   inn.appendChild(el('div', { style: 'font-size:52px', text: '👑' }));
   inn.appendChild(el('div', { class: 'ttl', style: 'font-size:26px;margin:6px 0', text: p.token + ' ' + p.name.toLocaleUpperCase('tr') }));
-  inn.appendChild(el('div', { text: 'Emlak Kralı oldu!' }));
+  inn.appendChild(el('div', { text: 'Şehirlerin Kralı oldu!' }));
   inn.appendChild(el('div', { class: 'muted', style: 'margin:8px 0 14px;font-size:13px', text: st.winReason || '' }));
   var order = st.players.map(function(q, i){ return i; }).sort(function(a, b){ return E.netWorth(st, b) - E.netWorth(st, a); });
   var tb = el('table', { class: 'stats' });
@@ -894,6 +895,7 @@ function sfx(kind){
   } catch(e){}
 }
 
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 // ---------- Olaylar ----------
 $('createBtn').onclick = createRoom;
 $('joinBtn').onclick = function(){ var n = $('nameIn').value.trim(); if (n){ myName = n; store('fetih_name', n); } var c = $('codeIn').value.trim(); if (c.length < 4) return toast('Oda kodunu yaz'); goRoom(c); };
@@ -902,8 +904,8 @@ $('leaveBtn').onclick = quitGame;
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('addBotBtn').onclick = function(){ act({ type: 'addBot' }); };
 $('shareBtn').onclick = function(){
-  var url = location.origin + location.pathname + '?oda=' + room.code, text = 'EMLAK KRALI masasına gel! Oda: ' + room.code;
-  if (navigator.share) navigator.share({ title: 'EMLAK KRALI', text: text, url: url }).catch(function(){});
+  var url = location.origin + location.pathname + '?oda=' + room.code, text = 'ŞEHİRLERİN KRALI masasına gel! Oda: ' + room.code;
+  if (navigator.share) navigator.share({ title: 'ŞEHİRLERİN KRALI', text: text, url: url }).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('Link kopyalandı', true); });
   else prompt('Linki kopyala:', url);
 };

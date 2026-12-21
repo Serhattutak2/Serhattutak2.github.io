@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FETİH — Dünya Hakimiyeti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>CİHAN FATİHİ — Dünya Hakimiyeti</title>
 <meta name="theme-color" content="#0d1b2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +57,13 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .top .title{font-size:18px}
 .turnpill{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--panel2);font-size:13px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .turnpill span{overflow:hidden;text-overflow:ellipsis}
-.mapwrap{position:relative;overflow:hidden;background:var(--sea);min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.mapwrap{position:relative;overflow:hidden;background:var(--sea);min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}
+.mapwrap.drag{cursor:grabbing}
+body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touch-action:none}
+#game{touch-action:manipulation}
+.fitbtn{position:absolute;right:10px;top:10px;z-index:4;padding:7px 11px;font-size:13px;background:rgba(19,33,47,.92)}
+.offer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#2a2210;border:1px solid #8a6a2c;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}
+.offer b{color:var(--gold2)}
 #map{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .net{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer}
@@ -224,8 +230,8 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <!-- GİRİŞ -->
 <div id="home" class="screen hidden">
   <div class="card">
-    <a href="../" style="color:var(--muted);text-decoration:none;font-size:13px">← Oyun salonu</a>
-    <div class="logo title">FETİH</div>
+    <a href="../" style="color:var(--muted);text-decoration:none;font-size:13px">← Ahbap Masası</a>
+    <div class="logo title" style="font-size:34px;line-height:1.05">CİHAN<br>FATİHİ</div>
     <div class="sub">Arkadaşlarınla online dünya hakimiyeti</div>
     <div class="stack">
       <div><label class="lbl">Adın</label><input id="nameIn" maxlength="16" placeholder="Komutan adı"></div>
@@ -308,7 +314,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <!-- OYUN -->
 <div id="game" class="hidden">
   <div class="top">
-    <div class="title">FETİH</div>
+    <div class="title">CİHAN FATİHİ</div>
     <span class="net" id="netDot" title="Bağlantı"></span>
     <div class="turnpill" id="turnPill"></div>
     <button class="small" id="chatBtn" title="Sohbet" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
@@ -320,6 +326,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
   </div>
     <div class="mapwrap" id="mapwrap">
       <svg id="map" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg"></svg>
+      <button class="small fitbtn hidden" id="fitBtn">⤢ Haritayı sığdır</button>
     </div>
     <aside class="side" id="side">
       <div class="row" style="justify-content:space-between;padding:10px 12px 0">
@@ -675,7 +682,7 @@ function buildMap(){
   M.order.forEach(function(id){
     var T = M.territories[id];
     var p = svg('path', { d: T.path, class: 'terr free', 'data-t': id });
-    p.addEventListener('click', function(){ onTerr(id); });
+    p.addEventListener('click', function(){ if (mapView.dragged) return; onTerr(id); });
     gT.appendChild(p); terrEls[id] = p;
     var nm = svg('text', { x: T.lx, y: T.ly + 17, class: 'tname' }); nm.textContent = T.name; gN.appendChild(nm);
     var b = svg('g', { class: 'badge' });
@@ -688,7 +695,59 @@ function buildMap(){
   mk.appendChild(svg('path', { d: 'M0,0L10,5L0,10z', fill: '#f0d48a' })); defs.appendChild(mk); s.insertBefore(defs, s.firstChild);
   arrowEl = svg('path', { class: 'arrow', d: '' }); s.appendChild(arrowEl);
   mapBuilt = true;
+  setupMapGestures();
 }
+
+// ---------- Harita kaydırma / yakınlaştırma (sadece harita hareket eder) ----------
+var mapView = { x: 0, y: 0, w: 1000, h: 600, dragged: false };
+function setVB(){
+  var v = mapView, minW = 1000 / 3.5;
+  v.w = Math.max(minW, Math.min(1000, v.w)); v.h = v.w * 0.6;
+  v.x = Math.max(0, Math.min(1000 - v.w, v.x)); v.y = Math.max(0, Math.min(600 - v.h, v.y));
+  $('map').setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
+  $('fitBtn').classList.toggle('hidden', v.w > 990);
+}
+function upp(){ var r = $('map').getBoundingClientRect(); return Math.max(mapView.w / r.width, mapView.h / r.height); }
+function toSvg(cx, cy){
+  var r = $('map').getBoundingClientRect(), u = upp();
+  var ox = (r.width - mapView.w / u) / 2, oy = (r.height - mapView.h / u) / 2;
+  return [mapView.x + (cx - r.left - ox) * u, mapView.y + (cy - r.top - oy) * u];
+}
+function zoomAt(cx, cy, factor){
+  var p = toSvg(cx, cy), v = mapView, nw = Math.max(1000 / 3.5, Math.min(1000, v.w / factor));
+  var k = nw / v.w; v.x = p[0] - (p[0] - v.x) * k; v.y = p[1] - (p[1] - v.y) * k; v.w = nw; setVB();
+}
+function setupMapGestures(){
+  var w = $('mapwrap'), pts = {}, start = null;
+  function list(){ return Object.keys(pts).map(function(k){ return pts[k]; }); }
+  w.addEventListener('pointerdown', function(e){
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (list().length === 1){ mapView.dragged = false; start = { x: e.clientX, y: e.clientY, vx: mapView.x, vy: mapView.y, moved: 0 }; }
+    if (list().length === 2){ var a = list(); start = { pinch: true, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), w: mapView.w }; mapView.dragged = true; }
+  });
+  w.addEventListener('pointermove', function(e){
+    if (!pts[e.pointerId]) return;
+    pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var a = list();
+    if (a.length === 2 && start && start.pinch){
+      var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), mx = (a[0].x + a[1].x) / 2, my = (a[0].y + a[1].y) / 2;
+      var target = start.w * start.d / Math.max(10, d);
+      zoomAt(mx, my, mapView.w / target);
+    } else if (a.length === 1 && start && !start.pinch){
+      var dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (Math.abs(dx) + Math.abs(dy) > 8){ mapView.dragged = true; w.classList.add('drag'); }
+      if (mapView.dragged){ var u = upp(); mapView.x = start.vx - dx * u; mapView.y = start.vy - dy * u; setVB(); }
+    }
+  });
+  function up(e){ delete pts[e.pointerId]; if (!list().length){ w.classList.remove('drag'); start = null; setTimeout(function(){ mapView.dragged = false; }, 30); } else if (list().length === 1){ var a = list()[0]; start = { x: a.x, y: a.y, vx: mapView.x, vy: mapView.y }; } }
+  w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up); w.addEventListener('pointerleave', up);
+  w.addEventListener('wheel', function(e){ e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+  w.addEventListener('dblclick', function(e){ if (mapView.w > 990) zoomAt(e.clientX, e.clientY, 2); else { mapView.w = 1000; setVB(); } });
+  $('fitBtn').onclick = function(e){ e.stopPropagation(); mapView.w = 1000; mapView.x = 0; mapView.y = 0; setVB(); };
+  setVB();
+}
+// iOS sayfa yakınlaştırmasını engelle: sadece harita hareket etsin
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
 function shade(hex, f){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
 function applyZoom(){}
 
@@ -801,13 +860,19 @@ function renderGame(st, mi, prev){
   renderBottom(st, mi);
   if (!$('drawer').classList.contains('hidden')) renderDrawer(st, mi);
   renderWinner(st);
+  if (prev && mi >= 0 && prev.players[mi] && st.players[mi] && st.phase === 'play'){
+    var pc = prev.players[mi].cards || [], nc = st.players[mi].cards || [];
+    var got = nc.filter(function(c){ return pc.indexOf(c) === -1; });
+    if (got.length && got.length <= 2) got.forEach(function(c){ var sy = E.cardSymbol(c); toast('🂠 Yeni kart kazandın: ' + (sy === 3 ? 'JOKER' : M.territories[c].name + ' (' + E.SYMBOLS[sy] + ')'), true); });
+    else if (got.length > 2) toast('🂠 Elenen oyuncunun ' + got.length + ' kartı sana geçti!', true);
+  }
   var turnKey = st.phase + ':' + st.turn + ':' + (st.turnCount || 0);
   if (prev && cache.turnKey && cache.turnKey !== turnKey && myTurn(st)){
     if (st.phase === 'play') toast('Sıra sende! Takviye: ' + st.reinforcements, true);
     sfx('turn'); try { navigator.vibrate && navigator.vibrate([80, 60, 120]); } catch(e){}
   }
   cache.turnKey = turnKey;
-  document.title = (myTurn(st) ? '🔔 Sıra sende — ' : '') + 'FETİH';
+  document.title = (myTurn(st) ? '🔔 Sıra sende — ' : '') + 'CİHAN FATİHİ';
   // fethedilen bölgeyi otomatik saldırı kaynağı yap
   if (prev && prev.stage === 'occupy' && st.stage === 'attack' && myTurn(st) && prev.pending && st.armies[prev.pending.to] >= 2 && !ui.sel){
     ui.sel = prev.pending.to; ui.tgt = null; renderGame(st, mi);
@@ -905,7 +970,20 @@ function renderBottom(st, mi){
     if (st.midTurn) head.appendChild(el('span', { text: '· Eleme sonrası zorunlu takas', style: 'color:var(--gold2)' }));
     [1, 3, 5, 'all'].forEach(function(n){ A.appendChild(el('button', { class: 'chip' + (ui.amount === n ? ' on' : ''), text: n === 'all' ? 'Hepsi' : '+' + n, onclick: function(){ ui.amount = n; renderBottom(st, mi); } })); });
     A.appendChild(el('span', { class: 'grow' }));
-    if (me.cards.length >= 3) A.appendChild(el('button', { text: '🂠 Takas' + (me.cards.length >= 5 ? ' (zorunlu)' : ''), onclick: openDrawer }));
+    var bset = bestSet(st, mi);
+    if (bset){
+      var forced = me.cards.length >= 5;
+      if (forced || !ui.tradeAsked || ui.tradeAsked !== st.turnCount + ':' + st.tradeCount){
+        // tur başında soru: takas yapmak ister misin?
+        b.insertBefore(el('div', { class: 'offer' }, [
+          el('span', { style: 'flex:1;min-width:140px' }, [ '🂠 ', el('b', { text: 'Kart takası: +' + E.tradeValue(st.tradeCount || 0) + ' ordu' }), forced ? ' · ' + me.cards.length + ' kartın var, zorunlu' : ' · Şimdi yapılsın mı?' ]),
+          el('button', { class: 'small primary', text: 'Takas et', onclick: function(){ act({ type: 'trade', cards: bset }).then(function(ok){ if (ok) toast('🂠 Takas yapıldı! +' + E.tradeValue((room.state.tradeCount || 1) - 1) + ' ordu', true); }); } }),
+          forced ? null : el('button', { class: 'small', text: 'Sonra', onclick: function(){ ui.tradeAsked = st.turnCount + ':' + st.tradeCount; renderBottom(st, mi); } }),
+          el('button', { class: 'small', text: 'Kartlar', onclick: openDrawer })
+        ]), b.firstChild);
+      }
+      A.appendChild(el('button', { text: '🂠 Takas (+' + E.tradeValue(st.tradeCount || 0) + ')', onclick: openDrawer }));
+    } else if (me.cards.length) A.appendChild(el('button', { class: 'small', text: '🂠 Kartlar (' + me.cards.length + ')', onclick: openDrawer }));
     var go = el('button', { class: 'primary', text: 'Saldırıya geç →', onclick: function(){ act({ type: 'toAttack' }); } });
     go.disabled = st.reinforcements > 0 || me.cards.length >= 5;
     A.appendChild(go);
@@ -958,7 +1036,19 @@ function renderBottom(st, mi){
 }
 
 // ---------- Kartlar ----------
-function openDrawer(){ ui.cardsSel = []; $('drawer').classList.remove('hidden'); renderDrawer(room.state, myIdx()); }
+// En iyi set: önce kendi bölgesinin kartı olan (+2), jokeri son çare kullan
+function bestSet(st, mi){
+  var c = st.players[mi].cards, best = null, bs = -1;
+  for (var i = 0; i < c.length; i++) for (var j = i + 1; j < c.length; j++) for (var k = j + 1; k < c.length; k++){
+    var set = [c[i], c[j], c[k]];
+    if (!E.isValidSet(set)) continue;
+    var sc = 0;
+    set.forEach(function(x){ if (x.indexOf('joker') === 0) sc -= 3; else if (st.owner && st.owner[x] === mi) sc += 2; });
+    if (sc > bs){ bs = sc; best = set; }
+  }
+  return best;
+}
+function openDrawer(){ ui.cardsSel = []; ui.autoDone = false; $('drawer').classList.remove('hidden'); renderDrawer(room.state, myIdx()); }
 function renderDrawer(st, mi){
   var me = mi >= 0 ? st.players[mi] : null;
   var mb = $('missionBox'); mb.innerHTML = '';
@@ -986,6 +1076,9 @@ function renderDrawer(st, mi){
   });
   var canTrade = myTurn(st) && st.phase === 'play' && st.stage === 'reinforce';
   $('tradeInfo').textContent = 'Sıradaki takas değeri: ' + E.tradeValue(st.tradeCount || 0) + ' ordu. Geçerli set: 3 aynı, 3 farklı ya da joker + 2 kart. Yeşil çerçeveli kart bölgesi senin: takasta oraya +2 ordu.' + (canTrade ? '' : ' (Takas sadece kendi turunda, takviye aşamasında yapılır.)');
+  var auto = bestSet(st, mi);
+  if (me && me.cards.length >= 3 && !auto) $('tradeInfo').textContent = '⚠ Elindeki ' + me.cards.length + ' kartla set oluşmuyor: 3 aynı sembol (🪖🪖🪖), 3 farklı sembol (🪖🐎💣) ya da joker + 2 kart gerekir. Yeni kart kazandıkça set tamamlanır.';
+  if (auto && canTrade && !ui.autoDone && !ui.cardsSel.length){ ui.autoDone = true; ui.cardsSel = auto.slice(); return renderDrawer(st, mi); }
   var ok = canTrade && E.isValidSet(ui.cardsSel);
   $('tradeBtn').disabled = !ok;
   $('tradeBtn').textContent = ui.cardsSel.length === 3 && !E.isValidSet(ui.cardsSel) ? 'Bu 3 kart geçerli set değil' : 'Seçili 3 kartı takas et';
@@ -1269,8 +1362,8 @@ $('leaveBtn').onclick = quitGame;
 $('startBtn').onclick = function(){ act({ type: 'start' }); };
 $('shareBtn').onclick = function(){
   var url = location.origin + location.pathname + '?oda=' + room.code;
-  var text = 'FETİH oyununa gel! Oda: ' + room.code;
-  if (navigator.share) navigator.share({ title: 'FETİH', text: text, url: url }).catch(function(){});
+  var text = 'CİHAN FATİHİ oyununa gel! Oda: ' + room.code;
+  if (navigator.share) navigator.share({ title: 'CİHAN FATİHİ', text: text, url: url }).catch(function(){});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function(){ toast('Link kopyalandı', true); });
   else prompt('Linki kopyala:', url);
 };
@@ -1292,7 +1385,7 @@ $('rules').onclick = function(e){ if (e.target === $('rules')) $('rules').classL
 $('voiceBtn').onclick = function(){ window.Voice.open(); };
 window.Voice.onChange(function(){ var n = window.Voice.count(), b = $('voiceBadge'); b.textContent = n; b.classList.toggle('hidden', !n); $('voiceBtn').style.background = window.Voice.isJoined() ? '#1f5a3a' : ''; });
 (function(){
-  var r = el('div', { class: 'rotate' }, [ '📱↻ Telefonu yan çevirirsen harita büyür' ]);
+  var r = el('div', { class: 'rotate' }, [ '🤏 Haritayı iki parmakla büyütüp kaydırabilirsin · 📱↻ Yan çevirince daha rahat' ]);
   var fsOk = document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock;
   if (fsOk) r.appendChild(el('button', { class: 'small', text: 'Tam ekran yatay', onclick: function(){
     document.documentElement.requestFullscreen().then(function(){ return screen.orientation.lock('landscape'); }).catch(function(){ toast('Telefonu elle yan çevir'); });
@@ -1306,7 +1399,7 @@ renderHome();
 var q = new URLSearchParams(location.search).get('oda');
 if (q) goRoom(q); else show('home');
 function fitZoom(){}
-var _fitted = false; var _origShow = show; show = function(id){ _origShow(id); if (id === 'game' && !_fitted){ _fitted = true; setTimeout(fitZoom, 30); if (!store('fetih_guided')) setTimeout(function(){ openGuide(0); }, 400); } };
+var _fitted = false; var _origShow = show; show = function(id){ _origShow(id); document.body.classList.toggle('locked', id === 'game'); if (id === 'game' && !_fitted){ _fitted = true; setTimeout(fitZoom, 30); if (!store('fetih_guided')) setTimeout(function(){ openGuide(0); }, 400); } };
 })();
 </script>
 </body>

@@ -3,117 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Oyun Salonu — Arkadaşlarınla oyna</title>
-<meta name="theme-color" content="#111318">
+<title>Ahbap Masası — Arkadaşlarınla online masa oyunları</title>
+<meta name="theme-color" content="#0c0b14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Playfair+Display:wght@900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:wght@900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#0c0b14;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--text:#f1eee8;--muted:#a19cae;--gold:#f1c86b}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#111318;color:#eef0f3;font-family:Inter,system-ui,sans-serif}
-body{background:radial-gradient(900px 500px at 15% -10%,#2a2147 0%,transparent 60%),radial-gradient(900px 500px at 100% 110%,#123d2d 0%,transparent 60%),#111318}
-.wrap{max-width:900px;margin:0 auto;padding:28px 18px 40px}
-h1{font-family:Cinzel,serif;letter-spacing:.14em;font-size:30px;margin:6px 0 4px;text-align:center}
-.lead{text-align:center;color:#a8afbb;margin:0 0 26px;font-size:15px}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.game{position:relative;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;min-height:300px;border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 40px rgba(0,0,0,.4);transition:transform .15s}
-.game:active{transform:scale(.98)}
-.art{height:160px;position:relative;overflow:hidden}
-.info{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px}
-.info h2{margin:0;font-size:24px}
-.info p{margin:0;color:rgba(255,255,255,.78);font-size:14px;line-height:1.45}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
-.tags span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.12)}
-.play{margin-top:10px;display:inline-flex;justify-content:center;padding:11px;border-radius:12px;font-weight:800}
-/* Fetih kartı */
-.fetih{background:linear-gradient(180deg,#13212f,#0b1622)}
-.fetih h2{font-family:Cinzel,serif;letter-spacing:.12em;color:#f0d48a}
-.fetih .art{background:#0f2537}
-.fetih .play{background:linear-gradient(180deg,#f0d48a,#d9b25f);color:#1d1406}
-.blob{position:absolute;border-radius:40% 55% 45% 60%;opacity:.95;border:2px solid #0b1622}
-.army{position:absolute;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;border:2px solid #fff}
-/* Emlak kartı */
-.emlak{background:linear-gradient(180deg,#123528,#0b2a20)}
-.emlak h2{font-family:'Playfair Display',serif;color:#f5efdc}
-.emlak h2 span{color:#e8c26a}
-.emlak .art{background:#0f3d2e;display:grid;place-items:center}
-.emlak .play{background:linear-gradient(180deg,#f6dc98,#e8c26a);color:#2a1d05}
-.mini{width:150px;height:150px;transform:rotate(-8deg) translateY(18px);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:2px;background:#1a1a1a;padding:2px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.mini i{background:#f5efdc;position:relative}
-.mini i b{position:absolute;inset:0 0 auto 0;height:30%}
-.mini .c{grid-column:2/6;grid-row:2/6;background:#d6ead9;display:grid;place-items:center;font:900 13px 'Playfair Display',serif;color:#13503a}
-.join{margin-top:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px}
-.join b{display:block;margin-bottom:8px}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+/* hareketli arka plan */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 18s ease-in-out infinite}
+.bg i:nth-child(1){width:420px;height:420px;background:#5b2bd6;left:-120px;top:-120px}
+.bg i:nth-child(2){width:380px;height:380px;background:#0f8f5c;right:-120px;bottom:-60px;animation-delay:-6s}
+.bg i:nth-child(3){width:300px;height:300px;background:#b8392f;left:40%;top:35%;opacity:.28;animation-delay:-12s}
+@keyframes float{50%{transform:translate(40px,30px) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:3px 3px}
+.wrap{max-width:980px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#f1c86b,#d0862f);box-shadow:0 6px 20px rgba(241,200,107,.35)}
+.brand b{font-family:Cinzel,serif;font-weight:900;letter-spacing:.14em;font-size:17px;display:block}
+.brand small{color:var(--muted);font-size:12px}
+.online{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.online:before{content:"";width:8px;height:8px;border-radius:50%;background:#46d38a;box-shadow:0 0 0 4px rgba(70,211,138,.18)}
+.hero{text-align:center;margin:34px 0 26px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 12px}
+.hero h1 span{background:linear-gradient(90deg,#f1c86b,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:clamp(14px,2.4vw,17px);margin:0 auto;max-width:560px;line-height:1.5}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.game{position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);
+  background:var(--card);backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s}
+.game:hover{transform:translateY(-4px);box-shadow:0 28px 60px rgba(0,0,0,.55)}
+.game:active{transform:scale(.985)}
+.art{height:190px;position:relative;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18)}
+.info{padding:18px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+.info h2{margin:0;font-size:26px;line-height:1.05}
+.info p{margin:0;color:rgba(255,255,255,.78);font-size:14px;line-height:1.5}
+.feat{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.feat span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.09)}
+.play{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:13px;border-radius:14px;font-weight:800;font-size:15px}
+.g1 .art{background:radial-gradient(circle at 30% 20%,#1f4d74,#0c1a29)}
+.g1 h2{font-family:Cinzel,serif;letter-spacing:.06em;color:#f0d48a}
+.g1 .play{background:linear-gradient(180deg,#f6dc98,#d9b25f);color:#241805}
+.g2 .art{background:radial-gradient(circle at 70% 20%,#1d6a4c,#0b2a20)}
+.g2 h2{font-family:'Playfair Display',serif;color:#f5efdc}
+.g2 h2 span{color:#e8c26a}
+.g2 .play{background:linear-gradient(180deg,#9ee6b8,#3bb273);color:#06281a}
+.panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.panel>*,.games>*{min-width:0}
+.box{border-radius:20px;border:1px solid var(--line);background:var(--card);padding:18px;backdrop-filter:blur(8px)}
+.box h3{margin:0 0 4px;font-size:16px}
+.box .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
 .row{display:flex;gap:8px}
-input{flex:1;font:inherit;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:#0b0d11;color:#fff;text-transform:uppercase;letter-spacing:.2em}
-button{font:inherit;font-weight:700;padding:12px 16px;border-radius:10px;border:0;background:#eef0f3;color:#111;cursor:pointer}
-.last{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.last a{font-size:13px;color:#eef0f3;text-decoration:none;background:rgba(255,255,255,.08);padding:8px 12px;border-radius:999px}
+input{flex:1;min-width:0;font:inherit;font-weight:800;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;text-transform:uppercase;letter-spacing:.3em;font-size:16px}
+input::placeholder{letter-spacing:.2em;color:#6d6879;font-weight:600}
+button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:0;background:#f1eee8;color:#14121c;cursor:pointer}
 .msg{color:#ffb4ac;font-size:13px;margin-top:8px;min-height:16px}
-.foot{text-align:center;color:#6f7785;font-size:12px;margin-top:26px}
-@media (max-width:640px){ .games{grid-template-columns:1fr} h1{font-size:24px} }
+.last{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.last a{font-size:13px;color:var(--text);text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.4}
+.step b{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(241,200,107,.15);color:var(--gold);font-size:13px}
+.foot{text-align:center;color:#6d6879;font-size:12px;margin-top:26px}
+@media (max-width:720px){ .games,.panel{grid-template-columns:1fr} .hero{margin:22px 0 18px} .art{height:170px} }
 </style>
 </head>
 <body>
+<div class="bg"><i></i><i></i><i></i></div><div class="grain"></div>
 <div class="wrap">
-  <h1>OYUN SALONU</h1>
-  <p class="lead">Bir oyun seç, odanı kur, linki arkadaşlarına gönder.</p>
+  <header>
+    <div class="brand"><div class="mark">🎲</div><div><b>AHBAP MASASI</b><small>Arkadaşlarla online masa oyunları</small></div></div>
+    <div class="online">Online</div>
+  </header>
+
+  <section class="hero">
+    <h1>Masayı kur,<br><span>ahbapları çağır.</span></h1>
+    <p>Bir oyun seç, oda kur, linki WhatsApp grubuna at. Kimse uygulama indirmez; telefondan ya da bilgisayardan herkes aynı masada.</p>
+  </section>
+
   <div class="games">
-    <a class="game fetih" href="fetih/">
+    <a class="game g1" href="fetih/">
       <div class="art" aria-hidden="true">
-        <div class="blob" style="left:8%;top:18%;width:34%;height:46%;background:#d64541"></div>
-        <div class="blob" style="left:44%;top:10%;width:30%;height:38%;background:#3a7bd5"></div>
-        <div class="blob" style="left:40%;top:52%;width:26%;height:40%;background:#e8b923"></div>
-        <div class="blob" style="left:70%;top:40%;width:26%;height:44%;background:#2fa356"></div>
-        <div class="army" style="left:22%;top:34%;background:#8a2b28">7</div>
-        <div class="army" style="left:56%;top:22%;background:#244e86">4</div>
-        <div class="army" style="left:50%;top:66%;background:#8a6f15">3</div>
-        <div class="army" style="left:80%;top:56%;background:#1d6436">9</div>
+        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+          <defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs>
+          <rect width="400" height="190" fill="url(#gr)"/>
+          <path d="M40 60 Q70 30 120 40 Q150 60 140 95 Q110 125 70 110 Q30 95 40 60Z" fill="#d64541" stroke="#0b1622" stroke-width="3"/>
+          <path d="M150 40 Q200 20 240 45 Q250 80 215 92 Q175 95 150 70Z" fill="#3a7bd5" stroke="#0b1622" stroke-width="3"/>
+          <path d="M160 100 Q205 95 225 120 Q215 165 175 160 Q150 140 160 100Z" fill="#e8b923" stroke="#0b1622" stroke-width="3"/>
+          <path d="M255 55 Q320 30 365 70 Q370 115 320 125 Q270 120 255 90Z" fill="#2fa356" stroke="#0b1622" stroke-width="3"/>
+          <path d="M290 135 Q330 128 350 150 Q340 175 305 172 Q285 160 290 135Z" fill="#8e5bd0" stroke="#0b1622" stroke-width="3"/>
+          <g stroke="rgba(255,255,255,.5)" stroke-dasharray="4 4" stroke-width="2"><line x1="140" y1="80" x2="160" y2="110"/><line x1="240" y1="70" x2="258" y2="80"/><line x1="325" y1="125" x2="318" y2="136"/></g>
+          <path d="M100 75 Q150 55 190 62" fill="none" stroke="#f0d48a" stroke-width="4" stroke-linecap="round" marker-end="url(#ar)"/>
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0d48a"/></marker></defs>
+          <g font-family="Inter" font-weight="800" font-size="13" text-anchor="middle" fill="#fff">
+            <circle cx="88" cy="80" r="13" fill="#8a2b28" stroke="#fff" stroke-width="2"/><text x="88" y="85">9</text>
+            <circle cx="200" cy="62" r="13" fill="#244e86" stroke="#fff" stroke-width="2"/><text x="200" y="67">3</text>
+            <circle cx="190" cy="128" r="13" fill="#8a6f15" stroke="#fff" stroke-width="2"/><text x="190" y="133">4</text>
+            <circle cx="312" cy="82" r="13" fill="#1d6436" stroke="#fff" stroke-width="2"/><text x="312" y="87">7</text>
+          </g>
+        </svg>
+        <span class="badge">STRATEJİ · 2–6 KİŞİ</span>
       </div>
       <div class="info">
-        <h2>FETİH</h2>
-        <p>Klasik dünya fethi. 42 bölge, 6 kıta. Ordunu kur, zar at, kıtaları ele geçir, rakiplerini haritadan sil.</p>
-        <div class="tags"><span>2–6 oyuncu</span><span>Strateji</span><span>Bilgisayar rakip</span><span>Gizli görev</span></div>
-        <span class="play">Oyna →</span>
+        <h2>CİHAN FATİHİ</h2>
+        <p>Dünya haritasında ordunu kur, zar at, kıtaları ele geçir. Rakiplerini haritadan silen son komutan kazanır.</p>
+        <div class="feat"><span>⚔ 42 bölge</span><span>🂠 Kart takası</span><span>🎯 Gizli görev</span><span>🤖 Bot rakip</span></div>
+        <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
-    <a class="game emlak" href="emlak/">
+    <a class="game g2" href="emlak/">
       <div class="art" aria-hidden="true">
-        <div class="mini">
-          <i><b style="background:#8b5a3c"></b></i><i><b style="background:#8fd3f4"></b></i><i><b style="background:#8fd3f4"></b></i><i><b style="background:#d94f9b"></b></i><i><b style="background:#d94f9b"></b></i><i></i>
-          <i><b style="background:#2c4fa3"></b></i><div class="c">EMLAK<br>KRALI</div><i><b style="background:#f39a2b"></b></i>
-          <i><b style="background:#2e9d5b"></b></i><i><b style="background:#f39a2b"></b></i>
-          <i><b style="background:#2e9d5b"></b></i><i><b style="background:#e0413a"></b></i>
-          <i><b style="background:#2e9d5b"></b></i><i><b style="background:#e0413a"></b></i>
-          <i></i><i><b style="background:#f2d43b"></b></i><i><b style="background:#f2d43b"></b></i><i><b style="background:#e0413a"></b></i><i><b style="background:#e0413a"></b></i><i></i>
-        </div>
+        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
+          <g transform="translate(200 108) rotate(-10)">
+            <rect x="-120" y="-80" width="240" height="160" fill="#1a1a1a"/>
+            <rect x="-116" y="-76" width="232" height="152" fill="#f5efdc"/>
+            <rect x="-86" y="-50" width="172" height="100" fill="#d6ead9" stroke="#2b2b2b"/>
+            <g fill="none" stroke="#2b2b2b" stroke-width="1">
+              <path d="M-86 -76V-50M-58 -76V-50M-30 -76V-50M-2 -76V-50M26 -76V-50M54 -76V-50M86 -76V-50"/>
+              <path d="M-86 76V50M-58 76V50M-30 76V50M-2 76V50M26 76V50M54 76V50M86 76V50"/>
+              <path d="M-116 -25H-86M-116 0H-86M-116 25H-86M86 -25H116M86 0H116M86 25H116"/>
+            </g>
+            <rect x="-86" y="-58" width="28" height="8" fill="#e0413a"/><rect x="-58" y="-58" width="28" height="8" fill="#e0413a"/><rect x="-2" y="-58" width="28" height="8" fill="#f2d43b"/><rect x="26" y="-58" width="28" height="8" fill="#f2d43b"/>
+            <rect x="-86" y="50" width="28" height="8" fill="#8fd3f4"/><rect x="-30" y="50" width="28" height="8" fill="#8fd3f4"/><rect x="26" y="50" width="28" height="8" fill="#8b5a3c"/><rect x="54" y="50" width="32" height="8" fill="#8b5a3c"/>
+            <rect x="-94" y="-50" width="8" height="25" fill="#f39a2b"/><rect x="-94" y="0" width="8" height="25" fill="#d94f9b"/><rect x="86" y="-50" width="8" height="25" fill="#2e9d5b"/><rect x="86" y="25" width="8" height="25" fill="#2c4fa3"/>
+            <text x="0" y="-4" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="17" fill="#13503a">ŞEHİRLERİN</text>
+            <text x="0" y="16" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="15" fill="#b3261e" letter-spacing="4">KRALI</text>
+            <g><rect x="-80" y="-74" width="6" height="6" fill="#2e9d5b"/><rect x="-72" y="-74" width="6" height="6" fill="#2e9d5b"/><rect x="-50" y="-75" width="12" height="7" fill="#d1342b"/></g>
+          </g>
+          <g font-size="26"><text x="46" y="60">🎩</text><text x="330" y="160">🚗</text></g>
+          <g transform="translate(318 36) rotate(14)"><rect width="34" height="34" rx="7" fill="#fff"/><circle cx="10" cy="10" r="3.5" fill="#222"/><circle cx="24" cy="24" r="3.5" fill="#222"/><circle cx="17" cy="17" r="3.5" fill="#222"/></g>
+        </svg>
+        <span class="badge">TİCARET · 2–6 KİŞİ</span>
       </div>
       <div class="info">
-        <h2>EMLAK <span>KRALI</span></h2>
-        <p>Klasik emlak ticareti. Zar at, mahalle mahalle mülk topla, ev ve otel dik, kira topla, rakiplerini iflas ettir.</p>
-        <div class="tags"><span>2–6 oyuncu</span><span>Ticaret</span><span>Takas</span><span>Açık artırma</span></div>
-        <span class="play">Oyna →</span>
+        <h2>ŞEHİRLERİN <span>KRALI</span></h2>
+        <p>Van'dan İstanbul'a şehir şehir mülk topla, ev ve otel dik, kira topla, takas yap. Rakiplerini iflas ettir.</p>
+        <div class="feat"><span>🏙 22 şehir</span><span>🏨 Ev & otel</span><span>🔨 Açık artırma</span><span>🤝 Takas</span></div>
+        <span class="play">Oyna <span>→</span></span>
       </div>
     </a>
   </div>
-  <div class="join">
-    <b>Arkadaşın kod mu gönderdi?</b>
-    <div class="row"><input id="code" maxlength="6" placeholder="ODA KODU"><button id="go">Katıl</button></div>
-    <div class="msg" id="msg"></div>
-    <div class="last" id="last"></div>
+
+  <div class="panel">
+    <div class="box">
+      <h3>Arkadaşın kod mu gönderdi?</h3>
+      <div class="sub">5 harfli oda kodunu yaz, doğru oyuna otomatik gidersin.</div>
+      <div class="row"><input id="code" maxlength="6" placeholder="ODA KODU" autocomplete="off"><button id="go">Katıl</button></div>
+      <div class="msg" id="msg"></div>
+      <div class="last" id="last"></div>
+    </div>
+    <div class="box">
+      <h3>Nasıl oynanır?</h3>
+      <div class="sub">Üç adımda masa hazır.</div>
+      <div class="steps">
+        <div class="step"><b>1</b><span>Bir oyun seç, adını yaz ve <strong>Yeni Oda Kur</strong>.</span></div>
+        <div class="step"><b>2</b><span><strong>Davet linkini</strong> arkadaşlarına gönder. Kişi az mı? Bilgisayar oyuncu ekle.</span></div>
+        <div class="step"><b>3</b><span>Herkes gelince başlat. Oyun içinde 💬 sohbet, 😀 emoji ve 🎙 sesli oda var.</span></div>
+      </div>
+    </div>
   </div>
-  <div class="foot">Sadece arkadaşlar arası kullanım içindir.</div>
+  <div class="foot">Sadece arkadaşlar arası kullanım içindir · Telefonu yan çevirirsen oyun daha rahat oynanır</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   'use strict';
   var q = new URLSearchParams(location.search).get('oda');
-  // eski davet linkleri (site.com/?oda=KOD) doğru oyuna gitsin
   if (q){ location.replace('fetih/?oda=' + encodeURIComponent(q)); return; }
   function store(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   var last = document.getElementById('last');
-  [['fetih_last', 'fetih', '⚔ Fetih'], ['emlak_last', 'emlak', '👑 Emlak']].forEach(function(x){
+  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı']].forEach(function(x){
     var c = store(x[0]); if (!c) return;
     var a = document.createElement('a'); a.href = x[1] + '/?oda=' + encodeURIComponent(c); a.textContent = '↩ ' + x[2] + ' · ' + c; last.appendChild(a);
   });

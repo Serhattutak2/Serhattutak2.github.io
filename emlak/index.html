@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EMLAK KRALI — Mülk Ticareti Oyunu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ŞEHİRLERİN KRALI — Mülk Ticareti Oyunu</title>
 <meta name="theme-color" content="#0f3d2e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,8 +15,8 @@
 <!-- GİRİŞ -->
 <div id="home" class="screen hidden">
   <div class="card">
-    <a class="back" href="../">← Oyun salonu</a>
-    <div class="logo">EMLAK<br><span>KRALI</span></div>
+    <a class="back" href="../">← Ahbap Masası</a>
+    <div class="logo" style="font-size:34px">ŞEHİRLERİN<br><span>KRALI</span></div>
     <div class="sub">Zar at, mülk al, kira topla, rakiplerini iflas ettir</div>
     <div class="stack">
       <div><label class="lbl">Adın</label><input id="nameIn" maxlength="16" placeholder="Adını yaz"></div>
@@ -84,14 +84,14 @@
     <div class="muted" style="text-align:center;font-size:14px">Bu cihazdan ilk kez bağlanıyorsun. Hangi oyuncusun?</div>
     <ul class="plist" id="seatList"></ul>
     <button id="watchBtn">Sadece izle</button>
-    <button class="small" onclick="location.href='../'">← Oyun salonu</button>
+    <button class="small" onclick="location.href='../'">← Ahbap Masası</button>
   </div>
 </div>
 
 <!-- OYUN -->
 <div id="game" class="hidden">
   <div class="top">
-    <div class="brand">EMLAK <span>KRALI</span></div>
+    <div class="brand">ŞEHİRLERİN <span>KRALI</span></div>
     <span class="net" id="netDot"></span>
     <div class="turnpill" id="turnPill"></div>
     <button class="small" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
@@ -104,7 +104,7 @@
     <div class="boardwrap" id="boardwrap">
       <div class="board" id="board">
         <div class="center" id="center">
-          <div class="clogo">EMLAK<br><span>KRALI</span></div>
+          <div class="clogo" style="font-size:calc(var(--u)*4)">ŞEHİRLERİN<br><span>KRALI</span></div>
           <div class="cdice" id="cdice"><div class="die" id="d1">·</div><div class="die" id="d2">·</div></div>
           <div class="ccard hidden" id="ccard"></div>
           <div class="cinfo" id="cinfo"></div>
