@@ -1,0 +1,6 @@
+node_modules/
+mobile/www/
+mobile/ios/App/App/public/
+mobile/ios/App/build/
+.DS_Store
+__pycache__/

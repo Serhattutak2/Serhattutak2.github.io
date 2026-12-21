@@ -1,0 +1,14 @@
+{
+  "name": "Ahbap Masası",
+  "subtitle": "Arkadaşlarla online masa oyunları",
+  "bundleId": "com.serhattutak.ahbapmasasi",
+  "primaryCategory": "GAMES",
+  "secondaryCategory": "GAMES_BOARD",
+  "keywords": "masa oyunu,kart oyunu,vampir köylü,çiz bil,arkadaş,online,strateji,emlak,parti,sesli",
+  "promotionalText": "Bir oyun seç, oda kur, linki gruba at. Herkes aynı masada!",
+  "description": "Ahbap Masası, arkadaşlarınla aynı odada ya da uzaktan birlikte oynayabileceğin online masa oyunları kataloğudur. Oda kur, kodu paylaş, herkes telefonundan katılsın.\n\nOYUNLAR\n• Cihan Fatihi: Dünya haritasında ordunu kur, kıtaları fethet. Bilgi Savaşı modunda 1000+ tarih sorusu.\n• Şehirlerin Kralı: Van'dan İstanbul'a mülk topla, ev ve otel dik, takas yap, rakiplerini iflas ettir.\n• Vampir Köylü: Gece vampirler avlanır, gündüz köy tartışır ve oylar. Doktor, Gözcü ve Avcı rolleri.\n• Renk Kartı: Rengi ya da sayıyı tuttur, +2 ve +4 ile rakibini yık, \"SON KART!\" demeyi unutma.\n• Çiz Bil: Biri çizer, herkes tahmin eder. En hızlı bilen kazanır.\n\nÖZELLİKLER\n• Oyun içi sohbet, emoji ve sesli oda\n• Kişi eksikse bilgisayar oyuncular (botlar)\n• Telefonda dik ya da yan oynanır\n• Üyelik yok, reklam yok\n\nYapımcı: Serhat Tutak",
+  "supportUrl": "https://serhattutak2.github.io",
+  "privacyUrl": "https://serhattutak2.github.io",
+  "copyright": "2026 Serhat Tutak",
+  "ageRating": "12+ (karikatür/fantastik şiddet: Vampir Köylü)"
+}

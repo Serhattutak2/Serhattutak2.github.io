@@ -1,0 +1,11 @@
+{
+  "appId": "com.serhattutak.ahbapmasasi",
+  "appName": "Ahbap Masası",
+  "webDir": "www",
+  "backgroundColor": "#14121c",
+  "ios": { "contentInset": "never", "backgroundColor": "#14121c", "scrollEnabled": false, "limitsNavigationsToAppBoundDomains": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 700, "launchAutoHide": true, "backgroundColor": "#14121c", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "overlaysWebView": true }
+  }
+}
