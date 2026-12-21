@@ -58,11 +58,13 @@ function subscribe(code){
     .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
     .on('broadcast', { event: 'chat' }, function(m){ var p = m.payload; if (p && p.id && typeof p.body === 'string') addMsg({ id: p.id, name: String(p.name).slice(0, 20), color: p.color, body: p.body.slice(0, 200), created_at: p.created_at }); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
+    .on('broadcast', { event: 'voice' }, function(m){ window.Voice.onMsg(m.payload); })
     .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1){ showBubble(String(p.n).slice(0, 16), p.c, p.e); sfx('pop'); } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
       if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
     })
     .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
+  window.Voice.setChannel(channel, pid, function(){ var i = myIdx(); return i >= 0 ? room.state.players[i].name : (myName || 'İzleyici'); });
   clearInterval(pollTimer);
   pollTimer = setInterval(function(){ var gap = online ? 12000 : 2500; if (Date.now() - lastRemoteAt > gap) refresh(); }, 1500);
 }
@@ -205,6 +207,7 @@ function renderLobby(st, mi){
 }
 function renderSeat(st){
   var ul = $('seatList'); ul.innerHTML = '';
+  if ((st.kicked || []).indexOf(pid) !== -1){ ul.appendChild(el('li', null, [ '⛔ Kurucu seni bu oyundan çıkardı. İzlemeye devam edebilirsin.' ])); return; }
   st.players.forEach(function(p, i){
     if (p.bot && !p.wasHuman) return;
     ul.appendChild(el('li', null, [ el('span', { text: p.token, style: 'font-size:20px' }), el('span', { text: p.name, style: 'flex:1' }),
@@ -251,7 +254,7 @@ function buildBoard(){
 function layoutBoard(){
   var w = $('boardwrap'); if (!w.clientWidth) return;
   var avail = Math.min(w.clientWidth - 16, w.clientHeight - 16);
-  var size = Math.max(320, avail) * ui.zoom;
+  var size = Math.max(200, avail);
   var bd = $('board'); bd.style.width = size + 'px'; bd.style.height = size + 'px'; bd.style.setProperty('--u', (size / 100) + 'px');
   placeTokens(true);
 }
@@ -421,10 +424,12 @@ function renderPlayers(st, mi){
     var sub = el('div', { style: 'display:flex;gap:3px;margin-top:3px;flex-wrap:wrap' });
     sets.forEach(function(g){ sub.appendChild(el('i', { style: 'width:11px;height:11px;border-radius:2px;background:' + E.G[g].hex, title: E.G[g].name + ' seti' })); });
     nm.appendChild(sub);
-    box.appendChild(el('div', { class: 'pl' + (i === st.turn && st.phase === 'play' ? ' cur' : '') + (p.bankrupt ? ' out' : '') }, [
+    var rowEl = el('div', { class: 'pl' + (i === st.turn && st.phase === 'play' ? ' cur' : '') + (p.bankrupt ? ' out' : '') }, [
       el('span', { class: 'dot', style: 'background:' + hex(st, i) }), nm,
       el('span', { class: 'st' }, [ el('b', { text: M(p.money) }), el('br'), props.length + ' mülk · servet ' + M(E.netWorth(st, i)) ])
-    ]));
+    ]);
+    if (st.hostId === pid && st.phase === 'play' && p.id !== pid && !p.bankrupt) rowEl.appendChild(el('button', { class: 'small', text: '⛔', title: 'Oyundan at', onclick: function(){ openKick(i); } }));
+    box.appendChild(rowEl);
   });
   var ht = $('hostTools'); ht.innerHTML = '';
   if (st.hostId === pid && st.phase === 'play' && !myTurn(st) && !st.players[st.turn].bot)
@@ -739,7 +744,8 @@ setInterval(autoTick, 400);
 var chat = { msgs: [], ids: {}, unread: 0, tab: 'chat', lastSent: 0 };
 var QUICK = ['Hadi zar at 😴', 'Takas yapalım mı? 🤝', 'Kiranı öde 😏', 'İflasa az kaldı 😂', 'GG 👏'];
 QUICK.forEach(function(q){ $('quick').appendChild(el('button', { text: q, type: 'button', onclick: function(){ sendChat(q); } })); });
-function chatVisible(){ if (chat.tab !== 'chat' || $('game').classList.contains('hidden')) return false; return window.innerWidth > 900 || $('side').classList.contains('open'); }
+function sideDocked(){ return getComputedStyle($('side')).position === 'static'; }
+function chatVisible(){ if (chat.tab !== 'chat' || $('game').classList.contains('hidden')) return false; return sideDocked() || $('side').classList.contains('open'); }
 function setUnread(n){ chat.unread = n; [$('chatBadge'), $('chatBadge2')].forEach(function(b){ b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hidden', !n); }); }
 function fmtTime(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 function addMsg(m, quiet){
@@ -781,7 +787,7 @@ function setTab(t){
 $('tabChat').onclick = function(){ setTab('chat'); };
 $('tabLog').onclick = function(){ setTab('log'); };
 $('chatForm').onsubmit = function(e){ e.preventDefault(); var v = $('chatIn').value; $('chatIn').value = ''; sendChat(v); };
-$('chatBtn').onclick = function(){ setTab('chat'); if (window.innerWidth <= 900) $('side').classList.add('open'); };
+$('chatBtn').onclick = function(){ setTab('chat'); if (!sideDocked()) $('side').classList.add('open'); else $('chatIn').focus(); };
 
 // ---------- Emoji ----------
 var EMOJIS = ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'], lastEmojiAt = 0;
@@ -832,6 +838,17 @@ $('gPrev').onclick = function(){ if (guideIdx > 0){ guideIdx--; renderGuide(); }
 $('gNext').onclick = function(){ if (guideIdx < GUIDE.length - 1){ guideIdx++; renderGuide(); } else { $('guide').classList.add('hidden'); store('emlak_guided', '1'); } };
 $('gClose').onclick = function(){ $('guide').classList.add('hidden'); store('emlak_guided', '1'); };
 document.querySelectorAll('[data-guide]').forEach(function(b){ b.onclick = function(){ openGuide(0); }; });
+
+// ---------- Oyundan atma ----------
+function openKick(i){
+  var st = room.state, p = st.players[i], box = $('menuItems'); box.innerHTML = '';
+  box.appendChild(el('div', { class: 'muted', style: 'font-size:13px;margin-bottom:4px', text: p.token + ' ' + p.name + ' oyundan atılsın mı? Atılan oyuncu bu oyuna geri dönemez.' }));
+  function item(txt, sub, fn, cls){ box.appendChild(el('button', { class: 'mitem ' + (cls || ''), onclick: function(){ $('menu').classList.add('hidden'); fn(); } }, [ el('b', { text: txt }), el('small', { text: sub }) ])); }
+  item('🤖 At, yerine bilgisayar oynasın', 'Parası ve mülkleri bota geçer, oyun aynen sürer', function(){ act({ type: 'kickPlayer', id: p.id, mode: 'bot' }); }, 'warn');
+  item('⛔ Tamamen çıkar', 'İflas sayılır, mülkleri bankaya döner', function(){ act({ type: 'kickPlayer', id: p.id, mode: 'remove' }); }, 'danger');
+  item('Vazgeç', '', function(){});
+  $('menu').classList.remove('hidden');
+}
 
 // ---------- Menü ----------
 function openMenu(){
@@ -894,8 +911,18 @@ $('watchBtn').onclick = function(){ watching = true; render(); };
 $('resumeBtn').onclick = function(){ var c = store('emlak_last'); if (c) goRoom(c); };
 $('sideBtn').onclick = function(){ $('side').classList.add('open'); if (chat.tab === 'chat') setUnread(0); };
 $('sideClose').onclick = function(){ $('side').classList.remove('open'); };
-$('zin').onclick = function(){ ui.zoom = Math.min(2.6, +(ui.zoom + .4).toFixed(1)); layoutBoard(); };
-$('zout').onclick = function(){ ui.zoom = Math.max(1, +(ui.zoom - .4).toFixed(1)); layoutBoard(); };
+$('voiceBtn').onclick = function(){ window.Voice.open(); };
+window.Voice.onChange(function(){ var n = window.Voice.count(), b = $('voiceBadge'); b.textContent = n; b.classList.toggle('hidden', !n); $('voiceBtn').style.background = window.Voice.isJoined() ? '#1f6b47' : ''; });
+// dikey telefonda yan çevirme ipucu (+ destekleniyorsa tam ekran yatay)
+(function(){
+  var r = el('div', { class: 'rotate' }, [ '📱↻ Telefonu yan çevirirsen tahta büyür' ]);
+  var fsOk = document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock;
+  if (fsOk) r.appendChild(el('button', { class: 'small', text: 'Tam ekran yatay', onclick: function(){
+    document.documentElement.requestFullscreen().then(function(){ return screen.orientation.lock('landscape'); }).catch(function(){ toast('Telefonu elle yan çevir'); });
+  } }));
+  $('pstrip').parentNode.insertBefore(r, $('pstrip'));
+})();
+window.addEventListener('orientationchange', function(){ setTimeout(layoutBoard, 250); });
 
 $('nameIn').value = myName;
 renderHome();

@@ -17,45 +17,45 @@
   function S(name, g, price, rent) { return { t: 'street', name: name, g: g, price: price, rent: rent }; }
   var BOARD = [
     { t: 'go', name: 'BAŞLA' },
-    S('Tarlabaşı', 'brown', 60, [2, 10, 30, 90, 160, 250]),
+    S('Van', 'brown', 60, [2, 10, 30, 90, 160, 250]),
     { t: 'chest', name: 'Kasa' },
-    S('Balat', 'brown', 60, [4, 20, 60, 180, 320, 450]),
+    S('Kars', 'brown', 60, [4, 20, 60, 180, 320, 450]),
     { t: 'tax', name: 'Gelir Vergisi', amount: 200 },
     { t: 'rail', name: 'Haydarpaşa Garı', price: 200 },
-    S('Kuzguncuk', 'lblue', 100, [6, 30, 90, 270, 400, 550]),
+    S('Erzurum', 'lblue', 100, [6, 30, 90, 270, 400, 550]),
     { t: 'chance', name: 'Şans' },
-    S('Moda', 'lblue', 100, [6, 30, 90, 270, 400, 550]),
-    S('Cihangir', 'lblue', 120, [8, 40, 100, 300, 450, 600]),
+    S('Sivas', 'lblue', 100, [6, 30, 90, 270, 400, 550]),
+    S('Trabzon', 'lblue', 120, [8, 40, 100, 300, 450, 600]),
     { t: 'jail', name: 'Hapis' },
-    S('Kadıköy Çarşı', 'pink', 140, [10, 50, 150, 450, 625, 750]),
+    S('Diyarbakır', 'pink', 140, [10, 50, 150, 450, 625, 750]),
     { t: 'util', name: 'Elektrik İdaresi', price: 150 },
-    S('Beşiktaş Çarşı', 'pink', 140, [10, 50, 150, 450, 625, 750]),
-    S('Ortaköy', 'pink', 160, [12, 60, 180, 500, 700, 900]),
+    S('Malatya', 'pink', 140, [10, 50, 150, 450, 625, 750]),
+    S('Samsun', 'pink', 160, [12, 60, 180, 500, 700, 900]),
     { t: 'rail', name: 'Sirkeci Garı', price: 200 },
-    S('Alsancak', 'orange', 180, [14, 70, 200, 550, 750, 950]),
+    S('Eskişehir', 'orange', 180, [14, 70, 200, 550, 750, 950]),
     { t: 'chest', name: 'Kasa' },
-    S('Karşıyaka', 'orange', 180, [14, 70, 200, 550, 750, 950]),
-    S('Bostanlı', 'orange', 200, [16, 80, 220, 600, 800, 1000]),
+    S('Konya', 'orange', 180, [14, 70, 200, 550, 750, 950]),
+    S('Kayseri', 'orange', 200, [16, 80, 220, 600, 800, 1000]),
     { t: 'park', name: 'Otopark' },
-    S('Kızılay', 'red', 220, [18, 90, 250, 700, 875, 1050]),
+    S('Gaziantep', 'red', 220, [18, 90, 250, 700, 875, 1050]),
     { t: 'chance', name: 'Şans' },
-    S('Tunalı Hilmi', 'red', 220, [18, 90, 250, 700, 875, 1050]),
-    S('Çankaya', 'red', 240, [20, 100, 300, 750, 925, 1100]),
+    S('Adana', 'red', 220, [18, 90, 250, 700, 875, 1050]),
+    S('Mersin', 'red', 240, [20, 100, 300, 750, 925, 1100]),
     { t: 'rail', name: 'Ankara Garı', price: 200 },
-    S('Konyaaltı', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
-    S('Kaleiçi', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
+    S('Kocaeli', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
+    S('Bursa', 'yellow', 260, [22, 110, 330, 800, 975, 1150]),
     { t: 'util', name: 'Su İdaresi', price: 150 },
-    S('Lara', 'yellow', 280, [24, 120, 360, 850, 1025, 1200]),
+    S('Denizli', 'yellow', 280, [24, 120, 360, 850, 1025, 1200]),
     { t: 'gotojail', name: 'Hapse Gir' },
-    S('Alaçatı', 'green', 300, [26, 130, 390, 900, 1100, 1275]),
-    S('Yalıkavak', 'green', 300, [26, 130, 390, 900, 1100, 1275]),
+    S('Muğla', 'green', 300, [26, 130, 390, 900, 1100, 1275]),
+    S('Antalya', 'green', 300, [26, 130, 390, 900, 1100, 1275]),
     { t: 'chest', name: 'Kasa' },
-    S('Göcek', 'green', 320, [28, 150, 450, 1000, 1200, 1400]),
+    S('Ankara', 'green', 320, [28, 150, 450, 1000, 1200, 1400]),
     { t: 'rail', name: 'Basmane Garı', price: 200 },
     { t: 'chance', name: 'Şans' },
-    S('Nişantaşı', 'dblue', 350, [35, 175, 500, 1100, 1300, 1500]),
+    S('İzmir', 'dblue', 350, [35, 175, 500, 1100, 1300, 1500]),
     { t: 'tax', name: 'Lüks Vergisi', amount: 100 },
-    S('Bebek', 'dblue', 400, [50, 200, 600, 1400, 1700, 2000])
+    S('İstanbul', 'dblue', 400, [50, 200, 600, 1400, 1700, 2000])
   ];
   var GROUPS = {};
   BOARD.forEach(function (sq, i) {
@@ -67,8 +67,8 @@
   // ---------- Kartlar ----------
   var CHANCE = [
     { text: 'BAŞLA\'ya ilerle, 200₺ al.', k: 'move', to: 0 },
-    { text: 'Çankaya\'ya ilerle. BAŞLA\'dan geçersen 200₺ al.', k: 'move', to: 24 },
-    { text: 'Kadıköy Çarşı\'ya ilerle. BAŞLA\'dan geçersen 200₺ al.', k: 'move', to: 11 },
+    { text: 'Mersin\'e ilerle. BAŞLA\'dan geçersen 200₺ al.', k: 'move', to: 24 },
+    { text: 'Diyarbakır\'a ilerle. BAŞLA\'dan geçersen 200₺ al.', k: 'move', to: 11 },
     { text: 'En yakın idareye (elektrik/su) ilerle. Sahibi varsa zarın 10 katını öde.', k: 'nearUtil' },
     { text: 'En yakın gara ilerle. Sahibi varsa kiranın iki katını öde.', k: 'nearRail' },
     { text: 'En yakın gara ilerle. Sahibi varsa kiranın iki katını öde.', k: 'nearRail' },
@@ -79,7 +79,7 @@
     { text: 'Binalarına genel bakım: her ev için 25₺, her otel için 100₺ öde.', k: 'repair', h: 25, o: 100 },
     { text: 'Hız cezası: 15₺ öde.', k: 'money', n: -15 },
     { text: 'Haydarpaşa Garı\'na git. BAŞLA\'dan geçersen 200₺ al.', k: 'move', to: 5 },
-    { text: 'Bebek\'e ilerle.', k: 'move', to: 39 },
+    { text: 'İstanbul\'a ilerle.', k: 'move', to: 39 },
     { text: 'Site yöneticisi seçildin: her oyuncuya 50₺ öde.', k: 'payEach', n: 50 },
     { text: 'Kredin vadesi doldu: 150₺ al.', k: 'money', n: 150 }
   ];
@@ -533,11 +533,29 @@
         if (isHost) { var nh = st.players.filter(function (p) { return !p.bot; })[0]; st.hostId = nh ? nh.id : qp.id; if (nh) log(st, nh.name + ' artık oda kurucusu.'); }
         return st;
       }
+      case 'kickPlayer': {
+        // kurucu oyun sırasında bir oyuncuyu atar: yerine bot oynar ya da tamamen çıkar
+        need(isHost && st.phase === 'play', 'Sadece kurucu');
+        var ki = -1; st.players.forEach(function (p, i) { if (p.id === a.id) ki = i; });
+        need(ki !== -1 && st.players[ki].id !== st.hostId, 'Geçersiz oyuncu');
+        var kp = st.players[ki];
+        st.kicked = (st.kicked || []).concat(kp.bot ? [] : [kp.id]);
+        if (a.mode === 'remove') {
+          if (!kp.bankrupt) bankrupt(st, ki, -1, 'kurucu tarafından oyundan atıldı');
+          if (st.phase === 'play' && st.turn === ki) { if (st.stage === 'auction') finishAuction(st); nextTurn(st); }
+        } else {
+          need(!kp.bankrupt, 'Bu oyuncu zaten elendi');
+          kp.bot = true; kp.level = kp.level || 'orta'; kp.wasHuman = false; kp.id = 'bot_' + Math.random().toString(36).slice(2, 9);
+          log(st, '⛔ ' + kp.name + ' kurucu tarafından oyundan atıldı, yerini bilgisayar aldı.');
+        }
+        return st;
+      }
       case 'claimSeat': {
         need(st.phase !== 'lobby', '');
         var seat = st.players[a.seat];
         need(seat && (!seat.bot || seat.wasHuman), 'Geçersiz');
         need(me === -1, 'Zaten oyundasın');
+        need((st.kicked || []).indexOf(actorId) === -1, 'Kurucu seni bu oyundan çıkardı');
         if (seat.id === st.hostId || st.players.every(function (p) { return p.bot || p === seat; })) st.hostId = actorId;
         seat.id = actorId; if (seat.wasHuman) { seat.bot = false; delete seat.wasHuman; }
         log(st, seat.name + ' yeni bir cihazdan bağlandı.');

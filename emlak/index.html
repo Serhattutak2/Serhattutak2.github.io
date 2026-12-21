@@ -95,12 +95,12 @@
     <span class="net" id="netDot"></span>
     <div class="turnpill" id="turnPill"></div>
     <button class="small" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
+    <button class="small" id="voiceBtn" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
     <button class="small" id="emojiBtn">😀</button>
     <button class="small" id="menuBtn">⚙</button>
     <button class="small mobonly" id="sideBtn">☰</button>
   </div>
   <div class="pstrip" id="pstrip"></div>
-  <div class="main">
     <div class="boardwrap" id="boardwrap">
       <div class="board" id="board">
         <div class="center" id="center">
@@ -111,7 +111,6 @@
         </div>
         <div class="tokens" id="tokenLayer"></div>
       </div>
-      <div class="zoombox"><button id="zin">+</button><button id="zout">−</button></div>
     </div>
     <aside class="side" id="side">
       <div class="row" style="justify-content:space-between;padding:10px 12px 0">
@@ -128,7 +127,6 @@
       </div>
       <div class="log hidden" id="log"></div>
     </aside>
-  </div>
   <div class="bottom" id="bottom"></div>
 </div>
 
@@ -164,6 +162,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="engine.js"></script>
 <script src="bot.js"></script>
+<script src="../voice.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -377,6 +377,7 @@
         var seat = st.players[a.seat];
         need(seat && !seat.neutral && (!seat.bot || seat.wasHuman), 'Geçersiz');
         need(!st.players.some(function (p) { return p.id === actorId; }), 'Zaten oyundasın');
+        need((st.kicked || []).indexOf(actorId) === -1, 'Kurucu seni bu oyundan çıkardı');
         if (seat.id === st.hostId || st.players.every(function (p) { return p.bot || p.neutral || p === seat; })) st.hostId = actorId;
         seat.id = actorId;
         if (seat.wasHuman) { seat.bot = false; delete seat.wasHuman; }
@@ -395,6 +396,17 @@
           if (nh) { st.hostId = nh.id; log(st, nh.name + ' artık oda kurucusu.'); }
           else st.hostId = qp.id;
         }
+        return st;
+      }
+      case 'kickPlayer': {
+        need(isHost && st.phase !== 'lobby' && st.phase !== 'over', 'Sadece kurucu');
+        var ki = -1; st.players.forEach(function (p, i) { if (p.id === a.id) ki = i; });
+        need(ki !== -1 && st.players[ki].id !== st.hostId && !st.players[ki].neutral, 'Geçersiz oyuncu');
+        var kp = st.players[ki];
+        need(kp.alive, 'Bu oyuncu zaten elendi');
+        st.kicked = (st.kicked || []).concat(kp.bot ? [] : [kp.id]);
+        kp.bot = true; kp.level = kp.level || 'orta'; kp.wasHuman = false; kp.id = 'bot_' + Math.random().toString(36).slice(2, 9);
+        log(st, '⛔ ' + kp.name + ' kurucu tarafından oyundan atıldı, yerini bilgisayar aldı.');
         return st;
       }
       case 'newGame': {

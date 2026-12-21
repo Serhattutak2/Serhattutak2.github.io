@@ -51,14 +51,14 @@ input{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--l
 label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:6px}
 
 /* Oyun */
-#game{position:fixed;inset:0;display:flex;flex-direction:column}
+#game{position:fixed;inset:0;display:grid;grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "map" "bottom"}
+#game>.top{grid-area:top}#game>.mapwrap{grid-area:map}#game>.bottom{grid-area:bottom}#game>.side{grid-area:side}
 .top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);padding-top:max(8px,env(safe-area-inset-top))}
 .top .title{font-size:18px}
 .turnpill{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:var(--panel2);font-size:13px;min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .turnpill span{overflow:hidden;text-overflow:ellipsis}
-.main{flex:1;display:flex;min-height:0;position:relative}
-.mapwrap{flex:1;position:relative;overflow:auto;background:var(--sea);touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#map{display:block;width:100%;height:auto;min-width:100%;user-select:none;-webkit-user-select:none}
+.mapwrap{position:relative;overflow:hidden;background:var(--sea);min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+#map{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .net{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer}
 .terr.free{fill:#d8ccb0}
@@ -68,8 +68,8 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .terr.dim{opacity:.45}
 @keyframes dash{to{stroke-dashoffset:-16}}
 .badge circle{stroke:#fff;stroke-width:1.4}
-.badge text{font:700 10.5px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.tname{font:600 7px Inter,sans-serif;fill:rgba(10,20,30,.78);text-anchor:middle;pointer-events:none;letter-spacing:.02em}
+.badge text{font:800 12.5px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.tname{font:700 8.5px Inter,sans-serif;fill:rgba(10,20,30,.78);text-anchor:middle;pointer-events:none;letter-spacing:.02em}
 .cname{font:800 10px Cinzel,serif;fill:rgba(240,212,138,.55);letter-spacing:.15em;pointer-events:none}
 .sealine{stroke:rgba(255,255,255,.4);stroke-width:1.2;stroke-dasharray:3 3;fill:none}
 .badge.flash circle{animation:pop .5s ease}
@@ -83,7 +83,7 @@ label.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spac
 .zoombox{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoombox button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(19,33,47,.92)}
 
-.side{width:290px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .side h4{margin:0;padding:10px 12px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .players{padding:0 8px}
 .pl{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;font-size:13px}
@@ -184,10 +184,31 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 .stats th:first-child,.stats td:first-child{text-align:left}
 .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold2)}
 .timer.low{color:var(--danger)}
-@media (max-width:860px){
-  .side{position:fixed;right:0;top:0;bottom:0;z-index:35;transform:translateX(100%);transition:transform .25s;width:min(320px,88vw);box-shadow:-10px 0 40px rgba(0,0,0,.5)}
-  .side.open{transform:none}
-  .mobonly{display:inline-flex}
+.side{position:fixed;right:0;top:0;bottom:0;z-index:35;transform:translateX(100%);transition:transform .25s;width:min(320px,88vw);box-shadow:-10px 0 40px rgba(0,0,0,.5)}
+.side.open{transform:none}
+.mobonly{display:inline-flex}
+.rotate{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;justify-content:center;font-size:12.5px;color:var(--gold2);background:rgba(11,22,34,.85);padding:6px}
+.vb{position:absolute;top:-6px;right:-6px;margin:0;background:#2fa356}
+@media (orientation:landscape) and (min-width:560px){
+  #game{grid-template-columns:minmax(0,1fr) minmax(250px,32%);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"top top" "map bottom" "map side"}
+  .side{position:static;transform:none;width:auto;box-shadow:none;z-index:auto}
+  .mobonly,.rotate{display:none!important}
+  #game>.bottom{border-left:1px solid var(--line);border-top:0;padding:8px 10px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .top{padding-top:4px;padding-bottom:4px}
+  .top button.small{padding:4px 8px}
+  .stage{margin-bottom:5px;font-size:12px}
+  .actions button{padding:7px 10px;font-size:13px}
+  .side h4{padding:6px 10px 3px}
+  .quick{display:none}
+  .chatform{padding:4px 8px 6px}
+  .rollbox{padding:5px 8px;margin-bottom:5px}
+  .side>.row:first-child{display:none!important}
+  .players{max-height:42%;overflow:auto}
+  .pl{padding:4px 8px}
+  .pl .nm small{display:none}
+  .die{width:24px;height:24px;font-size:13px}
 }
 @media (max-width:520px){
   .top{gap:5px;padding-left:6px;padding-right:6px}
@@ -291,17 +312,14 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
     <span class="net" id="netDot" title="Bağlantı"></span>
     <div class="turnpill" id="turnPill"></div>
     <button class="small" id="chatBtn" title="Sohbet" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
+    <button class="small" id="voiceBtn" title="Sesli oda" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
     <button class="small" id="emojiBtn" title="Tepki">😀</button>
     <button class="small" id="menuBtn" title="Menü">⚙</button>
     <button class="small" id="cardsBtn">🂠 <span id="cardCount">0</span></button>
     <button class="small mobonly" id="sideBtn">☰</button>
   </div>
-  <div class="main">
     <div class="mapwrap" id="mapwrap">
       <svg id="map" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg"></svg>
-    </div>
-    <div class="zoombox" id="zoombox">
-      <button id="zin">+</button><button id="zout">−</button>
     </div>
     <aside class="side" id="side">
       <div class="row" style="justify-content:space-between;padding:10px 12px 0">
@@ -319,7 +337,6 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
       </div>
       <div class="log hidden" id="log"></div>
     </aside>
-  </div>
   <div class="bottom" id="bottom"></div>
 </div>
 
@@ -409,6 +426,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <script src="map.js"></script>
 <script src="engine.js"></script>
 <script src="bot.js"></script>
+<script src="../voice.js"></script>
 <script>
 (function(){
 'use strict';
@@ -475,11 +493,13 @@ function subscribe(code){
     .on('broadcast', { event: 'state' }, function(m){ var p = m.payload; if (p && p.state) setRoom({ code: code, version: p.version, state: p.state }); })
     .on('broadcast', { event: 'chat' }, function(m){ var p = m.payload; if (p && p.id && typeof p.body === 'string') addMsg({ id: p.id, name: String(p.name).slice(0, 20), color: p.color, body: p.body.slice(0, 200), created_at: p.created_at }); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
+    .on('broadcast', { event: 'voice' }, function(m){ window.Voice.onMsg(m.payload); })
     .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1) { showBubble(String(p.n).slice(0, 16), p.c, p.e); sfx('pop'); } })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
       if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
     })
     .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
+  window.Voice.setChannel(channel, pid, function(){ var i = myIdx(); return i >= 0 ? room.state.players[i].name : (myName || 'İzleyici'); });
   clearInterval(pollTimer);
   pollTimer = setInterval(function(){
     // canlı bağlantı varsa seyrek, yoksa sık kontrol
@@ -627,6 +647,7 @@ function renderLobby(st, mi){
 
 function renderSeat(st){
   var ul = $('seatList'); ul.innerHTML = '';
+  if ((st.kicked || []).indexOf(pid) !== -1){ ul.appendChild(el('li', null, [ '⛔ Kurucu seni bu oyundan çıkardı. İzlemeye devam edebilirsin.' ])); return; }
   st.players.forEach(function(p, i){
     if (p.neutral || (p.bot && !p.wasHuman)) return;
     ul.appendChild(el('li', null, [
@@ -669,7 +690,7 @@ function buildMap(){
   mapBuilt = true;
 }
 function shade(hex, f){ var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
-function applyZoom(){ $('map').style.width = (100 * ui.zoom) + '%'; }
+function applyZoom(){}
 
 // ---------- Oyun ekranı ----------
 function myTurn(st){ return (st.phase === 'claim' || st.phase === 'place' || st.phase === 'play') && st.players[st.turn] && st.players[st.turn].id === pid; }
@@ -738,7 +759,7 @@ function renderGame(st, mi, prev){
     if (c.n !== n){
       var b = badgeEls[id];
       b.t.textContent = n;
-      b.c.setAttribute('r', n >= 100 ? 12 : n >= 10 ? 10.5 : 9.5);
+      b.c.setAttribute('r', n >= 100 ? 14 : n >= 10 ? 12.5 : 11);
       if (c.n != null && col){ b.g.classList.remove('flash'); void b.g.getBoundingClientRect(); b.g.classList.add('flash'); }
       c.n = n;
     }
@@ -796,7 +817,7 @@ function renderGame(st, mi, prev){
 function totals(st, i){ var a = 0, t = 0; for (var k in st.owner) if (st.owner[k] === i){ t++; a += st.armies[k]; } return { t: t, a: a }; }
 
 function renderPlayers(st){
-  var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.color, p.alive, p.cards.length, t.t, t.a, st.owner && st.phase === 'play' ? E.continentBonus(st, i).list.join() : '']; })]);
+  var key = JSON.stringify([st.turn, st.phase, st.hostId, st.players.map(function(p, i){ var t = totals(st, i); return [p.name, p.id, p.bot, p.color, p.alive, p.cards.length, t.t, t.a, st.owner && st.phase === 'play' ? E.continentBonus(st, i).list.join() : '']; })]);
   if (key === lastPlayersKey) return; lastPlayersKey = key;
   var box = $('players'); box.innerHTML = '';
   st.players.forEach(function(p, i){
@@ -814,6 +835,10 @@ function renderPlayers(st){
       })(),
       el('span', { class: 'st', text: tt.t + '🏳 ' + tt.a + '⚔' + (p.neutral ? '' : ' ' + p.cards.length + '🂠') })
     ]);
+    if (st.hostId === pid && (st.phase === 'play' || st.phase === 'claim' || st.phase === 'place') && p.id !== pid && !p.bot && !p.neutral && p.alive)
+      row.appendChild(el('button', { class: 'small', text: '⛔', title: 'Oyundan at', onclick: function(){
+        if (confirm(p.name + ' oyundan atılsın mı?\n\nYerine bilgisayar oynayacak ve ' + p.name + ' bu oyuna geri dönemeyecek.')) act({ type: 'kickPlayer', id: p.id });
+      } }));
     box.appendChild(row);
   });
   var ht = $('hostTools'); ht.innerHTML = '';
@@ -1082,7 +1107,7 @@ var QUICK = ['Hadi sıra sende 😴', 'Ateşkes? 🤝', 'Bu zar hileli 😂', '�
 QUICK.forEach(function(q){ $('quick').appendChild(el('button', { text: q, type: 'button', onclick: function(){ sendChat(q); } })); });
 function chatVisible(){
   if (chat.tab !== 'chat' || $('game').classList.contains('hidden')) return false;
-  return window.innerWidth > 860 || $('side').classList.contains('open');
+  return getComputedStyle($('side')).position === 'static' || $('side').classList.contains('open');
 }
 function setUnread(n){
   chat.unread = n;
@@ -1139,7 +1164,8 @@ function setTab(t){
 $('tabChat').onclick = function(){ setTab('chat'); };
 $('tabLog').onclick = function(){ setTab('log'); };
 $('chatForm').onsubmit = function(e){ e.preventDefault(); var v = $('chatIn').value; $('chatIn').value = ''; sendChat(v); };
-$('chatBtn').onclick = function(){ setTab('chat'); if (window.innerWidth <= 860) $('side').classList.add('open'); setTimeout(function(){ if (window.innerWidth > 860) $('chatIn').focus(); }, 50); };
+function sideDocked(){ return getComputedStyle($('side')).position === 'static'; }
+$('chatBtn').onclick = function(){ setTab('chat'); if (!sideDocked()) $('side').classList.add('open'); else $('chatIn').focus(); };
 
 
 var GUIDE = [
@@ -1227,29 +1253,7 @@ function sfx(kind){
 }
 
 
-// ---------- İki parmakla yakınlaştırma ----------
-(function(){
-  var w = $('mapwrap'), start = null, raf = 0;
-  function dist(t){ var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx*dx + dy*dy); }
-  w.addEventListener('touchstart', function(e){
-    if (e.touches.length === 2){
-      var r = w.getBoundingClientRect();
-      var cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
-      start = { d: dist(e.touches), z: ui.zoom, cx: cx, cy: cy, fx: (w.scrollLeft + cx) / w.scrollWidth, fy: (w.scrollTop + cy) / Math.max(1, w.scrollHeight) };
-    }
-  }, { passive: true });
-  w.addEventListener('touchmove', function(e){
-    if (!start || e.touches.length !== 2) return;
-    e.preventDefault();
-    var z = Math.max(1, Math.min(4, start.z * dist(e.touches) / start.d));
-    if (raf) return;
-    raf = requestAnimationFrame(function(){
-      raf = 0; ui.zoom = z; applyZoom();
-      w.scrollLeft = start.fx * w.scrollWidth - start.cx; w.scrollTop = start.fy * w.scrollHeight - start.cy;
-    });
-  }, { passive: false });
-  w.addEventListener('touchend', function(e){ if (e.touches.length < 2) start = null; }, { passive: true });
-})();
+
 
 // ---------- Olaylar ----------
 $('createBtn').onclick = createRoom;
@@ -1285,15 +1289,23 @@ document.querySelectorAll('[data-rules]').forEach(function(b){ b.onclick = funct
 document.querySelectorAll('[data-guide]').forEach(function(b){ b.onclick = function(){ openGuide(0); }; });
 $('rulesClose').onclick = function(){ $('rules').classList.add('hidden'); };
 $('rules').onclick = function(e){ if (e.target === $('rules')) $('rules').classList.add('hidden'); };
-$('zin').onclick = function(){ ui.zoom = Math.min(4, +(ui.zoom + .5).toFixed(1)); applyZoom(); };
-$('zout').onclick = function(){ ui.zoom = Math.max(1, +(ui.zoom - .5).toFixed(1)); applyZoom(); };
+$('voiceBtn').onclick = function(){ window.Voice.open(); };
+window.Voice.onChange(function(){ var n = window.Voice.count(), b = $('voiceBadge'); b.textContent = n; b.classList.toggle('hidden', !n); $('voiceBtn').style.background = window.Voice.isJoined() ? '#1f5a3a' : ''; });
+(function(){
+  var r = el('div', { class: 'rotate' }, [ '📱↻ Telefonu yan çevirirsen harita büyür' ]);
+  var fsOk = document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock;
+  if (fsOk) r.appendChild(el('button', { class: 'small', text: 'Tam ekran yatay', onclick: function(){
+    document.documentElement.requestFullscreen().then(function(){ return screen.orientation.lock('landscape'); }).catch(function(){ toast('Telefonu elle yan çevir'); });
+  } }));
+  $('mapwrap').appendChild(r);
+})();
 
 // Başlangıç
 $('nameIn').value = myName;
 renderHome();
 var q = new URLSearchParams(location.search).get('oda');
 if (q) goRoom(q); else show('home');
-function fitZoom(){ var w = $('mapwrap'); if (!w.clientWidth) return; if (w.clientHeight > w.clientWidth * 0.75){ ui.zoom = Math.min(3.5, Math.max(1, +(w.clientHeight / (w.clientWidth * 0.6)).toFixed(2))); applyZoom(); w.scrollLeft = 0; } }
+function fitZoom(){}
 var _fitted = false; var _origShow = show; show = function(id){ _origShow(id); if (id === 'game' && !_fitted){ _fitted = true; setTimeout(fitZoom, 30); if (!store('fetih_guided')) setTimeout(function(){ openGuide(0); }, 400); } };
 })();
 </script>
