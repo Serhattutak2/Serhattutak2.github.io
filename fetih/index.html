@@ -19,6 +19,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 14px
 button:disabled{opacity:.4;cursor:not-allowed}
 button.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1d1406;border-color:#b8913f;font-weight:700}
 button.danger{background:#3a1d1d;border-color:#6b2f2f;color:#ffb4ac}
+button.duel{background:#2b2350;border-color:#6a58b8;color:#d9d0ff}
 button.small{padding:6px 10px;font-size:13px;border-radius:8px}
 button.chip{padding:6px 11px;border-radius:999px;font-size:13px}
 button.chip.on{background:var(--gold);color:#1d1406;border-color:var(--gold)}
@@ -64,6 +65,31 @@ body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touc
 .fitbtn{position:absolute;right:10px;top:10px;z-index:4;padding:7px 11px;font-size:13px;background:rgba(19,33,47,.92)}
 .offer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#2a2210;border:1px solid #8a6a2c;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px}
 .offer b{color:var(--gold2)}
+.quiz{position:fixed;inset:0;background:rgba(3,8,14,.72);display:flex;align-items:center;justify-content:center;z-index:45;padding:12px}
+.quiz.peek{background:transparent;pointer-events:none;align-items:flex-start}
+.quiz.peek .qcard{pointer-events:auto;max-width:360px;padding:10px 12px}
+.quiz.peek .qopts,.quiz.peek .qcat{display:none}
+.qcard{background:linear-gradient(180deg,#1b2d40,#13212f);border:1px solid #8a6a2c;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.qhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gold2);font-weight:700}
+.qhead .sp{flex:1}
+.qcat{display:inline-block;font-size:11px;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin:8px 0 4px}
+.qtext{font-size:17px;font-weight:700;line-height:1.35;margin:6px 0 12px}
+.qbar{height:6px;background:#0c1824;border-radius:6px;overflow:hidden;margin:8px 0 12px}
+.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--gold2));transition:width .2s linear}
+.qbar.low i{background:var(--danger)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopts button{text-align:left;min-height:52px;font-size:14px;line-height:1.25;white-space:normal}
+.qopts button b{color:var(--gold2);margin-right:6px}
+.qopts button.mine{outline:2px solid var(--gold2)}
+.qopts button.ok{background:#1d4d2f;border-color:var(--ok);color:#fff}
+.qopts button.bad{background:#5a2420;border-color:var(--danger);color:#fff}
+.qopts button:disabled{opacity:1}
+.qstat{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+.qstat b{color:var(--text)}
+.qres{margin-top:10px;padding:9px 10px;border-radius:10px;background:#0c1824;font-size:14px;line-height:1.4}
+.qres.win{border:1px solid var(--ok)}.qres.lose{border:1px solid var(--danger)}
+@media (max-width:520px){.qopts{grid-template-columns:1fr}.qtext{font-size:16px}}
+@media (max-height:480px){.qcard{padding:10px 12px}.qtext{font-size:15px;margin:4px 0 8px}.qopts button{min-height:40px;padding:6px 10px}.qbar{margin:4px 0 8px}}
 #map{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none}
 .net{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .terr{stroke:#0b1622;stroke-width:1.2;cursor:pointer}
@@ -291,6 +317,13 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
         <button data-time="120">2 dk</button>
         <button data-time="180">3 dk</button>
       </div>
+      <div style="height:10px"></div>
+      <label class="lbl">🧠 Bilgi Savaşı (tarih ve genel kültür soruları)</label>
+      <div class="seg" id="quizSeg">
+        <button data-quiz="0">Kapalı</button>
+        <button data-quiz="1">Açık</button>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:6px">Açıksa: her tur başında 1 soru, bilirsen +3 ordu. Saldırıda komşuna bilgi düellosu açabilirsin (turda 2 kez): bilemeyen 2 ordu kaybeder. 1000+ soru, oyun boyunca aynı soru tekrar gelmez.</div>
     </div>
     <button class="primary" id="startBtn" style="width:100%">Oyunu Başlat</button>
     <div class="muted" id="waitHost" style="text-align:center;font-size:13px"></div>
@@ -415,6 +448,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
     <b>Online özellikler</b>
     <ul>
       <li><b>Bilgisayar oyuncu:</b> lobide kurucu bot ekler; bot satırındaki seviye butonuna dokunarak Kolay / Orta / Zor seçilir.</li>
+      <li><b>🧠 Bilgi Savaşı (isteğe bağlı):</b> her tur başında sana bir tarih/genel kültür sorusu gelir (20 sn). Bilirsen +3 ordu. Saldırı aşamasında komşu düşmana turda en fazla 2 kez <i>bilgi düellosu</i> açabilirsin: ikiniz aynı soruyu 15 sn içinde cevaplarsınız. Sadece biri bilirse diğeri 2 ordu kaybeder (ikisi de bilirse hızlı olan kazanır). Savunanın ordusu biterse bölge senin olur. Tarafsız ordu ve botlar da cevap verir. 1000+ soru, aynı oyunda tekrar gelmez.</li>
       <li><b>Tur süresi:</b> seçilirse süre dolunca tur otomatik tamamlanır (takviyeler dağıtılır, sıra geçer).</li>
       <li><b>Sohbet ve emoji:</b> 💬 ile yazışın, 😀 ile anlık tepki gönderin.</li>
       <li>Bağlantısı kopan oyuncu aynı linke girip "Bu benim" diyerek devam eder; kurucu gerekirse sırayı atlayabilir.</li>
@@ -424,6 +458,9 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
   </div>
 </div>
 
+<!-- BİLGİ SAVAŞI -->
+<div id="quiz" class="quiz hidden"><div class="qcard" id="qcard"></div></div>
+
 <div id="emojiBar" class="emojibar hidden"></div>
 <div id="bubbles" class="bubbles"></div>
 <div id="winner" class="winner hidden"><div class="inner" id="winnerInner"></div></div>
@@ -431,7 +468,13 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="map.js"></script>
-<script src="engine.js"></script>
+<script src="q1.js?v=1"></script>
+<script src="q2.js?v=1"></script>
+<script src="q3.js?v=1"></script>
+<script src="q4.js?v=1"></script>
+<script src="q5.js?v=1"></script>
+<script src="q6.js?v=1"></script>
+<script src="engine.js?v=q1"></script>
 <script src="bot.js"></script>
 <script src="../voice.js"></script>
 <script>
@@ -643,6 +686,7 @@ function renderLobby(st, mi){
   ['classic','mission'].forEach(function(m){ var b = $('modeSeg').querySelector('[data-mode=' + m + ']'); b.classList.toggle('on', st.settings.mode === m); b.disabled = !host; });
   ['manual','random'].forEach(function(m){ var b = $('setupSeg').querySelector('[data-setup=' + m + ']'); b.classList.toggle('on', st.settings.setup === m); b.disabled = !host; });
   ['0','60','120','180'].forEach(function(m){ var b = $('timeSeg').querySelector('[data-time="' + m + '"]'); b.classList.toggle('on', String(st.settings.turnTime || 0) === m); b.disabled = !host; });
+  ['0','1'].forEach(function(m){ var b = $('quizSeg').querySelector('[data-quiz="' + m + '"]'); b.classList.toggle('on', (st.settings.quiz ? '1' : '0') === m); b.disabled = !host; });
   $('addBotBtn').classList.toggle('hidden', !host || st.players.length >= 6);
   $('setupNote').textContent = st.players.length === 2 ? '2 kişide tarafsız ordu eklenir, kurulum rastgele ve mod Dünya Hakimiyeti olur.' : '';
   $('startBtn').classList.toggle('hidden', !host);
@@ -860,6 +904,7 @@ function renderGame(st, mi, prev){
   renderBottom(st, mi);
   if (!$('drawer').classList.contains('hidden')) renderDrawer(st, mi);
   renderWinner(st);
+  renderQuiz(st, mi, prev);
   if (prev && mi >= 0 && prev.players[mi] && st.players[mi] && st.phase === 'play'){
     var pc = prev.players[mi].cards || [], nc = st.players[mi].cards || [];
     var got = nc.filter(function(c){ return pc.indexOf(c) === -1; });
@@ -965,7 +1010,12 @@ function renderBottom(st, mi){
   b.appendChild(head);
   var me = st.players[mi];
   var A = el('div', { class: 'actions' });
-  if (st.stage === 'reinforce'){
+  if (st.quiz){
+    head.appendChild(el('span', { text: st.quiz.kind === 'turn' ? '📜 Önce tur sorusunu cevapla (bilirsen +' + E.QUIZ.BONUS + ' ordu).' : '⚔️ Bilgi düellosu sürüyor…' }));
+    A.appendChild(el('span', { class: 'grow' }));
+    A.appendChild(el('button', { class: 'primary', text: 'Soruyu göster', onclick: function(){ ui.qHide = null; renderQuiz(room.state, myIdx()); } }));
+  }
+  else if (st.stage === 'reinforce'){
     head.appendChild(el('span', null, [ 'Yerleştir: ', el('b', { text: st.reinforcements }) ]));
     if (st.midTurn) head.appendChild(el('span', { text: '· Eleme sonrası zorunlu takas', style: 'color:var(--gold2)' }));
     [1, 3, 5, 'all'].forEach(function(n){ A.appendChild(el('button', { class: 'chip' + (ui.amount === n ? ' on' : ''), text: n === 'all' ? 'Hepsi' : '+' + n, onclick: function(){ ui.amount = n; renderBottom(st, mi); } })); });
@@ -996,6 +1046,11 @@ function renderBottom(st, mi){
       A.appendChild(el('span', { class: 'grow' }));
       A.appendChild(el('button', { class: 'primary', text: '🎲 Zar at', onclick: function(){ act({ type: 'attack', from: ui.sel, to: ui.tgt, dice: ui.dice }); } }));
       A.appendChild(el('button', { class: 'danger', text: '⚡ Sonuna kadar', onclick: function(){ act({ type: 'attack', from: ui.sel, to: ui.tgt, dice: 3, blitz: true }); } }));
+      if (E.quizOn(st)){
+        var dl = E.QUIZ.DUELS - (st.duels || 0);
+        var db = el('button', { class: 'duel', text: '🧠 Düello (' + dl + ')', title: 'Bilgi düellosu: ikiniz de aynı soruyu cevaplarsınız. Bilemeyen ' + E.QUIZ.LOSS + ' ordu kaybeder.', onclick: function(){ act({ type: 'duel', from: ui.sel, to: ui.tgt }); } });
+        db.disabled = dl <= 0; A.appendChild(db);
+      }
       A.appendChild(el('button', { class: 'small', text: 'İptal', onclick: function(){ ui.tgt = null; renderGame(st, mi); } }));
     } else {
       head.appendChild(el('span', { text: ui.sel ? 'Saldıracağın komşu düşman bölgeye dokun.' : 'Saldırmak için kendi bölgene (2+ ordu) dokun.' }));
@@ -1107,11 +1162,11 @@ function renderWinner(st){
   }
   if (st.stats){
     var tb = el('table', { class: 'stats' });
-    tb.appendChild(el('tr', null, ['Komutan', 'Fetih', 'Elediği', 'Öldürdüğü', 'Kaybettiği', 'Takas'].map(function(h){ return el('th', { text: h }); })));
+    tb.appendChild(el('tr', null, ['Komutan', 'Fetih', 'Elediği', 'Öldürdüğü', 'Kaybettiği', 'Takas'].concat(st.settings.quiz ? ['Soru'] : []).map(function(h){ return el('th', { text: h }); })));
     st.players.forEach(function(q, i){
       if (q.neutral) return; var x = st.stats[i] || {};
       tb.appendChild(el('tr', null, [ el('td', null, [ el('span', { class: 'dot', style: 'display:inline-block;vertical-align:middle;margin-right:5px;width:10px;height:10px;background:' + E.colorOf(q.color).hex }), (q.bot ? '🤖 ' : '') + q.name ]) ]
-        .concat([x.conq, x.elim, x.kill, x.lost, x.trades].map(function(v){ return el('td', { text: v || 0 }); }))));
+        .concat([x.conq, x.elim, x.kill, x.lost, x.trades].concat(st.settings.quiz ? [(x.qok || 0) + '/' + (x.qn || 0)] : []).map(function(v){ return el('td', { text: v || 0 }); }))));
     });
     inn.appendChild(tb);
   }
@@ -1130,6 +1185,12 @@ function scheduleAuto(){
   var cur = st.players[st.turn]; if (!cur) return;
   var host = st.hostId === pid;
   lastChangeAt = Date.now();
+  if (st.quiz){
+    var qz = st.quiz, inQ = mi2(st, qz);
+    var wait = Math.max(0, qz.deadline - Date.now()) + (host || inQ ? 1200 : 7000 + Math.random() * 3000);
+    autoTimer = setTimeout(function(){ var s2 = room.state; if (s2.quiz && s2.quiz.id === qz.id) act({ type: 'qTimeout', qid: qz.id }); }, wait);
+    return;
+  }
   if (cur.bot){
     // botu kurucunun cihazı oynatır; kurucu yoksa 10 sn sonra başka biri devralır
     var d = st.phase === 'play' ? (st.stage === 'attack' ? 700 : 550) : 260;
@@ -1261,6 +1322,88 @@ function sideDocked(){ return getComputedStyle($('side')).position === 'static';
 $('chatBtn').onclick = function(){ setTab('chat'); if (!sideDocked()) $('side').classList.add('open'); else $('chatIn').focus(); };
 
 
+// ---------- Bilgi Savaşı ekranı ----------
+function mi2(st, qz){ var i = myIdx(st); return i !== -1 && qz.players.indexOf(i) !== -1 && !qz.ans[i]; }
+var qLocal = {}; // id -> { start, ch }
+var qResUntil = 0, qResId = null;
+function qEsc(t){ return String(t); }
+function renderQuiz(st, mi, prev){
+  var box = $('quiz'), card = $('qcard');
+  var bank = E.bank();
+  if (st.phase !== 'play'){ box.classList.add('hidden'); return; }
+  // yeni sonuç: birkaç saniye göster
+  if (st.qLast && st.qLast.id !== qResId && (!prev || !prev.qLast || prev.qLast.id !== st.qLast.id) && Date.now() - (st.qLast.at || 0) < 15000){
+    qResId = st.qLast.id; qResUntil = Date.now() + 4200;
+    var meIn = mi !== -1 && st.qLast.players.indexOf(mi) !== -1;
+    if (meIn) sfx(st.qLast.right[mi] ? 'turn' : 'pop');
+    setTimeout(function(){ if (room) renderQuiz(room.state, myIdx()); }, 4300);
+  }
+  var qz = st.quiz, showRes = !qz && st.qLast && st.qLast.id === qResId && Date.now() < qResUntil;
+  if (!qz && !showRes){ box.classList.add('hidden'); return; }
+  var Q = qz || st.qLast, q = bank[Q.qi];
+  if (!q){ box.classList.add('hidden'); return; }
+  var inQ = mi !== -1 && Q.players.indexOf(mi) !== -1;
+  var loc = qLocal[Q.id] || (qLocal[Q.id] = { start: Date.now(), ch: null });
+  if (qz && !prev) loc.start = Math.min(loc.start, Date.now());
+  if (qz && ui.qSeen !== qz.id){ ui.qSeen = qz.id; ui.qHide = null; if (inQ){ sfx('turn'); try { navigator.vibrate && navigator.vibrate(60); } catch(e){} } }
+  var peek = !inQ && ui.qHide === Q.id;
+  box.classList.toggle('peek', peek);
+  card.innerHTML = '';
+  var head = el('div', { class: 'qhead' });
+  if (Q.kind === 'turn') head.appendChild(el('span', { text: '📜 TUR SORUSU · ' + st.players[Q.players[0]].name }));
+  else head.appendChild(el('span', { text: '⚔️ DÜELLO · ' + st.players[Q.players[0]].name + ' vs ' + st.players[Q.players[1]].name }));
+  head.appendChild(el('span', { class: 'sp' }));
+  if (qz) head.appendChild(el('span', { id: 'qLeft', text: '' }));
+  if (!inQ || !qz) head.appendChild(el('button', { class: 'small', text: peek ? 'Büyüt' : (qz ? 'Küçült' : '✕'), onclick: function(){
+    if (!qz){ qResUntil = 0; box.classList.add('hidden'); return; }
+    ui.qHide = peek ? null : Q.id; renderQuiz(room.state, myIdx());
+  } }));
+  card.appendChild(head);
+  if (Q.kind === 'duel' && Q.to) card.appendChild(el('div', { class: 'muted', style: 'font-size:12.5px;margin-top:4px', text: M.territories[Q.from].name + ' → ' + M.territories[Q.to].name + ' · bilemeyen ' + E.QUIZ.LOSS + ' ordu kaybeder' }));
+  card.appendChild(el('div', { class: 'qcat', text: q.c.toLocaleUpperCase('tr') }));
+  card.appendChild(el('div', { class: 'qtext', text: q.q }));
+  if (qz){ var bar = el('div', { class: 'qbar', id: 'qBar' }, [ el('i', { style: 'width:100%' }) ]); card.appendChild(bar); }
+  var opts = el('div', { class: 'qopts' });
+  var mine = Q.ans && mi !== -1 && Q.ans[mi] ? Q.ans[mi].ch : loc.ch;
+  Q.ord.forEach(function(oi, k){
+    var b = el('button', null, [ el('b', { text: 'ABCD'[k] }), q.o[oi] ]);
+    if (mine === k) b.classList.add('mine');
+    if (!qz){ if (oi === 0) b.classList.add('ok'); else if (mine === k) b.classList.add('bad'); b.disabled = true; }
+    else if (!inQ || mine != null) b.disabled = true;
+    else b.onclick = function(){
+      if (loc.ch != null) return;
+      loc.ch = k;
+      act({ type: 'answer', qid: qz.id, ch: k, ms: Date.now() - loc.start }).then(function(ok){ if (!ok){ loc.ch = null; } renderQuiz(room.state, myIdx()); });
+    };
+    opts.appendChild(b);
+  });
+  card.appendChild(opts);
+  var stat = el('div', { class: 'qstat' });
+  if (qz){
+    var waiting = qz.players.filter(function(i){ return !qz.ans[i]; }).map(function(i){ return st.players[i].name; });
+    if (inQ && mine == null) stat.appendChild(el('span', { text: Q.kind === 'turn' ? 'Doğru cevap = +' + E.QUIZ.BONUS + ' ordu. Hızlı ol!' : 'Rakibinle aynı soru. İkiniz de bilirseniz hızlı olan kazanır!' }));
+    else stat.appendChild(el('span', null, [ inQ ? 'Cevabın gönderildi. ' : '', waiting.length ? el('b', { text: waiting.join(', ') }) : '', waiting.length ? ' cevaplıyor…' : '' ]));
+  }
+  card.appendChild(stat);
+  if (!qz && st.qLast){
+    var r = st.qLast, good = mi !== -1 && (r.kind === 'turn' ? r.right[mi] : r.winner === mi);
+    var bad = mi !== -1 && r.players.indexOf(mi) !== -1 && !good && (r.kind === 'turn' || r.winner != null);
+    card.appendChild(el('div', { class: 'qres' + (good ? ' win' : bad ? ' lose' : '') }, [ (good ? '✅ ' : bad ? '❌ ' : 'ℹ️ ') + r.text ]));
+  }
+  box.classList.remove('hidden');
+  tickQuiz();
+}
+function tickQuiz(){
+  if (!room) return;
+  var qz = room.state.quiz, bar = $('qBar'), left = $('qLeft');
+  if (!qz || !bar) return;
+  var total = qz.deadline - qz.at, rem = Math.max(0, qz.deadline - Date.now());
+  bar.firstChild.style.width = (100 * rem / total) + '%';
+  bar.classList.toggle('low', rem < 5000);
+  if (left) left.textContent = '⏱ ' + Math.ceil(rem / 1000) + ' sn';
+}
+setInterval(tickQuiz, 200);
+
 var GUIDE = [
   { i: '🎯', t: 'Oyunun amacı', h: '<p>Haritada <b>42 bölge</b> var, 6 kıtaya ayrılmış. Her bölge bir oyuncunun rengindedir.</p><p><b>Dünya Hakimiyeti</b> modunda: tüm rakipleri haritadan silen kazanır.</p><p><b>Gizli Görev</b> modunda: oyunun başında sana gizli bir görev verilir (ör. "Asya ve Afrika\'yı al"). Görevini ilk bitiren kazanır. Görevini 🂠 kart butonundan görebilirsin.</p>' },
   { i: '🗺', t: 'Haritayı okumak', h: '<div class="gx"><span class="gt" style="background:#d64541">7</span><div><b>Renk</b> = bölgenin sahibi.<br><b>Daire içindeki sayı</b> = o bölgedeki asker (ordu) sayısı.</div></div><p>Sadece <b>komşu</b> bölgelere saldırabilirsin: sınırı birbirine değen ya da <b>kesik beyaz çizgiyle</b> (deniz yolu) bağlı olanlar. Alaska ile Kamçatka da haritanın iki ucundan birbirine bağlı.</p><p>Bir <b>kıtanın tamamı</b> senin olursa her tur ekstra asker alırsın: Asya +7, Kuzey Amerika +5, Avrupa +5, Afrika +3, Güney Amerika +2, Avustralya +2.</p>' },
@@ -1269,6 +1412,7 @@ var GUIDE = [
   { i: '⚔', t: '2. Saldırı: zarlar nasıl çalışır', h: '<p>Önce <b>kendi bölgene</b> dokun (en az 2 asker olmalı), sonra yanındaki <b>düşman bölgesine</b> dokun. Ardından <b>🎲 Zar at</b>.</p><p>Saldıran en fazla <b>3</b>, savunan en fazla <b>2</b> zar atar. En büyük zarlar karşılaştırılır:</p><div class="gdice"><div><span class="die a">6</span><span class="die a">4</span><span class="die a">2</span></div><b>vs</b><div><span class="die d">5</span><span class="die d">4</span></div></div><p>6 &gt; 5 → savunan 1 asker kaybeder.<br>4 = 4 → <b>eşitlikte savunan kazanır</b>, sen 1 asker kaybedersin.</p><p>Bölgedeki son asker düşünce bölge <b>senin</b> olur ve kaç askeri içeri taşıyacağını seçersin. İstediğin kadar saldırabilirsin. <b>⚡ Sonuna kadar</b> butonu bölge düşene kadar zarları otomatik atar.</p><p>💡 Kendi askerin karşıdakinin en az 2 katıysa saldır.</p>' },
   { i: '🛡', t: '3. Tahkim ve turu bitirmek', h: '<p>Saldırın bitince <b>"Tahkime geç"</b>e bas. Turda <b>bir kez</b>, kendi bölgelerin arasında asker taşıyabilirsin: bir bölgene dokun, sonra bağlı başka bir bölgene dokun. (Yol senin bölgelerinden geçmeli; arkada en az 1 asker kalır.)</p><p>Taşımak istemezsen direkt <b>"Turu bitir"</b>.</p><p>💡 İçeride boşta duran askerleri düşmanla komşu sınırlara taşı.</p>' },
   { i: '🂠', t: 'Kartlar ve bonus asker', h: '<p>Bir turda <b>en az 1 bölge aldıysan</b> tur sonunda 1 kart kazanırsın. Her kartta bir sembol var: 🪖 Piyade, 🐎 Süvari, 💣 Topçu, ★ Joker.</p><p><b>3 aynı</b> ya da <b>3 farklı</b> sembol (veya joker + 2 kart) bir settir. Seti takas edince bonus asker alırsın: <b>4, 6, 8, 10, 12, 15</b>, sonra her sette +5. Bu sayı tüm oyuncular için ortaktır, oyun ilerledikçe büyür.</p><p>Takas sadece <b>kendi turunun başında</b> (takviye adımında) yapılır. Elinde <b>5 kart</b> varsa takas zorunludur. Kartındaki bölge seninse oraya +2 asker gelir.</p><p>💡 Her tur en az 1 bölge almaya çalış ki kart toplayasın.</p>' },
+  { i: '🧠', t: 'Bilgi Savaşı (soru modu)', h: '<p>Kurucu lobide <b>Bilgi Savaşı</b>nı açarsa oyuna tarih ve genel kültür soruları girer. Havuzda <b>1000\'den fazla soru</b> var; aynı oyunda bir soru tekrar gelmez.</p><p><b>📜 Tur sorusu:</b> sıra sana gelince önce bir soru çıkar (20 sn). Doğru bilirsen <b>+3 ordu</b> takviyene eklenir. Yanlışsa bir şey kaybetmezsin.</p><p><b>⚔️ Bilgi düellosu:</b> saldırı adımında kendi bölgeni ve komşu düşmanı seç, <b>🧠 Düello</b>ya bas. İkiniz aynı soruyu 15 sn içinde cevaplarsınız:</p><ul><li>Sadece sen bilirsen → düşman bölge <b>2 ordu</b> kaybeder (sıfıra inerse bölge senin).</li><li>Sadece o bilirse → sen 2 ordu kaybedersin.</li><li>İkiniz de bilirseniz → <b>daha hızlı</b> olan kazanır.</li><li>İkiniz de bilemezseniz → kimse kaybetmez.</li></ul><p>Turda en fazla 2 düello açılabilir. Botlar ve tarafsız ordu da cevap verir.</p>' },
   { i: '💡', t: 'Kazanmak için taktikler', h: '<ul><li><b>Küçük kıtayla başla:</b> Avustralya ve Güney Amerika\'nın az giriş kapısı var, korunması kolay.</li><li><b>Dağılma:</b> askerlerini birkaç güçlü noktada topla.</li><li><b>Kıtanın giriş kapısını koru:</b> mesela Avustralya için Endonezya\'ya yığ.</li><li><b>Zayıf rakibi bitir:</b> bir oyuncuyu elersen tüm kartları senin olur.</li><li><b>Asya\'ya erken girme:</b> çok büyük, savunması zor.</li></ul>' },
   { i: '⚙', t: 'Menü, çıkış ve iletişim', h: '<p>Üstteki <b>⚙ menü</b>:</p><ul><li><b>🚪 Oyundan çık:</b> istediğin an çıkabilirsin. Yerini bilgisayar oynar, oyun diğerleri için devam eder. Aynı linkle girip "Bu benim" dersen kaldığın yerden dönersin.</li><li><b>🔄 Yeniden başlat:</b> oda kurucusu oyunu istediği an sıfırlayıp lobiye döndürebilir.</li><li><b>🔊 Ses</b> aç/kapat.</li></ul><p>💬 ile yazışabilir, 😀 ile emoji atabilirsin. ☰ (telefonda) oyuncu listesini ve savaş günlüğünü açar.</p>' }
 ];
@@ -1370,6 +1514,7 @@ $('shareBtn').onclick = function(){
 $('modeSeg').onclick = function(e){ var m = e.target.getAttribute('data-mode'); if (m) act({ type: 'settings', mode: m }); };
 $('setupSeg').onclick = function(e){ var m = e.target.getAttribute('data-setup'); if (m) act({ type: 'settings', setup: m }); };
 $('timeSeg').onclick = function(e){ var m = e.target.getAttribute('data-time'); if (m != null) act({ type: 'settings', turnTime: +m }); };
+$('quizSeg').onclick = function(e){ var m = e.target.getAttribute('data-quiz'); if (m != null) act({ type: 'settings', quiz: m === '1' }); };
 $('addBotBtn').onclick = function(){ act({ type: 'addBot' }); };
 $('watchBtn').onclick = function(){ watching = true; render(); };
 $('cardsBtn').onclick = openDrawer;

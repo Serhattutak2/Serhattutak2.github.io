@@ -57,6 +57,84 @@
 
   function log(st, msg) { st.log.push({ t: Date.now(), m: msg }); if (st.log.length > 80) st.log.splice(0, st.log.length - 80); }
   function P(st, i) { return st.players[i]; }
+
+  // ---------------- Bilgi Savaşı (soru havuzu) ----------------
+  var QUIZ_TURN_MS = 20000, QUIZ_DUEL_MS = 15000, DUELS_PER_TURN = 2, QUIZ_BONUS = 3, DUEL_LOSS = 2;
+  var BOT_ACC = { kolay: 0.45, orta: 0.6, zor: 0.75 };
+  function bank() { return root.FETIH_Q || []; }
+  var permCache = {};
+  function perm(seed, n) {
+    var k = seed + ':' + n; if (permCache[k]) return permCache[k];
+    var a = []; for (var i = 0; i < n; i++) a.push(i);
+    var x = seed >>> 0;
+    function r() { x = (x + 0x6D2B79F5) >>> 0; var t = x; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+    for (var j = n - 1; j > 0; j--) { var m = Math.floor(r() * (j + 1)); var tt = a[j]; a[j] = a[m]; a[m] = tt; }
+    permCache[k] = a; return a;
+  }
+  function nextQuestion(st) {
+    var n = bank().length; if (!n) return null;
+    if (st.qSeed == null) st.qSeed = rnd(2147483647);
+    st.qPos = (st.qPos || 0);
+    var qi = perm(st.qSeed, n)[st.qPos % n]; st.qPos++;
+    return { qi: qi, ord: shuffle([0, 1, 2, 3]) };
+  }
+  function quizOn(st) { return !!(st.settings && st.settings.quiz) && bank().length > 0; }
+  function autoAnswer(st, idx, quiz) {
+    var p = st.players[idx];
+    var acc = p.neutral ? 0.5 : (BOT_ACC[p.level || 'orta'] || 0.6);
+    var ok = Math.random() < acc;
+    var ch = ok ? quiz.ord.indexOf(0) : quiz.ord.indexOf(1 + rnd(3));
+    quiz.ans[idx] = { ch: ch, ms: 3000 + rnd(9000) };
+  }
+  function makeQuiz(st, kind, players, ms) {
+    var q = nextQuestion(st); if (!q) return null;
+    var quiz = { id: Math.random().toString(36).slice(2, 9), kind: kind, qi: q.qi, ord: q.ord, players: players, ans: {}, at: Date.now(), deadline: Date.now() + ms };
+    players.forEach(function (i) { var p = st.players[i]; if (p.bot || p.neutral) autoAnswer(st, i, quiz); });
+    return quiz;
+  }
+  function botTakeover(st, i) {
+    var qz = st.quiz; if (!qz || qz.players.indexOf(i) === -1 || qz.ans[i]) return;
+    autoAnswer(st, i, qz);
+    if (qz.players.every(function (k) { return qz.ans[k]; })) resolveQuiz(st);
+  }
+  function isRight(quiz, i) { var a = quiz.ans[i]; return !!a && a.ch != null && quiz.ord[a.ch] === 0; }
+  function resolveQuiz(st) {
+    var qz = st.quiz; if (!qz) return;
+    st.quiz = null;
+    var res = { id: qz.id, kind: qz.kind, qi: qz.qi, ord: qz.ord, players: qz.players, ans: qz.ans, right: {}, at: Date.now() };
+    qz.players.forEach(function (i) {
+      res.right[i] = isRight(qz, i);
+      if (st.stats && st.stats[i]) { st.stats[i].qn = (st.stats[i].qn || 0) + 1; if (res.right[i]) st.stats[i].qok = (st.stats[i].qok || 0) + 1; }
+    });
+    var q = bank()[qz.qi] || { o: ['?'] };
+    if (qz.kind === 'turn') {
+      var me = qz.players[0];
+      if (res.right[me]) { st.reinforcements += QUIZ_BONUS; res.text = pname(st, me) + ' doğru bildi: +' + QUIZ_BONUS + ' ordu!'; }
+      else res.text = pname(st, me) + (qz.ans[me] ? ' yanlış cevap verdi.' : ' süreyi kaçırdı.') + ' Doğru cevap: ' + q.o[0];
+      log(st, '📜 Tur sorusu — ' + res.text);
+    } else {
+      var A = qz.players[0], D = qz.players[1], ra = res.right[A], rd = res.right[D], winner = null;
+      if (ra && rd) winner = (qz.ans[A].ms || 99999) <= (qz.ans[D].ms || 99999) ? A : D;
+      else if (ra) winner = A; else if (rd) winner = D;
+      res.from = qz.from; res.to = qz.to; res.winner = winner;
+      var tn = MAP.territories[qz.to].name, fn = MAP.territories[qz.from].name;
+      if (winner === null) res.text = 'İkisi de bilemedi, kimse kayıp vermedi. Doğru cevap: ' + q.o[0];
+      else if (winner === A && st.owner[qz.to] === D) {
+        var lossD = Math.min(DUEL_LOSS, st.armies[qz.to]);
+        st.armies[qz.to] -= lossD;
+        if (st.stats) { st.stats[A].kill += lossD; if (st.stats[D]) st.stats[D].lost += lossD; }
+        res.text = pname(st, A) + (ra && rd ? ' daha hızlı bildi' : ' bildi') + ': ' + tn + ' ' + lossD + ' ordu kaybetti.';
+        if (st.armies[qz.to] <= 0) { log(st, '⚔️ Bilgi düellosu — ' + res.text); st.qLast = res; conquer(st, qz.from, qz.to, 1); checkWin(st); return; }
+      } else if (winner === D) {
+        var lossA = Math.max(0, Math.min(DUEL_LOSS, st.armies[qz.from] - 1));
+        st.armies[qz.from] -= lossA;
+        if (st.stats) { st.stats[A].lost += lossA; if (st.stats[D]) st.stats[D].kill += lossA; }
+        res.text = pname(st, D) + (ra && rd ? ' daha hızlı bildi' : ' bildi') + ': ' + fn + ' ' + lossA + ' ordu kaybetti.';
+      } else res.text = 'Düello sonuçlandı.';
+      log(st, '⚔️ Bilgi düellosu — ' + res.text);
+    }
+    st.qLast = res;
+  }
   function pname(st, i) { return st.players[i] ? st.players[i].name : '?'; }
 
   function newRoom(hostId, hostName) {
@@ -108,12 +186,17 @@
     st.conquered = false;
     st.fortified = false;
     st.sel = null; st.pending = null; st.lastRoll = null;
+    st.quiz = null; st.duels = 0;
     var r = calcReinforcements(st, idx);
     st.reinforcements = r;
     var cb = continentBonus(st, idx);
     var extra = cb.list.length ? ' (kıta bonusu: ' + cb.list.map(function (c) { return MAP.continents[c].name; }).join(', ') + ')' : '';
     log(st, pname(st, idx) + ' turuna başladı: ' + r + ' takviye' + extra + '.');
     if (st.turnCount != null) st.turnCount++;
+    if (quizOn(st) && st.phase === 'play') {
+      var qz = makeQuiz(st, 'turn', [idx], QUIZ_TURN_MS);
+      if (qz) { st.quiz = qz; if (st.players[idx].bot) resolveQuiz(st); }
+    }
   }
 
   function beginPlay(st) {
@@ -151,6 +234,7 @@
     st.deck = shuffle(MAP.order.concat(['joker1', 'joker2']));
     st.discard = [];
     st.winner = null;
+    st.qSeed = rnd(2147483647); st.qPos = 0; st.quiz = null; st.qLast = null;
     var start = START_ARMIES[humans];
     st.setupLeft = st.players.map(function () { return start; });
     if (st.settings.mode === 'mission') assignMissions(st);
@@ -365,6 +449,7 @@
         if (a.mode) st.settings.mode = a.mode;
         if (a.setup) st.settings.setup = a.setup;
         if (a.turnTime != null) st.settings.turnTime = a.turnTime | 0;
+        if (a.quiz != null) st.settings.quiz = !!a.quiz;
         return st;
       }
       case 'start': {
@@ -391,6 +476,7 @@
         need(!qp.bot && !qp.neutral, '');
         qp.bot = true; qp.level = qp.level || 'orta'; qp.wasHuman = true; qp.id = 'bot_' + Math.random().toString(36).slice(2, 9);
         log(st, '🚪 ' + qp.name + ' oyundan ayrıldı, yerini bilgisayar aldı.');
+        botTakeover(st, actorIdx);
         if (isHost) {
           var nh = st.players.filter(function (p) { return !p.bot && !p.neutral; })[0];
           if (nh) { st.hostId = nh.id; log(st, nh.name + ' artık oda kurucusu.'); }
@@ -407,6 +493,7 @@
         st.kicked = (st.kicked || []).concat(kp.bot ? [] : [kp.id]);
         kp.bot = true; kp.level = kp.level || 'orta'; kp.wasHuman = false; kp.id = 'bot_' + Math.random().toString(36).slice(2, 9);
         log(st, '⛔ ' + kp.name + ' kurucu tarafından oyundan atıldı, yerini bilgisayar aldı.');
+        botTakeover(st, ki);
         return st;
       }
       case 'newGame': {
@@ -420,6 +507,21 @@
         need(isHost && st.phase === 'play', 'Sadece kurucu');
         log(st, 'Kurucu, ' + pname(st, st.turn) + ' sırasını atladı.');
         startTurn(st, nextActive(st, st.turn));
+        return st;
+      }
+      case 'answer': {
+        need(st.phase === 'play' && st.quiz && st.quiz.id === a.qid, 'Soru artık geçerli değil');
+        need(actorIdx !== -1 && st.quiz.players.indexOf(actorIdx) !== -1, 'Bu soru sana sorulmadı');
+        need(!st.quiz.ans[actorIdx], 'Zaten cevapladın');
+        var ch = a.ch | 0; need(ch >= 0 && ch < 4, 'Geçersiz seçenek');
+        st.quiz.ans[actorIdx] = { ch: ch, ms: Math.max(0, Math.min(60000, a.ms | 0)) };
+        if (st.quiz.players.every(function (i) { return st.quiz.ans[i]; })) resolveQuiz(st);
+        return st;
+      }
+      case 'qTimeout': {
+        need(st.phase === 'play' && st.quiz && st.quiz.id === a.qid, 'Soru artık geçerli değil');
+        need(Date.now() >= st.quiz.deadline - 1500, 'Süre dolmadı');
+        resolveQuiz(st);
         return st;
       }
       case 'timeout': {
@@ -467,8 +569,23 @@
     need(st.phase === 'play', 'Oyun aktif değil');
     need(actorIdx === st.turn, 'Sıra sende değil');
     var me = actorIdx, p = st.players[me];
+    need(!st.quiz, st.quiz && st.quiz.kind === 'duel' ? 'Düello sürüyor, cevapları bekle' : 'Önce tur sorusunu cevapla');
 
     switch (a.type) {
+      case 'duel': {
+        need(quizOn(st), 'Bilgi Savaşı kapalı');
+        need(st.stage === 'attack', 'Düello sadece saldırı aşamasında');
+        need((st.duels || 0) < DUELS_PER_TURN, 'Bu tur en fazla ' + DUELS_PER_TURN + ' düello yapabilirsin');
+        need(st.owner[a.from] === me && st.owner[a.to] !== me && st.owner[a.to] != null, 'Geçersiz hedef');
+        need(MAP.territories[a.from].adj.indexOf(a.to) !== -1, 'Bölgeler komşu değil');
+        need(st.armies[a.from] >= 2, 'Düello için en az 2 ordu gerekir');
+        var dz = makeQuiz(st, 'duel', [me, st.owner[a.to]], QUIZ_DUEL_MS);
+        need(dz, 'Soru bulunamadı');
+        dz.from = a.from; dz.to = a.to;
+        st.quiz = dz; st.duels = (st.duels || 0) + 1;
+        log(st, '⚔️ ' + pname(st, me) + ', ' + MAP.territories[a.to].name + ' (' + pname(st, st.owner[a.to]) + ') için bilgi düellosu başlattı!');
+        return st;
+      }
       case 'trade': {
         need(st.stage === 'reinforce', 'Kart takası sadece takviye aşamasında');
         tradeCards(st, me, a.cards);
@@ -576,6 +693,7 @@
       return;
     }
     var p = st.players[me];
+    if (st.quiz) { resolveQuiz(st); if (st.phase !== 'play') return; }
     if (st.stage === 'occupy' && st.pending) {
       st.armies[st.pending.from] -= st.pending.min; st.armies[st.pending.to] += st.pending.min; st.pending = null; st.stage = 'attack';
     }
@@ -604,7 +722,8 @@
     COLORS: COLORS, NEUTRAL: NEUTRAL, SYMBOLS: SYMBOLS, START_ARMIES: START_ARMIES,
     colorOf: colorOf, cardSymbol: cardSymbol, tradeValue: tradeValue, isValidSet: isValidSet, hasValidSet: hasValidSet,
     newRoom: newRoom, apply: apply, calcReinforcements: calcReinforcements, playersOwned: playersOwned,
-    connected: connected, ownsContinent: ownsContinent, BOT_NAMES: BOT_NAMES, continentBonus: continentBonus, missionDone: missionDone, territoriesOf: territoriesOf
+    connected: connected, ownsContinent: ownsContinent, BOT_NAMES: BOT_NAMES, continentBonus: continentBonus, missionDone: missionDone, territoriesOf: territoriesOf,
+    QUIZ: { TURN_MS: QUIZ_TURN_MS, DUEL_MS: QUIZ_DUEL_MS, DUELS: DUELS_PER_TURN, BONUS: QUIZ_BONUS, LOSS: DUEL_LOSS }, bank: bank, perm: perm, quizOn: quizOn
   };
   root.FetihEngine = api;
   if (typeof module !== 'undefined') module.exports = api;
