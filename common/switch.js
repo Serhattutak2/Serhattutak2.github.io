@@ -6,6 +6,11 @@
 var SUPA_URL = 'https://szxvlrcqgaiufsrutuko.supabase.co', SUPA_KEY = 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq';
 var GAMES = [
   { id: 'okey', name: 'Okey', min: 4, max: 4, eng: 'OkeyEngine', bots: true },
+  { id: 'okey101', name: '101 Okey', min: 4, max: 4, eng: 'Okey101Engine', bots: true },
+  { id: 'king', name: 'King', min: 4, max: 4, eng: 'KingEngine', bots: true },
+  { id: 'sifre', name: 'Şifre Ekibi', min: 4, max: 16, eng: 'SifreEngine', pre: ['words.js'] },
+  { id: 'bilgi', name: 'Bilgi Yarışması', min: 2, max: 12, eng: 'BilgiEngine', bots: true },
+  { id: 'sessiz', name: 'Sessiz Sinema', min: 4, max: 16, eng: 'SessizEngine', pre: ['cards.js'] },
   { id: 'batak', name: 'Batak', min: 4, max: 4, eng: 'BatakEngine', bots: true },
   { id: 'tabu', name: 'Tabu', min: 4, max: 16, eng: 'TabuEngine' },
   { id: 'casus', name: 'Kim Casus?', min: 3, max: 12, eng: 'CasusEngine' },

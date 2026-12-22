@@ -243,7 +243,7 @@ window.RoomKit = function(opts){
     if (K.busy()){ toast('Bir saniye, hamle kaydediliyor…'); return; }
     window.AhbapSwitch.open({ code: K.room.code, version: K.room.version, state: K.room.state, pid: pid, current: GAME });
   };
-  K.rematch = function(){ K.act({ type: 'again' }).then(function(ok){ if (ok) K.act({ type: 'start' }); }); };
+  K.rematch = function(){ K.act({ type: 'again' }).then(function(ok){ if (ok){ var a = { type: 'start' }; if (K.startExtra){ var x = K.startExtra(); for (var k in x) a[k] = x[k]; } K.act(a); } }); };
   K.overButtons = function(bar, title){
     var st = K.room.state;
     if (st.hostId === pid){
@@ -270,7 +270,7 @@ window.RoomKit = function(opts){
     box.appendChild(l); $('menu').classList.remove('hidden');
   };
   // switch.js'yi kendiliğinden yükle
-  if (!window.AhbapSwitch && !document.querySelector('script[src*="common/switch.js"]')){ var sw = document.createElement('script'); sw.src = '../common/switch.js?v=1'; document.head.appendChild(sw); }
+  if (!window.AhbapSwitch && !document.querySelector('script[src*="common/switch.js"]')){ var sw = document.createElement('script'); sw.src = '../common/switch.js?v=2'; document.head.appendChild(sw); }
 
   // ---------- Ses efektleri ----------
   var soundOn = store('ahbap_sound') !== '0', actx = null;

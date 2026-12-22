@@ -4,8 +4,8 @@
 'use strict';
 var URL0 = 'https://szxvlrcqgaiufsrutuko.supabase.co', KEY = 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq';
 var FN = URL0 + '/functions/v1/ahbap-auth';
-var NAMES = { fetih: 'Cihan Fatihi', emlak: 'Şehirlerin Kralı', vampir: 'Vampir Köylü', renk: 'Renk Kartı', ciz: 'Çiz Bil', tavla: 'Tavla', pisti: 'Pişti', isim: 'İsim Şehir', zar: 'Yalancı Zar', okey: 'Okey', batak: 'Batak', tabu: 'Tabu', casus: 'Kim Casus?' };
-var ICONS = { fetih: '⚔', emlak: '🏙', vampir: '🧛', renk: '🃏', ciz: '🎨', tavla: '🎲', pisti: '🂡', isim: '📝', zar: '🎲', okey: '🀄', batak: '♠', tabu: '🗣', casus: '🕵️' };
+var NAMES = { fetih: 'Cihan Fatihi', emlak: 'Şehirlerin Kralı', vampir: 'Vampir Köylü', renk: 'Renk Kartı', ciz: 'Çiz Bil', tavla: 'Tavla', pisti: 'Pişti', isim: 'İsim Şehir', zar: 'Yalancı Zar', okey: 'Okey', batak: 'Batak', tabu: 'Tabu', casus: 'Kim Casus?', okey101: '101 Okey', king: 'King', sifre: 'Şifre Ekibi', bilgi: 'Bilgi Yarışması', sessiz: 'Sessiz Sinema' };
+var ICONS = { fetih: '⚔', emlak: '🏙', vampir: '🧛', renk: '🃏', ciz: '🎨', tavla: '🎲', pisti: '🂡', isim: '📝', zar: '🎲', okey: '🀄', batak: '♠', tabu: '🗣', casus: '🕵️', okey101: '🀄', king: '👑', sifre: '🕵️', bilgi: '🧠', sessiz: '🎭' };
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ return null; } }
 function jget(k, d){ try { return JSON.parse(store(k)) || d; } catch(e){ return d; } }
 function el(t, a, k){ var e = document.createElement(t); if (a) for (var x in a){ var v = a[x]; if (v == null) continue; if (x === 'text') e.textContent = v; else if (x === 'class') e.className = v; else if (x.slice(0, 2) === 'on') e[x] = v; else e.setAttribute(x, v); } (k || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }

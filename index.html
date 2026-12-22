@@ -183,17 +183,22 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 <div class="modal hidden" id="pm"><div class="inner" id="pmi"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="common/account.js?v=1"></script>
+<script src="common/account.js?v=2"></script>
 <script>
 (function(){
   'use strict';
   var q0 = new URLSearchParams(location.search).get('oda');
   if (q0){ location.replace('fetih/?oda=' + encodeURIComponent(q0)); return; }
   var GAMES = [
-    { id: 'okey', name: 'Okey', cat: 'kart', pc: '4', tag: 'TAŞ', c: '#e9c46a', isNew: 1, desc: 'Kahvehanenin klasiği: taşları diz, seri ve grup yap, okeyle eli bitir. Eksik varsa bot oturur.', feat: ['🀄 106 taş', '👁 Gösterge', '👯 Çift'], k: 'okey taş ıstaka 101 kahvehane' },
-    { id: 'batak', name: 'Batak', cat: 'kart', pc: '4', tag: 'KART', c: '#5aa0ff', fg: '#fff', isNew: 1, desc: 'İhaleli batak: kaç el alacağını söyle, kozu seç, sözünü tut ya da bat! Tekli ya da eşli.', feat: ['🔨 İhale', '♠ Koz', '👥 Eşli'], k: 'batak ihale koz kart iskambil' },
-    { id: 'tabu', name: 'Tabu', cat: 'parti', pc: '4–16', tag: 'PARTİ', c: '#b45cff', fg: '#fff', isNew: 1, desc: 'Kelimeyi takımına anlat ama yasak kelimeleri söyleme! 500+ Türkçe kart, iki takım.', feat: ['🗣 2 takım', '⛔ 5 yasak kelime', '⏱ 60 sn'], k: 'tabu kelime anlatma takım' },
-    { id: 'casus', name: 'Kim Casus?', cat: 'parti', pc: '3–12', tag: 'GİZLİ ROL', c: '#e9c46a', isNew: 1, desc: 'Herkes aynı mekanda, biri hariç: casus! Sorularla casusu yakalayın, casus da mekanı çözsün.', feat: ['🕵️ Tek casus', '🗺 60 mekan', '☝️ Suçlama'], k: 'casus spyfall gizli rol mekan' },
+    { id: 'okey101', name: '101 Okey', cat: 'kart', pc: '4', tag: 'TAŞ', c: '#e9a35a', isNew: 1, desc: '101 ile elini aç, perlerini indir, masaya işle. En az cezayla bitiren kazanır. Eksik varsa bot oturur.', feat: ['📂 101 ile aç', '👯 Çiftle aç', '➕ İşleme'], k: '101 okey taş per işleme' },
+    { id: 'king', name: 'King', cat: 'kart', pc: '4', tag: 'KART', c: '#ff6b81', fg: '#fff', isNew: 1, desc: '20 el boyunca ceza ya da koz seçilir. Rıfkı\'dan kaç, kızları verme, kozda elleri topla!', feat: ['👑 Koz', '⛔ 6 ceza', '🤖 Botlu'], k: 'king rıfkı kız erkek koz kart' },
+    { id: 'sifre', name: 'Şifre Ekibi', cat: 'parti', pc: '4–16', tag: 'TAKIM', c: '#4aa3ff', fg: '#fff', isNew: 1, desc: 'Şifreci tek kelimelik ipucu verir, takım 25 kelimenin arasından kendi kelimelerini bulur. Bombaya dikkat!', feat: ['🕵️ Şifreci', '25 kelime', '💣 Bomba'], k: 'şifre kelime ipucu takım codenames' },
+    { id: 'bilgi', name: 'Bilgi Yarışması', cat: 'parti', pc: '2–12', tag: 'YARIŞMA', c: '#ffd166', isNew: 1, desc: 'Herkes aynı soruya aynı anda cevap verir; doğru ve hızlı olan kazanır. Kategori seç, botlarla da oyna.', feat: ['🧠 1000+ soru', '⚡ Hız puanı', '🔥 Seri'], k: 'bilgi yarışması soru quiz trivia' },
+    { id: 'sessiz', name: 'Sessiz Sinema', cat: 'parti', pc: '4–16', tag: 'PARTİ', c: '#ff8a5c', isNew: 1, desc: 'Konuşmak yasak! Filmi, diziyi, atasözünü el kol hareketleriyle anlat, takımın bilsin.', feat: ['🎬 Film & dizi', '🤐 Sessiz', '⏱ Süreli'], k: 'sessiz sinema pandomim film dizi atasözü' },
+    { id: 'okey', name: 'Okey', cat: 'kart', pc: '4', tag: 'TAŞ', c: '#e9c46a', desc: 'Kahvehanenin klasiği: taşları diz, seri ve grup yap, okeyle eli bitir. Eksik varsa bot oturur.', feat: ['🀄 106 taş', '👁 Gösterge', '👯 Çift'], k: 'okey taş ıstaka 101 kahvehane' },
+    { id: 'batak', name: 'Batak', cat: 'kart', pc: '4', tag: 'KART', c: '#5aa0ff', fg: '#fff', desc: 'İhaleli batak: kaç el alacağını söyle, kozu seç, sözünü tut ya da bat! Tekli ya da eşli.', feat: ['🔨 İhale', '♠ Koz', '👥 Eşli'], k: 'batak ihale koz kart iskambil' },
+    { id: 'tabu', name: 'Tabu', cat: 'parti', pc: '4–16', tag: 'PARTİ', c: '#b45cff', fg: '#fff', desc: 'Kelimeyi takımına anlat ama yasak kelimeleri söyleme! 500+ Türkçe kart, iki takım.', feat: ['🗣 2 takım', '⛔ 5 yasak kelime', '⏱ 60 sn'], k: 'tabu kelime anlatma takım' },
+    { id: 'casus', name: 'Kim Casus?', cat: 'parti', pc: '3–12', tag: 'GİZLİ ROL', c: '#e9c46a', desc: 'Herkes aynı mekanda, biri hariç: casus! Sorularla casusu yakalayın, casus da mekanı çözsün.', feat: ['🕵️ Tek casus', '🗺 60 mekan', '☝️ Suçlama'], k: 'casus spyfall gizli rol mekan' },
     { id: 'vampir', name: 'Vampir Köylü', cat: 'parti', pc: '5–12', tag: 'GİZLİ ROL', c: '#e0354a', fg: '#fff', desc: 'Gece vampirler avlanır, gündüz köy tartışır. Kim yalan söylüyor? Bulun, oylayın, asın!', feat: ['🧛 Vampir', '🩺 Doktor', '🔮 Gözcü', '🏹 Avcı'], k: 'vampir gizli rol mafya köylü' },
     { id: 'fetih', name: 'Cihan Fatihi', cat: 'strateji', pc: '2–6', tag: 'STRATEJİ', c: '#e9c46a', desc: 'Dünya haritasında ordunu kur, zar at, kıtaları fethet. Bilgi Savaşı modunda 1000+ tarih sorusu.', feat: ['⚔ 42 bölge', '🧠 Bilgi Savaşı', '🎯 Gizli görev'], k: 'risk harita savaş strateji fetih' },
     { id: 'emlak', name: 'Şehirlerin Kralı', cat: 'strateji', pc: '2–6', tag: 'TİCARET', c: '#5fd08b', desc: "Van'dan İstanbul'a mülk topla, ev ve otel dik, kira topla, takas yap. Rakiplerini iflas ettir.", feat: ['🏙 22 şehir', '🏨 Ev & otel', '🔨 Açık artırma'], k: 'monopoly emlak mülk şehir zar' },
