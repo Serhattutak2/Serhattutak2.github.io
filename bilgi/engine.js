@@ -60,7 +60,7 @@
         need(st.players.length < 12, 'Oda dolu');
         var nm = String(a.name || 'Oyuncu').trim().slice(0, 16) || 'Oyuncu';
         need(!st.players.some(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); }), 'Bu isim alınmış');
-        var k = st.players.length; st.players.push({ id: actorId, name: nm, color: COLORS[k % 12].key, av: AV[k % 12], score: 0 }); return st;
+        var k = st.players.length; st.players.push({ id: actorId, name: nm, color: COLORS[k % 12].key, av: (typeof a.av === 'string' && a.av.length <= 8 ? a.av : AV[k % 12]), score: 0 }); return st;
       }
       case 'leaveLobby': { need(st.phase === 'lobby' && me !== -1, ''); st.players.splice(me, 1); var hs = st.players.filter(function (p) { return !p.bot; }); if (host && hs.length) st.hostId = hs[0].id; return st; }
       case 'addBot': { need(host && st.phase === 'lobby', ''); need(st.players.length < 12, 'Oda dolu'); var bk = st.players.filter(function (p) { return p.bot; }).length; st.players.push({ id: 'bot-' + Math.random().toString(36).slice(2, 8), name: BOTS[bk % BOTS.length], color: COLORS[st.players.length % 12].key, av: '🤖', bot: true, score: 0 }); return st; }

@@ -92,6 +92,7 @@ window.RoomKit = function(opts){
   K.busy = function(){ return inflight || queue.length > 0; };
   K.act = function act(action, asId){
     if (!K.room) return Promise.resolve(false);
+    if (action && action.type === 'join' && !asId && !action.av && window.Acct && Acct.av && Acct.av()) action.av = Acct.av();
     var who = asId || pid, next;
     try { next = E.apply(K.room.state, who, action); }
     catch(err){
@@ -137,7 +138,8 @@ window.RoomKit = function(opts){
     K.myName = name; store('fetih_name', name);
     for (var i = 0; i < 5; i++){
       var code = genCode();
-      var r = await sb.rpc('fetih_create', { p_code: code, p_state: E.newRoom(pid, name) });
+      var ns = E.newRoom(pid, name); try { var myAv = window.Acct && Acct.av && Acct.av(); if (myAv && ns.players && ns.players[0] && 'av' in ns.players[0]) ns.players[0].av = myAv; } catch(e){}
+      var r = await sb.rpc('fetih_create', { p_code: code, p_state: ns });
       if (r.error){ toast('Oda kurulamadı: ' + r.error.message); return; }
       if (r.data){ K.goRoom(code); return; }
     }

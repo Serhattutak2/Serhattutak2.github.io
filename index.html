@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ahbap Masası — Arkadaşlarınla online masa oyunları</title>
+<link rel="icon" href="covers/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="covers/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Arkadaşlarınla link üzerinden oynayabileceğin ücretsiz online masa oyunları: Cihan Fatihi, Şehirlerin Kralı, Vampir Köylü, Renk Kartı, Çiz Bil, Tavla, Pişti ve daha fazlası.">
 <meta name="theme-color" content="#0c0b14">
 <meta property="og:title" content="Ahbap Masası"><meta property="og:description" content="Oda kur, linki gruba at, herkes aynı masada!"><meta property="og:image" content="covers/fetih.webp">
@@ -118,6 +121,10 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .sgrid b{display:block;font-size:22px}
 .sgrid small{color:var(--muted)}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.avgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:4px 0 10px}
+.avb{font-size:22px;padding:6px 0;border-radius:12px;background:var(--card2);border:1px solid transparent;cursor:pointer}
+.avb.on{border-color:var(--gold, #f1c86b);background:rgba(241,200,107,.18)}
+@media (max-width:420px){.avgrid{grid-template-columns:repeat(6,1fr)}}
 .badges span{padding:6px 10px;border-radius:999px;background:var(--card2);font-size:12.5px;font-weight:700}
 .badges span.off{opacity:.35}
 .gstats{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}

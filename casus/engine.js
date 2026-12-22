@@ -72,7 +72,7 @@
         need(st.players.length < 12, 'Oda dolu (en fazla 12)');
         var nm = String(a.name || 'Oyuncu').trim().slice(0, 16) || 'Oyuncu';
         need(!st.players.some(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); }), 'Bu isim alınmış');
-        var k = st.players.length; st.players.push({ id: actorId, name: nm, color: COLORS[k % COLORS.length].key, av: AV[k % AV.length], score: 0 }); return st;
+        var k = st.players.length; st.players.push({ id: actorId, name: nm, color: COLORS[k % COLORS.length].key, av: (typeof a.av === 'string' && a.av.length <= 8 ? a.av : AV[k % AV.length]), score: 0 }); return st;
       }
       case 'leaveLobby': { need(st.phase === 'lobby' && me !== -1, ''); st.players.splice(me, 1); if (host && st.players.length) st.hostId = st.players[0].id; return st; }
       case 'removePlayer': { need(host && st.phase === 'lobby', ''); var t = a.i | 0; need(st.players[t] && st.players[t].id !== st.hostId, ''); st.kicked.push(st.players[t].id); st.players.splice(t, 1); return st; }

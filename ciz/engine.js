@@ -82,7 +82,7 @@
         need(st.players.length < 12, 'Oda dolu (en fazla 12 kişi)');
         var nm = String(a.name || 'Oyuncu').trim().slice(0, 16) || 'Oyuncu';
         need(!st.players.some(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); }), 'Bu isim alınmış');
-        st.players.push({ id: actorId, name: nm, color: free(st, COLORS, 'color'), av: free(st, AV, 'av'), score: 0 });
+        st.players.push({ id: actorId, name: nm, color: free(st, COLORS, 'color'), av: (typeof a.av === 'string' && a.av.length <= 8 ? a.av : free(st, AV, 'av')), score: 0 });
         if (st.phase !== 'lobby' && st.phase !== 'over') { st.order.push(st.players.length - 1); log(st, '👋 ' + nm + ' oyuna katıldı.'); }
         return st;
       }

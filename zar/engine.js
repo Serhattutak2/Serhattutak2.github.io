@@ -55,7 +55,7 @@
         if (me !== -1) return st; need(st.players.length < 6, 'Masa dolu (en fazla 6)');
         var nm = String(a.name || 'Oyuncu').trim().slice(0, 16) || 'Oyuncu';
         need(!st.players.some(function (p) { return p.name.toLowerCase() === nm.toLowerCase(); }), 'Bu isim alınmış');
-        st.players.push({ id: actorId, name: nm, color: COLORS[st.players.length].key, av: AV[st.players.length], n: 5 }); return st;
+        st.players.push({ id: actorId, name: nm, color: COLORS[st.players.length].key, av: (typeof a.av === 'string' && a.av.length <= 8 ? a.av : AV[st.players.length]), n: 5 }); return st;
       }
       case 'leaveLobby': { need(st.phase === 'lobby' && me !== -1, ''); st.players.splice(me, 1); st.players.forEach(function (p, k) { p.color = COLORS[k].key; }); if (host && st.players.length) st.hostId = (st.players.filter(function (p) { return !p.bot; })[0] || st.players[0]).id; return st; }
       case 'addBot': { need(host && st.phase === 'lobby', ''); need(st.players.length < 6, 'Masa dolu'); st.players.push({ id: 'bot-' + Math.random().toString(36).slice(2, 8), name: BOTS[st.players.length - 1] || 'Bot', color: COLORS[st.players.length].key, av: '🤖', bot: true, n: 5 }); return st; }

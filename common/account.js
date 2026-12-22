@@ -30,7 +30,9 @@ function badges(list){
     ['🥇', 'İlk Zafer', t.wins >= 1], ['🔥', '10 Galibiyet', t.wins >= 10], ['👑', '50 Galibiyet', t.wins >= 50],
     ['🎲', '25 Oyun', t.played >= 25], ['🗺', 'Gezgin (5 farklı oyun)', t.games >= 5], ['🌍', 'Hepsini Dene', t.games >= 9],
     ['⚔', 'Cihan Fatihi', w('fetih') >= 1], ['🏙', 'Emlak Kralı', w('emlak') >= 1], ['🧛', 'Köyün Kurtarıcısı', w('vampir') >= 3],
-    ['🃏', 'Son Kart Ustası', w('renk') >= 5], ['🎨', 'Ressam', w('ciz') >= 3], ['🎯', 'Tavla Ustası', w('tavla') >= 5]
+    ['🃏', 'Son Kart Ustası', w('renk') >= 5], ['🎨', 'Ressam', w('ciz') >= 3], ['🎯', 'Tavla Ustası', w('tavla') >= 5],
+    ['🀄', 'Okey Ağası', w('okey') + w('okey101') >= 5], ['♠', 'Kart Kurdu', w('batak') + w('king') + w('pisti') >= 5], ['🧠', 'Bilgi Küpü', w('bilgi') >= 3],
+    ['🕵️', 'Usta Casus', w('casus') + w('sifre') >= 3], ['🎭', 'Parti Ruhu', w('tabu') + w('sessiz') + w('isim') >= 5], ['🌟', '18 Oyunun Hepsi', t.games >= 18]
   ].map(function(b){ return { i: b[0], n: b[1], on: !!b[2] }; });
 }
 function localStats(){ return jget('ahbap_local', {}); }
@@ -58,7 +60,26 @@ A.gameOver = function(game, key, won){
   if (A.token) call({ action: 'record', token: A.token, game: game, key: key, won: !!won }).then(setSession).catch(function(){});
   else refreshCache();
   A.flash((won ? '🏆 Kazandın! ' : '🎲 Oyun bitti. ') + '+' + gain + ' XP' + (A.token ? '' : ' · Giriş yaparsan kaydedilir'));
+  if (won) A.confetti();
 };
+// ---- Kutlama konfetisi ----
+A.confetti = function(n){
+  try { if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch(e){}
+  var c = el('canvas', { style: 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9998' }); document.body.appendChild(c);
+  var dpr = Math.min(2, window.devicePixelRatio || 1), W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr, g = c.getContext('2d');
+  var cols = ['#ffd166', '#ff5a6e', '#4aa3ff', '#5fd08b', '#b48aff', '#ff9f43'], P = [];
+  for (var i = 0; i < (n || 160); i++) P.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 18 * dpr, vy: (-Math.random() * 16 - 6) * dpr, r: (4 + Math.random() * 5) * dpr, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - .5) * .4, s: Math.random() < .5 });
+  var t0 = performance.now();
+  (function f(t){
+    var dt = Math.min(2, (t - (f.l || t)) / 16.7); f.l = t; g.clearRect(0, 0, W, H);
+    P.forEach(function(p){ p.vy += .45 * dpr * dt; p.vx *= .99; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; if (p.s) g.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); else { g.beginPath(); g.arc(0, 0, p.r * .6, 0, 6.3); g.fill(); } g.restore(); });
+    if (t - t0 < 3200) requestAnimationFrame(f); else c.remove();
+  })(t0);
+};
+// ---- Avatar ----
+A.AVATARS = ['🦊', '🐻', '🦁', '🐼', '🐯', '🐸', '🐵', '🐧', '🦉', '🐙', '🦄', '🐝', '🐺', '🐨', '🐮', '🐷', '🐔', '🐢', '🐬', '🦋', '🐲', '🦖', '👽', '🤖', '👻', '🎃', '🤠', '🥷', '🧙', '🧛', '🧜', '🦸', '👑', '🎩', '⚽', '🏀', '🎸', '🚀', '🌵', '🍉'];
+A.av = function(){ var a = store('ahbap_av'); return a && A.AVATARS.indexOf(a) !== -1 ? a : null; };
+A.setAv = function(a){ if (A.AVATARS.indexOf(a) !== -1){ store('ahbap_av', a); A.onChange && A.onChange(); } };
 A.flash = function(msg){
   var t = el('div', { style: 'position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:linear-gradient(90deg,#f1c86b,#ff8a5c);color:#2a1d05;font:800 14px Inter,system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s', text: msg });
   document.body.appendChild(t); setTimeout(function(){ t.style.opacity = '0'; }, 3500); setTimeout(function(){ t.remove(); }, 4000);
@@ -85,16 +106,22 @@ function modal(){
   if (!m._b){ m._b = 1; m.addEventListener('click', function(e){ if (e.target === m) m.classList.add('hidden'); }); }
   return m;
 }
+var ui2 = { pick: false };
 A.openProfile = function(){
   var m = modal(), box = document.getElementById('pmi'); box.innerHTML = '';
   var list = mergedStats(), t = totals(list), xp = A.xp(), lv = level(xp), u = A.user;
   box.appendChild(el('div', { class: 'hd' }, [ el('b', { text: u ? '👤 Profilim' : '👤 Misafir oyuncu' }), el('button', { class: 'btn', text: 'Kapat', onclick: function(){ m.classList.add('hidden'); } }) ]));
-  var av = u && u.picture ? el('img', { class: 'av', src: u.picture, referrerpolicy: 'no-referrer', alt: '' }) : el('div', { class: 'av', text: u ? u.name[0].toUpperCase() : '🙂' });
+  var myAv = A.av();
+  var av = myAv ? el('div', { class: 'av', style: 'font-size:34px;cursor:pointer', title: 'Avatarını değiştir', text: myAv, onclick: function(){ ui2.pick = !ui2.pick; A.openProfile(); } }) : u && u.picture ? el('img', { class: 'av', src: u.picture, referrerpolicy: 'no-referrer', alt: '', onclick: function(){ ui2.pick = !ui2.pick; A.openProfile(); } }) : el('div', { class: 'av', style: 'cursor:pointer', text: u ? u.name[0].toUpperCase() : '🙂', onclick: function(){ ui2.pick = !ui2.pick; A.openProfile(); } });
   box.appendChild(el('div', { class: 'pfh' }, [ av, el('div', { style: 'flex:1;min-width:0' }, [
     el('div', { style: 'font-size:20px;font-weight:900', text: u ? u.name : (store('fetih_name') || 'Misafir') }),
     el('div', { style: 'color:#f1c86b;font-weight:800;font-size:13px', text: 'Seviye ' + lv.l + ' · ' + title(lv.l) + ' · ' + xp + ' XP' }),
     el('div', { class: 'lvl' }, [ el('i', { style: 'width:' + Math.round(lv.p * 100) + '%' }) ]),
     el('div', { style: 'color:#a19cae;font-size:12px;margin-top:4px', text: 'Sonraki seviyeye ' + lv.next + ' XP' }) ]) ]));
+  box.appendChild(el('button', { class: 'btn', style: 'margin:-4px 0 10px', text: ui2.pick ? '✔ Avatar seçimini kapat' : '🎭 Avatarını seç', onclick: function(){ ui2.pick = !ui2.pick; A.openProfile(); } }));
+  if (ui2.pick){
+    box.appendChild(el('div', { class: 'avgrid' }, A.AVATARS.map(function(a){ return el('button', { class: 'avb' + (a === myAv ? ' on' : ''), text: a, onclick: function(){ A.setAv(a); A.openProfile(); } }); })));
+  }
   box.appendChild(el('div', { class: 'sgrid' }, [ el('div', null, [ el('b', { text: t.played }), el('small', { text: 'Oyun' }) ]), el('div', null, [ el('b', { text: t.wins }), el('small', { text: 'Galibiyet' }) ]), el('div', null, [ el('b', { text: t.played ? Math.round(100 * t.wins / t.played) + '%' : '—' }), el('small', { text: 'Kazanma' }) ]) ]));
   box.appendChild(el('b', { text: '🏅 Rozetler' }));
   box.appendChild(el('div', { class: 'badges' }, badges(list).map(function(b){ return el('span', { class: b.on ? '' : 'off', text: b.i + ' ' + b.n }); })));
@@ -123,7 +150,7 @@ A.initHub = function(){
   var acct = document.getElementById('acct');
   function head(){
     acct.innerHTML = ''; var u = A.user, lv = level(A.xp());
-    var b = el('button', { class: 'me', onclick: A.openProfile }, [ u && u.picture ? el('img', { src: u.picture, referrerpolicy: 'no-referrer', alt: '' }) : el('span', { class: 'ini', text: u ? u.name[0].toUpperCase() : '🙂' }), el('span', { text: u ? u.name + ' · Sv ' + lv.l : 'Giriş yap' }) ]);
+    var b = el('button', { class: 'me', onclick: A.openProfile }, [ A.av() ? el('span', { class: 'ini', style: 'font-size:18px', text: A.av() }) : u && u.picture ? el('img', { src: u.picture, referrerpolicy: 'no-referrer', alt: '' }) : el('span', { class: 'ini', text: u ? u.name[0].toUpperCase() : '🙂' }), el('span', { text: u ? u.name + ' · Sv ' + lv.l : 'Giriş yap' }) ]);
     acct.appendChild(b);
     if (window.renderGames) window.renderGames();
   }
