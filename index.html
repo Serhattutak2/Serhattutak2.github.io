@@ -6,7 +6,7 @@
 <title>Ahbap Masası — Arkadaşlarınla online masa oyunları</title>
 <meta name="description" content="Arkadaşlarınla link üzerinden oynayabileceğin ücretsiz online masa oyunları: Cihan Fatihi, Şehirlerin Kralı, Vampir Köylü, Renk Kartı, Çiz Bil, Tavla, Pişti ve daha fazlası.">
 <meta name="theme-color" content="#0c0b14">
-<meta property="og:title" content="Ahbap Masası"><meta property="og:description" content="Oda kur, linki gruba at, herkes aynı masada!"><meta property="og:image" content="covers/fetih.svg">
+<meta property="og:title" content="Ahbap Masası"><meta property="og:description" content="Oda kur, linki gruba at, herkes aynı masada!"><meta property="og:image" content="covers/fetih.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,900;1,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -17,12 +17,13 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-f
 body{overflow-x:hidden}
 a{color:inherit}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-.bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:float 20s ease-in-out infinite}
+.bg{background:radial-gradient(600px 500px at 0% 0%,rgba(91,43,214,.45),transparent 70%),radial-gradient(600px 500px at 100% 100%,rgba(15,143,92,.4),transparent 70%),radial-gradient(500px 400px at 55% 40%,rgba(184,57,47,.18),transparent 70%)}
+.bg i{display:none}
 .bg i:nth-child(1){width:460px;height:460px;background:#5b2bd6;left:-140px;top:-140px}
 .bg i:nth-child(2){width:420px;height:420px;background:#0f8f5c;right:-140px;bottom:-80px;animation-delay:-7s}
 .bg i:nth-child(3){width:320px;height:320px;background:#b8392f;left:45%;top:30%;opacity:.25;animation-delay:-13s}
 @keyframes float{50%{transform:translate(40px,30px) scale(1.08)}}
-.grain{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:3px 3px}
+.grain{display:none}
 .wrap{max-width:1120px;margin:0 auto;padding:18px 18px 40px;padding-top:max(18px,env(safe-area-inset-top))}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
@@ -37,8 +38,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .btn.primary{background:linear-gradient(180deg,#ffd98a,#f1b43e);color:#2a1d05;border-color:#f1c86b}
 /* VİTRİN */
 .hero{position:relative;margin:22px 0 18px;border-radius:26px;overflow:hidden;border:1px solid var(--line);min-height:320px;display:flex;align-items:flex-end;box-shadow:0 30px 70px rgba(0,0,0,.5);text-decoration:none;color:#fff}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease}
-.hero:hover img{transform:scale(1.05)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
 .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,14,.92) 0%,rgba(8,6,14,.55) 45%,rgba(8,6,14,0) 75%),linear-gradient(0deg,rgba(8,6,14,.8),transparent 50%)}
 .hero .txt{position:relative;z-index:1;padding:28px;max-width:560px}
 .kicker{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.12em;color:#2a1d05;background:var(--gold);padding:5px 10px;border-radius:999px}
@@ -66,14 +66,14 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .recent a small{color:var(--muted);font-weight:600}
 /* KATALOG */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
-.game{position:relative;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s,border-color .2s}
-.game:hover{transform:translateY(-5px);box-shadow:0 26px 60px rgba(0,0,0,.5);border-color:rgba(255,255,255,.22)}
+.game{position:relative;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);background:#17151f;box-shadow:0 12px 28px rgba(0,0,0,.35);transition:transform .2s,border-color .2s;contain:layout paint}
+@media (hover:hover){.game:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.22)}}
 .game:active{transform:scale(.985)}
 .cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
 .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
-.game:hover .cover img{transform:scale(1.06)}
+@media (hover:hover){.game:hover .cover img{transform:scale(1.05)}}
 .cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,11,20,.75),transparent 45%)}
-.tag{position:absolute;top:10px;left:10px;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+.tag{position:absolute;top:10px;left:10px;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);}
 .new{position:absolute;top:10px;right:10px;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:#ff5468;color:#fff}
 .pc{position:absolute;bottom:10px;right:12px;z-index:1;font-size:12px;font-weight:800}
 .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -87,7 +87,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
 /* ALT PANEL */
 .panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 .panel>*{min-width:0}
-.box{border-radius:20px;border:1px solid var(--line);background:var(--card);padding:18px;backdrop-filter:blur(8px)}
+.box{border-radius:20px;border:1px solid var(--line);background:#16141e;padding:18px}
 .box h3{margin:0 0 4px;font-size:16px}
 .box .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
 .row{display:flex;gap:8px}
@@ -147,7 +147,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
     <div class="acct" id="acct"></div>
   </header>
 
-  <a class="hero" id="hero" href="#"><img id="heroImg" src="covers/vampir.svg" alt=""><div class="txt"><span class="kicker" id="heroKick">⭐ GÜNÜN OYUNU</span><h1 id="heroTitle"></h1><p id="heroDesc"></p><span class="btn primary">Hemen oyna →</span></div><div class="dots" id="heroDots"></div></a>
+  <a class="hero" id="hero" href="#"><img id="heroImg" src="covers/vampir.webp" alt=""><div class="txt"><span class="kicker" id="heroKick">⭐ GÜNÜN OYUNU</span><h1 id="heroTitle"></h1><p id="heroDesc"></p><span class="btn primary">Hemen oyna →</span></div><div class="dots" id="heroDots"></div></a>
 
   <div class="intro"><h2>Masayı kur, <span>ahbapları çağır.</span></h2><p>Oyun seç, oda kur, linki WhatsApp grubuna at. Kimse bir şey indirmez; herkes aynı masada.</p></div>
 
@@ -209,7 +209,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
   var day = Math.floor(Date.now() / 864e5), hi = day % GAMES.length, heroT;
   function setHero(i){
     hi = i; var g = GAMES[i];
-    $('heroImg').src = 'covers/' + g.id + '.svg'; $('hero').href = g.id + '/';
+    var im = $('heroImg'), nu = new Image(); nu.onload = function(){ im.src = nu.src; }; nu.src = 'covers/' + g.id + '.webp'; $('hero').href = g.id + '/';
     $('heroTitle').textContent = g.name; $('heroDesc').textContent = g.desc;
     $('heroKick').textContent = i === day % GAMES.length ? '⭐ GÜNÜN OYUNU' : g.isNew ? '🆕 YENİ OYUN' : '🎲 ' + g.tag;
     Array.prototype.forEach.call($('heroDots').children, function(d, k){ d.classList.toggle('on', k === i); });
@@ -221,7 +221,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
   // Son oynananlar
   GAMES.forEach(function(g){
     var c = store(g.id + '_last'); if (!c) return;
-    $('recent').appendChild(el('a', { href: g.id + '/?oda=' + encodeURIComponent(c) }, [ el('img', { src: 'covers/' + g.id + '.svg', alt: '' }), el('span', null, [ g.name + ' ', el('small', { text: '· ' + c }) ]) ]));
+    $('recent').appendChild(el('a', { href: g.id + '/?oda=' + encodeURIComponent(c) }, [ el('img', { src: 'covers/' + g.id + '.webp', alt: '' }), el('span', null, [ g.name + ' ', el('small', { text: '· ' + c }) ]) ]));
   });
   if (!$('recent').children.length) $('recent').classList.add('hidden');
 
@@ -237,7 +237,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between}
       n++;
       var s = st[g.id];
       box.appendChild(el('a', { class: 'game', href: g.id + '/' }, [
-        el('div', { class: 'cover' }, [ el('img', { src: 'covers/' + g.id + '.svg', alt: g.name, loading: 'lazy' }), el('span', { class: 'tag', text: g.tag }), g.isNew ? el('span', { class: 'new', text: 'YENİ' }) : null, el('span', { class: 'pc', text: '👥 ' + g.pc }) ]),
+        el('div', { class: 'cover' }, [ el('img', { src: 'covers/' + g.id + '.webp', alt: g.name, loading: 'lazy', decoding: 'async', width: 960, height: 540 }), el('span', { class: 'tag', text: g.tag }), g.isNew ? el('span', { class: 'new', text: 'YENİ' }) : null, el('span', { class: 'pc', text: '👥 ' + g.pc }) ]),
         el('div', { class: 'info' }, [ el('h3', { text: g.name }), el('p', { text: g.desc }), el('div', { class: 'feat' }, g.feat.map(function(f){ return el('span', { text: f }); })),
           s ? el('div', { class: 'stat', text: '🏆 ' + s.wins + ' galibiyet · ' + s.played + ' oyun' }) : null,
           el('span', { class: 'play', style: 'background:' + g.c + (g.fg ? ';color:' + g.fg : '') }, [ 'Oyna →' ]) ])

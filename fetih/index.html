@@ -98,7 +98,9 @@ body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touc
 .bsh{fill:rgba(0,0,0,.35);stroke:none!important}
 .bgl{fill:url(#gloss);stroke:none!important}
 .terr.free{fill:#d8ccb0}
-.terr.sel{stroke:var(--gold2);stroke-width:3.5;animation:selp 1.2s ease-in-out infinite}
+.terr.sel{stroke:var(--gold2);stroke-width:4.5}
+#map.mv .deco{display:none}
+#map.mv .tname{display:none}
 @keyframes selp{50%{stroke-width:5.5}}
 .terr.tgt{stroke:#fff;stroke-width:2.6;stroke-dasharray:5 3}
 .terr.hot{stroke:#fff;stroke-width:3.2}
@@ -732,8 +734,8 @@ function buildMap(){
   M.order.forEach(function(id){ landClip.appendChild(svg('path', { d: M.territories[id].path })); });
   d0.appendChild(landClip); s.appendChild(d0);
   s.appendChild(svg('rect', { x: -500, y: -300, width: 2000, height: 1200, fill: 'url(#ocean)' }));
-  s.appendChild(svg('rect', { x: -500, y: -300, width: 2000, height: 1200, fill: 'url(#waves)' }));
-  var gGlow = svg('g', { class: 'coast' }), gShadow = svg('g', { class: 'landshadow', transform: 'translate(2.5 4)' });
+  s.appendChild(svg('rect', { x: -500, y: -300, width: 2000, height: 1200, fill: 'url(#waves)', class: 'deco' }));
+  var gGlow = svg('g', { class: 'coast deco' }), gShadow = svg('g', { class: 'landshadow', transform: 'translate(2.5 4)' });
   M.order.forEach(function(id){ var d = M.territories[id].path; gGlow.appendChild(svg('path', { d: d })); gShadow.appendChild(svg('path', { d: d })); });
   s.appendChild(gGlow); s.appendChild(gShadow);
   var gSea = svg('g', {});
@@ -759,7 +761,7 @@ function buildMap(){
     gB.appendChild(b); badgeEls[id] = { g: b, c: ci, t: tx };
   });
   s.appendChild(gT);
-  var ov = svg('g', { 'clip-path': 'url(#landclip)', 'pointer-events': 'none' });
+  var ov = svg('g', { 'clip-path': 'url(#landclip)', 'pointer-events': 'none', class: 'deco' });
   ov.appendChild(svg('rect', { x: 0, y: 0, width: 1000, height: 600, fill: 'url(#relief)' }));
   ov.appendChild(svg('rect', { x: 0, y: 0, width: 1000, height: 600, fill: 'url(#paper)' }));
   s.appendChild(ov);
@@ -777,7 +779,9 @@ function setVB(){
   var v = mapView, minW = 1000 / 3.5;
   v.w = Math.max(minW, Math.min(1000, v.w)); v.h = v.w * 0.6;
   v.x = Math.max(0, Math.min(1000 - v.w, v.x)); v.y = Math.max(0, Math.min(600 - v.h, v.y));
-  $('map').setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
+  var mp = $('map'); mp.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
+  // kaydırma/yakınlaştırma sırasında süs katmanlarını gizle (telefonda akıcılık)
+  if (mapBuilt){ mp.classList.add('mv'); clearTimeout(setVB._t); setVB._t = setTimeout(function(){ mp.classList.remove('mv'); }, 220); }
   $('fitBtn').classList.toggle('hidden', v.w > 990);
 }
 function upp(){ var r = $('map').getBoundingClientRect(); return Math.max(mapView.w / r.width, mapView.h / r.height); }
