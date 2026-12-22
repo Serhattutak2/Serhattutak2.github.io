@@ -36,10 +36,15 @@ window.RoomKit = function(opts){
     K.room = { code: data.code, version: data.version, state: data.state };
     doRender(prev);
   }
+  var rPending = false, rPrev = null;
   function doRender(prev){
     var st = K.room.state;
     if (!prev || JSON.stringify([prev.phase, prev.turn]) !== JSON.stringify([st.phase, st.turn])) K.lastChangeAt = Date.now();
-    opts.render(prev);
+    // Art arda gelen güncellemeler tek çizimde birleşir (telefonda takılmayı önler)
+    if (rPending) return;
+    rPending = true; rPrev = prev;
+    var go = function(){ if (!rPending) return; rPending = false; if (K.room) opts.render(rPrev); };
+    if (document.hidden) setTimeout(go, 0); else { requestAnimationFrame(go); setTimeout(go, 120); }
   }
   function setOnline(v){ if (online === v) return; online = v; var d = $('netDot'); if (d) d.style.background = v ? 'var(--ok)' : 'var(--danger)'; }
   function subscribe(code){
@@ -51,17 +56,37 @@ window.RoomKit = function(opts){
       .on('broadcast', { event: 'voice' }, function(m){ if (window.Voice) window.Voice.onMsg(m.payload); })
       .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1){ showBubble(String(p.n).slice(0, 16), p.c, p.e); K.sfx && K.sfx('pop'); } })
       .on('broadcast', { event: 'x' }, function(m){ var p = m.payload; if (p && p.k && K.listeners[p.k]) K.listeners[p.k](p.d); })
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){ if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh(); })
-      .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
+      .subscribe(function(status){
+        if (ch !== K.channel) return;
+        setOnline(status === 'SUBSCRIBED');
+        if (status === 'SUBSCRIBED') refresh();
+        else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED'){ clearTimeout(subscribe._t); subscribe._t = setTimeout(function(){ if (K.room && K.room.code === code && K.channel === ch) subscribe(code); }, 2000); }
+      });
     K.channel = ch;
     if (window.Voice) window.Voice.setChannel(ch, pid, function(){ var i = K.myIdx(); return i >= 0 ? K.room.state.players[i].name : (K.myName || 'İzleyici'); });
     clearInterval(pollTimer);
-    pollTimer = setInterval(function(){ var gap = online ? 12000 : 2500; if (Date.now() - lastRemoteAt > gap) refresh(); }, 1500);
+    // Hafif yoklama: sadece sürüm numarası sorulur; değişmişse oda çekilir. Kopan bağlantı kendini yeniler.
+    pollTimer = setInterval(function(){
+      if (!K.room || inflight || queue.length || document.hidden) return;
+      var now = Date.now();
+      if (now - lastRemoteAt < 2000 || now - lastCheck < 2000) return;
+      lastCheck = now; checkVersion();
+      if (K.channel && K.channel.state && K.channel.state !== 'joined' && K.channel.state !== 'joining' && now - (subscribe._at || 0) > 6000){ subscribe._at = now; subscribe(K.room.code); }
+    }, 700);
+  }
+  var lastCheck = 0;
+  async function checkVersion(){
+    try {
+      var r = await sb.rpc('fetih_ver', { p_code: K.room.code });
+      if (r.error){ refresh(); return; }
+      if (r.data != null && K.room && r.data > (server ? server.version : 0)) refresh();
+    } catch(e){}
   }
   // Oyuna özel anlık yayın (ör. çizim çizgileri)
   K.send = function(k, d){ if (K.channel) K.channel.send({ type: 'broadcast', event: 'x', payload: { k: k, d: d } }); };
   K.on = function(k, fn){ K.listeners[k] = fn; };
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden || !K.room) return; refresh(); if (K.channel && K.channel.state && K.channel.state !== 'joined'){ subscribe._at = Date.now(); subscribe(K.room.code); } });
+  window.addEventListener('online', function(){ if (K.room){ refresh(); subscribe(K.room.code); } });
   async function refresh(){ if (!K.room || inflight || queue.length) return; try { var d = await fetchRoom(K.room.code); lastRemoteAt = Date.now(); setRoom(d); } catch(e){} }
   K.refresh = refresh;
   K.busy = function(){ return inflight || queue.length > 0; };

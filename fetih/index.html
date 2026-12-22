@@ -555,19 +555,25 @@ function subscribe(code){
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
     .on('broadcast', { event: 'voice' }, function(m){ window.Voice.onMsg(m.payload); })
     .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1) { showBubble(String(p.n).slice(0, 16), p.c, p.e); sfx('pop'); } })
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'fetih_rooms', filter: 'code=eq.' + code }, function(p){
-      if (p.new && p.new.state) setRoom({ code: p.new.code, version: p.new.version, state: p.new.state }); else refresh();
-    })
-    .subscribe(function(status){ setOnline(status === 'SUBSCRIBED'); if (status === 'SUBSCRIBED') refresh(); });
+    .subscribe(function(status){
+      setOnline(status === 'SUBSCRIBED');
+      if (status === 'SUBSCRIBED') refresh();
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT'){ clearTimeout(subscribe._t); var me = channel; subscribe._t = setTimeout(function(){ if (room && room.code === code && channel === me) subscribe(code); }, 2000); }
+    });
   window.Voice.setChannel(channel, pid, function(){ var i = myIdx(); return i >= 0 ? room.state.players[i].name : (myName || 'İzleyici'); });
   clearInterval(pollTimer);
+  // Hafif yoklama: sadece sürüm numarası sorulur; değişmişse oda çekilir. Kopan bağlantı kendini yeniler.
   pollTimer = setInterval(function(){
-    // canlı bağlantı varsa seyrek, yoksa sık kontrol
-    var gap = online ? 12000 : 2500;
-    if (Date.now() - lastRemoteAt > gap) refresh();
-  }, 1500);
+    if (!room || inflight || queue.length || document.hidden) return;
+    var now = Date.now();
+    if (now - lastRemoteAt < 2000 || now - (window.__ahbapChk || 0) < 2000) return;
+    window.__ahbapChk = now;
+    sb.rpc('fetih_ver', { p_code: room.code }).then(function(r){ if (r.error || (r.data != null && room && r.data > room.version)) refresh(); }, function(){});
+    if (channel && channel.state && channel.state !== 'joined' && channel.state !== 'joining' && now - (subscribe._at || 0) > 6000){ subscribe._at = now; subscribe(room.code); }
+  }, 700);
 }
-document.addEventListener('visibilitychange', function(){ if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', function(){ if (document.hidden || !room) return; refresh(); if (channel && channel.state && channel.state !== 'joined'){ subscribe._at = Date.now(); subscribe(room.code); } });
+window.addEventListener('online', function(){ if (room){ refresh(); subscribe(room.code); } });
 async function refresh(){
   if (!room || inflight || queue.length) return;
   try { var d = await fetchRoom(room.code); lastRemoteAt = Date.now(); setRoom(d); } catch(e){}
