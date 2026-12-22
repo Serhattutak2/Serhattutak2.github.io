@@ -4,7 +4,7 @@
 set -euo pipefail
 SITE="${1:?site klasörü}"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; WWW="$ROOT/mobile/www"
 rm -rf "$WWW" && mkdir -p "$WWW"
-for d in index.html voice.js common fetih emlak vampir renk ciz; do cp -R "$SITE/$d" "$WWW/"; done
+for d in index.html voice.js common covers fetih emlak vampir renk ciz tavla pisti isim zar; do cp -R "$SITE/$d" "$WWW/"; done
 cp "$ROOT/tools/native.js" "$WWW/common/native.js"
 cp "$ROOT/mobile/node_modules/@supabase/supabase-js/dist/umd/supabase.js" "$WWW/common/supabase.js"
 # CDN yerine yerel supabase, her sayfaya köprü betiği
