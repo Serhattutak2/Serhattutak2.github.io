@@ -263,6 +263,7 @@ window.RoomKit = function(opts){
     var l = el('div', { class: 'stack' });
     if (o.guide) l.appendChild(el('button', { style: 'width:100%', text: '📖 Kurallar', onclick: function(){ $('menu').classList.add('hidden'); o.guide(); } }));
     l.appendChild(el('button', { style: 'width:100%', text: K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı', onclick: function(){ K.soundOn(!K.soundOn()); this.textContent = K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'; } }));
+    if (window.AhbapI18n){ var LC = AhbapI18n.current(); l.appendChild(el('button', { style: 'width:100%', 'data-noi18n': '', text: '🌐 ' + LC.f + ' ' + LC.n, onclick: function(){ $('menu').classList.add('hidden'); AhbapI18n.picker(); } })); }
     l.appendChild(el('button', { style: 'width:100%', text: '🔗 Oda linkini paylaş', onclick: function(){ K.share(o.title, o.share); } }));
     if (host) l.appendChild(el('button', { style: 'width:100%', text: '🎲 Bu odada başka oyuna geç', onclick: function(){ if (st.phase === 'lobby' || st.phase === 'over' || confirm('Oyun yarıda kalacak. Başka oyuna geçilsin mi?')){ $('menu').classList.add('hidden'); K.switchGame(); } } }));
     if (o.extra) o.extra(l, st, mi, host);
