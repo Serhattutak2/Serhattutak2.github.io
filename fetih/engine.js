@@ -454,7 +454,10 @@
       }
       case 'start': {
         need(st.phase === 'lobby' && isHost, 'Sadece kurucu başlatabilir');
-        return startGame(st);
+        var sg = startGame(st);
+        // Soru sırası cihazda kaldığı yerden devam eder: oyunlar arasında aynı sorular gelmez
+        if (a.qc && typeof a.qc.s === 'number' && typeof a.qc.p === 'number' && a.qc.p >= 0) { sg.qSeed = a.qc.s >>> 0; sg.qPos = Math.floor(a.qc.p); }
+        return sg;
       }
       case 'claimSeat': {
         // cihaz değiştiren oyuncu koltuğunu geri alır

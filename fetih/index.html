@@ -482,7 +482,7 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <script src="q4.js?v=1"></script>
 <script src="q5.js?v=1"></script>
 <script src="q6.js?v=1"></script>
-<script src="engine.js?v=q1"></script>
+<script src="engine.js?v=q2"></script>
 <script src="../common/account.js?v=1"></script>
 <script src="bot.js"></script>
 <script src="../voice.js"></script>
@@ -1549,7 +1549,10 @@ $('joinRoomBtn').onclick = function(){
   myName = n; store('fetih_name', n); act({ type: 'join', name: n });
 };
 $('leaveBtn').onclick = quitGame;
-$('startBtn').onclick = function(){ act({ type: 'start' }); };
+function qCursor(){ try { var c = JSON.parse(localStorage.getItem('fetih_qcur') || 'null'); if (c && typeof c.s === 'number') return c; } catch(e){} var n = { s: Math.floor(Math.random() * 2147483647), p: 0 }; try { localStorage.setItem('fetih_qcur', JSON.stringify(n)); } catch(e){} return n; }
+function saveQCursor(st){ try { if (st && st.hostId === pid && typeof st.qSeed === 'number' && st.qPos){ var c = qCursor(); if (c.s === st.qSeed && st.qPos > c.p){ c.p = st.qPos; localStorage.setItem('fetih_qcur', JSON.stringify(c)); } } } catch(e){} }
+setInterval(function(){ if (room) saveQCursor(room.state); }, 3000);
+$('startBtn').onclick = function(){ act({ type: 'start', qc: qCursor() }); };
 $('shareBtn').onclick = function(){
   var url = (window.AHBAP_WEB ? window.AHBAP_WEB + location.pathname.replace(/index\.html$/, '') : location.origin + location.pathname) + '?oda=' + room.code;
   var text = 'CİHAN FATİHİ oyununa gel! Oda: ' + room.code;
