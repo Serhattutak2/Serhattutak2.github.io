@@ -187,7 +187,7 @@ function renderRound(st, mi, prev){
   box.appendChild(tb);
   var row = el('div', { class: 'row', style: 'justify-content:center;margin-top:14px' });
   if (st.phase === 'roundover') row.appendChild(st.hostId === K.pid ? el('button', { class: 'primary', text: '▶ Sonraki el', onclick: function(){ K.act({ type: 'nextRound' }); } }) : el('span', { class: 'muted', text: 'Kurucu sonraki eli başlatacak…' }));
-  else row.appendChild(st.hostId === K.pid ? el('button', { class: 'primary', text: '🔁 Yeni oyun', onclick: function(){ K.act({ type: 'again' }); } }) : el('a', { class: 'back', href: '../', text: '← Ahbap Masası' }));
+  else K.overButtons(row);
   box.appendChild(row);
   setTimeout(function(){ if (K.room && K.room.state.phase !== 'play' && K.room.state.phase !== 'lobby') $('roundModal').classList.remove('hidden'); }, prev && prev.phase === 'play' ? 1200 : 0);
   if (prev && prev.phase === 'play'){ K.sfx(rw.i === mi ? 'good' : 'bad'); }
@@ -221,6 +221,7 @@ $('menuBtn').onclick = function(){
   l.appendChild(el('button', { style: 'width:100%', text: '📖 Kurallar', onclick: function(){ $('menu').classList.add('hidden'); openGuide(); } }));
   l.appendChild(el('button', { style: 'width:100%', text: K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı', onclick: function(){ K.soundOn(!K.soundOn()); this.textContent = K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'; } }));
   l.appendChild(el('button', { style: 'width:100%', text: '🔗 Oda linkini paylaş', onclick: function(){ K.share('Renk Kartı', '🃏 RENK KARTI oynuyoruz, masaya gel!'); } }));
+  if (st.hostId === K.pid) l.appendChild(el('button', { style: 'width:100%', text: '🎲 Bu odada başka oyuna geç', onclick: function(){ $('menu').classList.add('hidden'); K.switchGame(); } }));
   if (host && st.phase !== 'over'){ var rr = el('div', { class: 'row' }); st.players.forEach(function(p, i){ if (i !== mi && !p.bot) rr.appendChild(el('button', { class: 'small', text: '⛔ ' + p.name, onclick: function(){ if (confirm(p.name + ' atılsın mı? Yerine bot oynar.')){ K.act({ type: 'kick', i: i }); $('menu').classList.add('hidden'); } } })); }); if (rr.children.length){ l.appendChild(el('div', { class: 'lbl', text: 'Oyundan at' })); l.appendChild(rr); } }
   if (mi >= 0 && st.phase === 'play') l.appendChild(el('button', { style: 'width:100%', text: '🚪 Masadan kalk (yerine bot oynar)', onclick: function(){ if (confirm('Masadan kalkmak istediğine emin misin?')){ K.act({ type: 'quit' }); $('menu').classList.add('hidden'); } } }));
   l.appendChild(el('a', { class: 'back', href: '../', style: 'display:block;text-align:center;margin-top:12px', text: '← Ahbap Masası' }));

@@ -116,7 +116,7 @@ function showFinal(st, mi, prev){
   b.appendChild(el('div', { class: 'big', text: '🏆 ' + (st.winners || []).map(function(i){ return st.players[i].name; }).join(' & ') }));
   var tb = el('table', { class: 'score' }); st.players.map(function(p, i){ return i; }).sort(function(a, c){ return st.players[c].score - st.players[a].score; }).forEach(function(i, r){ tb.appendChild(el('tr', null, [ el('td', { text: (r < 3 ? ['🥇', '🥈', '🥉'][r] : (r + 1) + '.') + ' ' + st.players[i].name }), el('td', { text: st.players[i].score }) ])); });
   b.appendChild(tb);
-  b.appendChild(el('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }, [ st.hostId === K.pid ? el('button', { class: 'primary', text: '🔁 Yeni oyun', onclick: function(){ K.act({ type: 'again' }); } }) : el('a', { class: 'back', href: '../', text: '← Ahbap Masası' }) ]));
+  var orow = el('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }); K.overButtons(orow); b.appendChild(orow);
   $('resModal').classList.remove('hidden'); if (prev) K.sfx('good');
 }
 // Süreler: kurucu (yoksa herhangi biri) ilerletir
@@ -137,6 +137,7 @@ $('menuBtn').onclick = function(){
   l.appendChild(el('button', { style: 'width:100%', text: '📖 Kurallar', onclick: function(){ $('menu').classList.add('hidden'); openGuide(); } }));
   l.appendChild(el('button', { style: 'width:100%', text: K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı', onclick: function(){ K.soundOn(!K.soundOn()); this.textContent = K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'; } }));
   l.appendChild(el('button', { style: 'width:100%', text: '🔗 Oda linkini paylaş', onclick: function(){ K.share('İsim Şehir', '📝 İsim Şehir oynuyoruz, gel!'); } }));
+  if (st.hostId === K.pid) l.appendChild(el('button', { style: 'width:100%', text: '🎲 Bu odada başka oyuna geç', onclick: function(){ $('menu').classList.add('hidden'); K.switchGame(); } }));
   if (host && st.phase !== 'over') st.players.forEach(function(p, i){ if (i !== mi && !p.gone) l.appendChild(el('button', { style: 'width:100%', text: '⛔ ' + p.name + ' oyundan at', onclick: function(){ if (confirm(p.name + ' atılsın mı?')){ K.act({ type: 'kick', i: i }); $('menu').classList.add('hidden'); } } })); });
   if (mi >= 0 && st.phase !== 'over') l.appendChild(el('button', { style: 'width:100%', text: '🚪 Oyundan ayrıl', onclick: function(){ if (confirm('Emin misin?')){ K.act({ type: 'quit' }); $('menu').classList.add('hidden'); } } }));
   l.appendChild(el('a', { class: 'back', href: '../', style: 'display:block;text-align:center;margin-top:10px', text: '← Ahbap Masası' }));

@@ -465,7 +465,8 @@ function renderBottom(st, mi){
   var b = $('bottom'); b.innerHTML = '';
   if (st.phase === 'over'){
     var ov = el('div', { class: 'actions' });
-    if (st.hostId === pid) ov.appendChild(el('button', { class: 'primary', text: '🔄 Aynı ekiple yeni oyun', onclick: function(){ act({ type: 'newGame' }); } }));
+    if (st.hostId === pid) ov.appendChild(el('button', { class: 'primary', text: '🔁 Rövanş', onclick: function(){ act({ type: 'newGame' }); } }));
+    if (st.hostId === pid && window.AhbapSwitch) ov.appendChild(el('button', { text: '🎲 Başka oyun', onclick: function(){ AhbapSwitch.open({ code: room.code, version: room.version, state: room.state, pid: pid, current: 'emlak' }); } }));
     ov.appendChild(el('button', { text: '🏆 Sonuçlar', onclick: function(){ renderWinner.shown = false; renderWinner(st); } }));
     ov.appendChild(el('button', { text: '🏠 Oyun salonu', onclick: function(){ location.href = '../'; } }));
     b.appendChild(ov); return;

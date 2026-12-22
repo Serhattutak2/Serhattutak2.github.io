@@ -212,6 +212,41 @@ window.RoomKit = function(opts){
     document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
   };
 
+  // ---------- Oyun sonu: rövanş ve başka oyuna geçiş ----------
+  K.switchGame = function(){
+    if (!window.AhbapSwitch){ toast('Biraz sonra tekrar dene'); return; }
+    if (K.busy()){ toast('Bir saniye, hamle kaydediliyor…'); return; }
+    window.AhbapSwitch.open({ code: K.room.code, version: K.room.version, state: K.room.state, pid: pid, current: GAME });
+  };
+  K.rematch = function(){ K.act({ type: 'again' }).then(function(ok){ if (ok) K.act({ type: 'start' }); }); };
+  K.overButtons = function(bar, title){
+    var st = K.room.state;
+    if (st.hostId === pid){
+      bar.appendChild(el('button', { class: 'primary', text: '🔁 Rövanş', onclick: function(){ K.rematch(); } }));
+      bar.appendChild(el('button', { text: '🎲 Başka oyun', onclick: function(){ K.switchGame(); } }));
+      bar.appendChild(el('button', { class: 'small ghost', text: '⚙ Lobiye dön', onclick: function(){ K.act({ type: 'again' }); } }));
+    } else {
+      bar.appendChild(el('span', { class: 'muted', style: 'font-size:13px;width:100%;text-align:center', text: '👑 Kurucu rövanş ya da başka oyun seçecek, otomatik geçeceksin.' }));
+      bar.appendChild(el('a', { class: 'back', href: '../', text: '← Ahbap Masası' }));
+    }
+  };
+  K.openMenu = function(o){
+    var st = K.room.state, mi = K.myIdx(st), host = st.hostId === pid, box = $('menuInner'); box.innerHTML = '';
+    box.appendChild(el('div', { class: 'hd' }, [ el('b', { text: '☰ Menü' }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ $('menu').classList.add('hidden'); } }) ]));
+    var l = el('div', { class: 'stack' });
+    if (o.guide) l.appendChild(el('button', { style: 'width:100%', text: '📖 Kurallar', onclick: function(){ $('menu').classList.add('hidden'); o.guide(); } }));
+    l.appendChild(el('button', { style: 'width:100%', text: K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı', onclick: function(){ K.soundOn(!K.soundOn()); this.textContent = K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'; } }));
+    l.appendChild(el('button', { style: 'width:100%', text: '🔗 Oda linkini paylaş', onclick: function(){ K.share(o.title, o.share); } }));
+    if (host) l.appendChild(el('button', { style: 'width:100%', text: '🎲 Bu odada başka oyuna geç', onclick: function(){ if (st.phase === 'lobby' || st.phase === 'over' || confirm('Oyun yarıda kalacak. Başka oyuna geçilsin mi?')){ $('menu').classList.add('hidden'); K.switchGame(); } } }));
+    if (o.extra) o.extra(l, st, mi, host);
+    if (host && st.phase !== 'over' && st.phase !== 'lobby') st.players.forEach(function(p, i){ if (i !== mi && !p.bot) l.appendChild(el('button', { style: 'width:100%', text: '⛔ ' + p.name + ' oyundan at', onclick: function(){ if (confirm(p.name + ' atılsın mı?' + (o.noBots ? '' : ' Yerine bot oynar.'))){ K.act({ type: 'kick', i: i }); $('menu').classList.add('hidden'); } } })); });
+    if (mi >= 0 && st.phase !== 'lobby' && st.phase !== 'over') l.appendChild(el('button', { style: 'width:100%', text: o.noBots ? '🚪 Oyundan çık' : '🚪 Masadan kalk (yerine bot oynar)', onclick: function(){ if (confirm('Emin misin?')){ K.act({ type: 'quit' }); $('menu').classList.add('hidden'); } } }));
+    l.appendChild(el('a', { class: 'back', href: '../', style: 'display:block;text-align:center;margin-top:10px', text: '← Ahbap Masası' }));
+    box.appendChild(l); $('menu').classList.remove('hidden');
+  };
+  // switch.js'yi kendiliğinden yükle
+  if (!window.AhbapSwitch && !document.querySelector('script[src*="common/switch.js"]')){ var sw = document.createElement('script'); sw.src = '../common/switch.js?v=1'; document.head.appendChild(sw); }
+
   // ---------- Ses efektleri ----------
   var soundOn = store('ahbap_sound') !== '0', actx = null;
   K.soundOn = function(v){ if (v != null){ soundOn = v; store('ahbap_sound', v ? '1' : '0'); } return soundOn; };

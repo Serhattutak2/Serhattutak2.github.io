@@ -195,7 +195,7 @@ function showFinal(st, mi, prev){
   var tb = el('table', { class: 'score' }); ord.forEach(function(i, r){ tb.appendChild(el('tr', null, [ el('td', { text: (r + 1) + '. ' + st.players[i].name + (i === mi ? ' (sen)' : '') }), el('td', { text: st.players[i].score }) ])); });
   b.appendChild(tb);
   var row = el('div', { class: 'row', style: 'justify-content:center;margin-top:14px' });
-  row.appendChild(st.hostId === K.pid ? el('button', { class: 'primary', text: '🔁 Yeni oyun', onclick: function(){ K.act({ type: 'again' }); } }) : el('a', { class: 'back', href: '../', text: '← Ahbap Masası' }));
+  K.overButtons(row);
   b.appendChild(row);
   $('overModal').classList.remove('hidden');
   if (prev) K.sfx('good');
@@ -217,6 +217,7 @@ $('menuBtn').onclick = function(){
   l.appendChild(el('button', { style: 'width:100%', text: '📖 Kurallar', onclick: function(){ $('menu').classList.add('hidden'); openGuide(); } }));
   l.appendChild(el('button', { style: 'width:100%', text: K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı', onclick: function(){ K.soundOn(!K.soundOn()); this.textContent = K.soundOn() ? '🔊 Ses açık' : '🔇 Ses kapalı'; } }));
   l.appendChild(el('button', { style: 'width:100%', text: '🔗 Oda linkini paylaş', onclick: function(){ K.share('Çiz Bil', '🎨 ÇİZ BİL oynuyoruz, gel!'); } }));
+  if (st.hostId === K.pid) l.appendChild(el('button', { style: 'width:100%', text: '🎲 Bu odada başka oyuna geç', onclick: function(){ $('menu').classList.add('hidden'); K.switchGame(); } }));
   if (host && st.phase !== 'over'){ var rr = el('div', { class: 'row' }); st.players.forEach(function(p, i){ if (i !== mi && !p.gone) rr.appendChild(el('button', { class: 'small', text: '⛔ ' + p.name, onclick: function(){ if (confirm(p.name + ' atılsın mı?')){ K.act({ type: 'kick', i: i }); $('menu').classList.add('hidden'); } } })); }); if (rr.children.length){ l.appendChild(el('div', { class: 'lbl', text: 'Oyundan at' })); l.appendChild(rr); } }
   if (mi >= 0 && st.phase !== 'over') l.appendChild(el('button', { style: 'width:100%', text: '🚪 Oyundan ayrıl', onclick: function(){ if (confirm('Oyundan ayrılmak istiyor musun?')){ K.act({ type: 'quit' }); $('menu').classList.add('hidden'); } } }));
   l.appendChild(el('a', { class: 'back', href: '../', style: 'display:block;text-align:center;margin-top:10px', text: '← Ahbap Masası' }));

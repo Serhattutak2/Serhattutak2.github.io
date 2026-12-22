@@ -347,8 +347,9 @@ function renderOver(st, mi, force){
     st.players.forEach(function(p, i){ var r = st.reveal ? st.reveal[i] : 'koylu'; g.appendChild(el('div', { class: (r === 'vampir' ? 'v' : '') + (p.alive ? '' : ' dead') }, [ el('span', { text: R[r].icon }), el('span', { text: p.name + ' · ' + R[r].name + (p.alive ? '' : ' 💀') }) ])); });
     box.appendChild(g);
     var row = el('div', { class: 'row', style: 'margin-top:14px;justify-content:center' });
-    if (st.hostId === pid) row.appendChild(el('button', { class: 'primary', text: '🔁 Yeni oyun', onclick: function(){ $('overModal').classList.add('hidden'); act({ type: 'again' }); } }));
-    else row.appendChild(el('span', { class: 'muted', text: 'Kurucu yeni oyunu başlatabilir.' }));
+    if (st.hostId === pid) row.appendChild(el('button', { class: 'primary', text: '🔁 Rövanş', onclick: function(){ $('overModal').classList.add('hidden'); act({ type: 'again' }); } }));
+    if (st.hostId === pid && window.AhbapSwitch) row.appendChild(el('button', { text: '🎲 Başka oyun', onclick: function(){ AhbapSwitch.open({ code: room.code, version: room.version, state: room.state, pid: pid, current: 'vampir' }); } }));
+    if (st.hostId !== pid) row.appendChild(el('span', { class: 'muted', text: 'Kurucu yeni oyunu başlatabilir.' }));
     row.appendChild(el('a', { class: 'back', href: '../', text: '← Ahbap Masası' }));
     box.appendChild(row);
     $('overModal').classList.remove('hidden');
