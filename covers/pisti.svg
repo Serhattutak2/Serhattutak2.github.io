@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+<defs>
+<radialGradient id="felt" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#1f8a5b"/><stop offset=".7" stop-color="#0f5a3a"/><stop offset="1" stop-color="#073322"/></radialGradient>
+<pattern id="fx" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".6" fill="rgba(255,255,255,.06)"/></pattern>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<pattern id="back" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#b3261e"/><path d="M0 5 L5 0 L10 5 L5 10Z" fill="#d84339"/></pattern>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
+<g id="card"><rect x="-36" y="-52" width="72" height="104" rx="8" fill="#fffdf6"/></g>
+</defs>
+<rect width="480" height="270" fill="url(#felt)"/><rect width="480" height="270" fill="url(#fx)"/>
+<ellipse cx="240" cy="135" rx="215" ry="115" fill="none" stroke="#e9c46a" stroke-opacity=".35" stroke-width="3"/>
+<g font-family="Georgia,serif" font-weight="700" filter="url(#sh)">
+<g transform="translate(215 132) rotate(-12)"><use href="#card"/><text x="-28" y="-30" font-size="18" fill="#c0262d">Q</text><text x="0" y="18" font-size="46" fill="#c0262d" text-anchor="middle">♥</text></g>
+<g transform="translate(240 126) rotate(4)"><use href="#card"/><text x="-28" y="-30" font-size="18" fill="#1a1a1a">7</text><text x="0" y="18" font-size="46" fill="#1a1a1a" text-anchor="middle">♣</text></g>
+<g transform="translate(265 120) rotate(18)"><use href="#card"/><rect x="-36" y="-52" width="72" height="104" rx="8" fill="url(#gl)"/><text x="-28" y="-30" font-size="18" fill="#1a1a1a">J</text><text x="0" y="16" font-size="40" fill="#1a1a1a" text-anchor="middle">♠</text>
+<animateTransform attributeName="transform" type="translate" values="40 -60;0 0;0 0;40 -60" keyTimes="0;.2;.85;1" dur="4s" additive="sum" repeatCount="indefinite"/></g>
+</g>
+<g filter="url(#sh)">
+<g transform="translate(80 210) rotate(-20)"><rect x="-30" y="-44" width="60" height="88" rx="7" fill="#fffdf6"/><rect x="-25" y="-39" width="50" height="78" rx="5" fill="url(#back)"/></g>
+<g transform="translate(100 205) rotate(-8)"><rect x="-30" y="-44" width="60" height="88" rx="7" fill="#fffdf6"/><rect x="-25" y="-39" width="50" height="78" rx="5" fill="url(#back)"/></g>
+<g transform="translate(400 70) rotate(160)"><rect x="-30" y="-44" width="60" height="88" rx="7" fill="#fffdf6"/><rect x="-25" y="-39" width="50" height="78" rx="5" fill="url(#back)"/></g>
+<g transform="translate(380 66) rotate(172)"><rect x="-30" y="-44" width="60" height="88" rx="7" fill="#fffdf6"/><rect x="-25" y="-39" width="50" height="78" rx="5" fill="url(#back)"/></g>
+</g>
+<g transform="translate(240 230)" filter="url(#sh)"><text font-family="Georgia,serif" font-weight="900" font-size="34" fill="#ffd166" stroke="#5a3a08" stroke-width="1.5" text-anchor="middle">PİŞTİ!<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.2;.28;.85;1" dur="4s" repeatCount="indefinite"/></text></g>
+<g fill="#ffd166"><circle cx="350" cy="200" r="3"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></circle><circle cx="130" cy="60" r="2.5"><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle></g>
+</svg>

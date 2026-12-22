@@ -336,6 +336,7 @@ function showRoleAnn(st, mi){
 function renderOver(st, mi, force){
   if (!force && ui.overShown === room.code + st.log.length) return;
   ui.overShown = room.code + st.log.length;
+  try { if (window.Acct && mi >= 0 && st.reveal) Acct.gameOver('vampir', room.code + ':' + (st.log && st.log.length ? st.log[st.log.length - 1].t : 0), R[st.reveal[mi]].team === st.winner); } catch(e){}
   setTimeout(function(){
     var box = $('overInner'); box.innerHTML = '';
     box.appendChild(el('div', { class: 'hd' }, [ el('b', { text: '🏁 Oyun bitti' }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ $('overModal').classList.add('hidden'); } }) ]));

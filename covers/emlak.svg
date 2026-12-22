@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1446"/><stop offset=".55" stop-color="#6b2f6e"/><stop offset="1" stop-color="#f08a4b"/></linearGradient>
+<linearGradient id="bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213a"/><stop offset="1" stop-color="#0a0f1d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b3"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b5801c"/></linearGradient>
+<radialGradient id="sun" cx="50%" cy="50%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".4" stop-color="#ffb35c" stop-opacity=".8"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient>
+<filter id="sh"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".55"/></filter>
+<pattern id="win" width="10" height="12" patternUnits="userSpaceOnUse"><rect x="2" y="3" width="4" height="5" fill="#ffd77a" opacity=".85"/></pattern>
+</defs>
+<rect width="480" height="270" fill="url(#sky)"/>
+<circle cx="360" cy="170" r="90" fill="url(#sun)"/>
+<g fill="url(#bld)">
+<rect x="10" y="120" width="44" height="150"/><rect x="58" y="90" width="34" height="180"/><rect x="96" y="140" width="50" height="130"/>
+<path d="M150 270V110l22-22 22 22v160z"/><rect x="200" y="70" width="30" height="200"/><rect x="212" y="40" width="6" height="30"/>
+<rect x="236" y="125" width="46" height="145"/><circle cx="310" cy="128" r="22"/><rect x="288" y="128" width="44" height="142"/><rect x="307" y="90" width="6" height="16"/>
+<rect x="338" y="100" width="36" height="170"/><rect x="380" y="140" width="48" height="130"/><rect x="432" y="85" width="40" height="185"/>
+</g>
+<g fill="url(#win)" opacity=".9">
+<rect x="14" y="126" width="36" height="140"/><rect x="62" y="96" width="26" height="170"/><rect x="100" y="146" width="42" height="120"/><rect x="204" y="76" width="22" height="190"/>
+<rect x="240" y="131" width="38" height="135"/><rect x="342" y="106" width="28" height="160"/><rect x="436" y="91" width="32" height="175"/>
+</g>
+<g filter="url(#sh)" transform="translate(150 150) rotate(-8)">
+<rect x="0" y="0" width="120" height="78" rx="6" fill="#fbf4e2"/><rect x="0" y="0" width="120" height="20" rx="6" fill="#d8402f"/><rect x="0" y="14" width="120" height="6" fill="#d8402f"/>
+<text x="60" y="14" font-family="Georgia,serif" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">TAPU · İSTANBUL</text>
+<g font-family="Arial" font-size="8" fill="#333"><text x="10" y="36">Kira ........ 50₺</text><text x="10" y="48">1 ev ........ 200₺</text><text x="10" y="60">Otel ........ 2000₺</text></g>
+</g>
+<g filter="url(#sh)">
+<g transform="translate(330 205)"><ellipse rx="26" ry="8" cy="12" fill="#a3741c"/><rect x="-26" y="-2" width="52" height="14" fill="url(#gold)"/><ellipse rx="26" ry="8" cy="-2" fill="url(#gold)" stroke="#8a5f12"/></g>
+<g transform="translate(338 186)"><ellipse rx="26" ry="8" cy="12" fill="#a3741c"/><rect x="-26" y="-2" width="52" height="14" fill="url(#gold)"/><ellipse rx="26" ry="8" cy="-2" fill="url(#gold)" stroke="#8a5f12"/><text y="2" font-family="Georgia" font-weight="700" font-size="11" fill="#7a520e" text-anchor="middle">₺</text></g>
+<g transform="translate(395 222) rotate(10)"><path d="M-16 0 L0 -14 L16 0 V16 H-16Z" fill="#2e9d5b" stroke="#0b3d22" stroke-width="2"/></g>
+<g transform="translate(70 225) rotate(-12)"><rect x="-24" y="-12" width="48" height="26" rx="3" fill="#d1342b" stroke="#6b0f0a" stroke-width="2"/><rect x="-6" y="0" width="12" height="14" fill="#6b0f0a"/></g>
+</g>
+<g filter="url(#sh)"><g transform="translate(95 60) rotate(-14)"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="#fff"/><g fill="#222"><circle cx="-9" cy="-9" r="4"/><circle cx="9" cy="9" r="4"/><circle cr="0" r="4"/></g><animateTransform attributeName="transform" type="rotate" values="-14;6;-14" dur="3s" additive="sum" repeatCount="indefinite"/></g></g>
+</svg>

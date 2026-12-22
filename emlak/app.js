@@ -694,6 +694,7 @@ function renderWinner(st){
   var w = $('winner');
   if (st.phase !== 'over'){ w.classList.add('hidden'); renderWinner.shown = false; return; }
   if (renderWinner.shown) return; renderWinner.shown = true;
+  try { var _mi = myIdx(st); if (window.Acct && _mi >= 0) Acct.gameOver('emlak', room.code + ':' + (st.log && st.log.length ? st.log[st.log.length - 1].t : 0), st.winner === _mi); } catch(e){}
   var inn = $('winnerInner'); inn.innerHTML = '';
   var p = st.players[st.winner];
   inn.appendChild(el('div', { style: 'font-size:52px', text: '👑' }));

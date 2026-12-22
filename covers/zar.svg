@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#5c2a14"/><stop offset=".6" stop-color="#2a1208"/><stop offset="1" stop-color="#120703"/></radialGradient>
+<linearGradient id="cup" x1="0" x2="1"><stop offset="0" stop-color="#3b2416"/><stop offset=".45" stop-color="#8a5a35"/><stop offset="1" stop-color="#2a170c"/></linearGradient>
+<radialGradient id="candle"><stop offset="0" stop-color="#ffcf73" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf73" stop-opacity="0"/></radialGradient>
+<linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#d9cfb8"/></linearGradient>
+<filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter>
+<g id="d5"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="url(#die)"/><g fill="#2b1208"><circle cx="-10" cy="-10" r="4"/><circle cx="10" cy="-10" r="4"/><circle r="4"/><circle cx="-10" cy="10" r="4"/><circle cx="10" cy="10" r="4"/></g></g>
+<g id="d6"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="url(#die)"/><g fill="#2b1208"><circle cx="-10" cy="-11" r="4"/><circle cx="10" cy="-11" r="4"/><circle cx="-10" r="4"/><circle cx="10" r="4"/><circle cx="-10" cy="11" r="4"/><circle cx="10" cy="11" r="4"/></g></g>
+<g id="d2"><rect x="-20" y="-20" width="40" height="40" rx="8" fill="url(#die)"/><g fill="#2b1208"><circle cx="-10" cy="-10" r="4"/><circle cx="10" cy="10" r="4"/></g></g>
+</defs>
+<rect width="480" height="270" fill="url(#bg)"/>
+<circle cx="400" cy="70" r="110" fill="url(#candle)"><animate attributeName="r" values="105;118;105" dur="2.2s" repeatCount="indefinite"/></circle>
+<path d="M0 200 Q240 170 480 200 V270 H0Z" fill="#3a1b0c"/>
+<g transform="translate(170 120) rotate(-18)" filter="url(#sh)">
+<path d="M-50 -60 L50 -60 L38 70 L-38 70Z" fill="url(#cup)"/><ellipse cy="-60" rx="50" ry="13" fill="#1a0d06"/><ellipse cy="-60" rx="50" ry="13" fill="none" stroke="#c99a5a" stroke-width="3"/>
+<path d="M-44 -20 H44 M-40 30 H40" stroke="#c99a5a" stroke-width="3" opacity=".6"/>
+<animateTransform attributeName="transform" type="rotate" values="-18;-24;-14;-18" dur="1.2s" additive="sum" repeatCount="indefinite"/></g>
+<g filter="url(#sh)">
+<use href="#d5" transform="translate(275 205) rotate(12)"/><use href="#d5" transform="translate(325 215) rotate(-8)"/><use href="#d6" transform="translate(372 200) rotate(20)"/><use href="#d2" transform="translate(300 160) rotate(-25)"/>
+</g>
+<g transform="translate(330 95)" filter="url(#sh)"><path d="M-70 -28 H70 a10 10 0 0 1 10 10 V18 a10 10 0 0 1 -10 10 H-20 L-34 44 L-36 28 H-70 a10 10 0 0 1 -10 -10 V-18 a10 10 0 0 1 10 -10Z" fill="#fff6e0"/>
+<text y="8" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#5a2410" text-anchor="middle">"Dört tane 5!"</text></g>
+<g transform="translate(70 215)" filter="url(#sh)"><text font-family="Georgia,serif" font-weight="900" font-size="30" fill="#ff5468" transform="rotate(-10)">YALAN!<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.5;.6;1" dur="3s" repeatCount="indefinite"/></text></g>
+</svg>

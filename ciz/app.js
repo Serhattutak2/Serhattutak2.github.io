@@ -185,6 +185,7 @@ function onSend(text){
 }
 function showFinal(st, mi, prev){
   if (ui.finalShown === K.room.code + st.log.length) return; ui.finalShown = K.room.code + st.log.length;
+  try { if (window.Acct && mi >= 0) Acct.gameOver('ciz', K.room.code + ':' + (st.log && st.log.length ? st.log[st.log.length - 1].t : 0), (st.winners || []).indexOf(mi) !== -1); } catch(e){}
   var b = $('overInner'); b.innerHTML = '';
   b.appendChild(el('div', { class: 'hd' }, [ el('b', { text: '🏆 Oyun bitti!' }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ $('overModal').classList.add('hidden'); } }) ]));
   var ord = st.players.map(function(p, i){ return i; }).sort(function(a, c){ return st.players[c].score - st.players[a].score; });

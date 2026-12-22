@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f9b8e"/><stop offset="1" stop-color="#0b4f6c"/></linearGradient>
+<pattern id="lines" width="10" height="22" patternUnits="userSpaceOnUse"><path d="M0 21H10" stroke="#b9d4f0" stroke-width="1"/></pattern>
+<filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".4"/></filter>
+</defs>
+<rect width="480" height="270" fill="url(#bg)"/>
+<g opacity=".12" font-family="Georgia,serif" font-weight="700" font-size="60" fill="#fff"><text x="20" y="70">A</text><text x="400" y="90">K</text><text x="60" y="250">M</text><text x="420" y="250">S</text><text x="330" y="60">B</text></g>
+<g transform="translate(250 140) rotate(-3)" filter="url(#sh)">
+<rect x="-160" y="-100" width="300" height="200" rx="6" fill="#fffef8"/><rect x="-160" y="-100" width="300" height="200" rx="6" fill="url(#lines)"/>
+<line x1="-125" y1="-100" x2="-125" y2="100" stroke="#ff8a8a" stroke-width="2"/>
+<g font-family="'Comic Sans MS','Baloo 2',Arial" font-weight="700" font-size="16" fill="#2b2340">
+<text x="-115" y="-63">İsim:</text><text x="-115" y="-19">Şehir:</text><text x="-115" y="25">Hayvan:</text><text x="-115" y="69">Bitki:</text>
+<g fill="#1f5fd1"><text x="-40" y="-63">Kemal</text><text x="-40" y="-19">Kars</text><text x="-40" y="25">Kartal</text><text x="-40" y="69">K<tspan>ekik</tspan><animate attributeName="opacity" values="0;1" dur="1s" begin="1s" fill="freeze"/></text></g>
+</g>
+<g font-family="Arial Black,Arial" font-size="13" fill="#22a95b"><text x="90" y="-63">+10</text><text x="90" y="-19">+10</text><text x="90" y="25">+5</text></g>
+</g>
+<g transform="translate(78 60)" filter="url(#sh)"><circle r="40" fill="#ffd166" stroke="#fff" stroke-width="5"/><text y="18" font-family="Arial Black,Arial" font-size="52" fill="#2b2340" text-anchor="middle">K</text>
+<animateTransform attributeName="transform" type="rotate" values="0;-360" dur="1.5s" additive="sum" repeatCount="1"/></g>
+<g transform="translate(410 200)" filter="url(#sh)"><circle r="30" fill="#fff"/><circle r="25" fill="none" stroke="#e5484d" stroke-width="6" stroke-dasharray="157" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" values="0;157" dur="8s" repeatCount="indefinite"/></circle><text y="7" font-family="Arial Black,Arial" font-size="18" fill="#2b2340" text-anchor="middle">⏱</text></g>
+<g transform="translate(405 60) rotate(28)" filter="url(#sh)"><rect x="-7" y="-60" width="14" height="80" rx="2" fill="#f4c430" stroke="#2b2340" stroke-width="2.5"/><path d="M-7 20 L0 36 L7 20Z" fill="#f2d6a0" stroke="#2b2340" stroke-width="2.5"/></g>
+</svg>

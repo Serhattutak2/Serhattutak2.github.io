@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270">
+<defs>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a4f24"/><stop offset=".5" stop-color="#6b3a18"/><stop offset="1" stop-color="#4a250d"/></linearGradient>
+<pattern id="grain" width="120" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q30 2 60 7 T120 7" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/></pattern>
+<linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d6ae"/><stop offset="1" stop-color="#d1b98a"/></linearGradient>
+<radialGradient id="wch" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d2c3"/></radialGradient>
+<radialGradient id="bch" cx="35%" cy="30%"><stop offset="0" stop-color="#7a2a24"/><stop offset="1" stop-color="#2b0c09"/></radialGradient>
+<radialGradient id="lamp" cx="50%" cy="10%" r="80%"><stop offset="0" stop-color="#ffd98a" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+<filter id="sh"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".5"/></filter>
+</defs>
+<rect width="480" height="270" fill="#2a160a"/>
+<rect x="18" y="18" width="444" height="234" rx="12" fill="url(#wood)"/><rect x="18" y="18" width="444" height="234" rx="12" fill="url(#grain)"/>
+<rect x="34" y="32" width="196" height="206" rx="4" fill="url(#felt)"/><rect x="250" y="32" width="196" height="206" rx="4" fill="url(#felt)"/>
+<g>
+<g id="tri"><path d="M0 0 L16 0 L8 88Z"/></g>
+</g>
+<g fill="#7a2a24"><path d="M36 32 l16 0 l-8 88z"/><path d="M84 32 l16 0 l-8 88z"/><path d="M132 32 l16 0 l-8 88z"/><path d="M180 32 l16 0 l-8 88z"/><path d="M252 32 l16 0 l-8 88z"/><path d="M300 32 l16 0 l-8 88z"/><path d="M348 32 l16 0 l-8 88z"/><path d="M396 32 l16 0 l-8 88z"/>
+<path d="M60 238 l16 0 l-8 -88z"/><path d="M108 238 l16 0 l-8 -88z"/><path d="M156 238 l16 0 l-8 -88z"/><path d="M204 238 l16 0 l-8 -88z"/><path d="M276 238 l16 0 l-8 -88z"/><path d="M324 238 l16 0 l-8 -88z"/><path d="M372 238 l16 0 l-8 -88z"/><path d="M420 238 l16 0 l-8 -88z"/></g>
+<g fill="#2f5d4a"><path d="M60 32 l16 0 l-8 88z"/><path d="M108 32 l16 0 l-8 88z"/><path d="M156 32 l16 0 l-8 88z"/><path d="M204 32 l16 0 l-8 88z"/><path d="M276 32 l16 0 l-8 88z"/><path d="M324 32 l16 0 l-8 88z"/><path d="M372 32 l16 0 l-8 88z"/><path d="M420 32 l16 0 l-8 88z"/>
+<path d="M36 238 l16 0 l-8 -88z"/><path d="M84 238 l16 0 l-8 -88z"/><path d="M132 238 l16 0 l-8 -88z"/><path d="M180 238 l16 0 l-8 -88z"/><path d="M252 238 l16 0 l-8 -88z"/><path d="M300 238 l16 0 l-8 -88z"/><path d="M348 238 l16 0 l-8 -88z"/><path d="M396 238 l16 0 l-8 -88z"/></g>
+<rect x="230" y="18" width="20" height="234" fill="#3a1d0b"/>
+<g filter="url(#sh)" stroke-width="1.5">
+<g fill="url(#wch)" stroke="#9c9381"><circle cx="44" cy="44" r="11"/><circle cx="44" cy="66" r="11"/><circle cx="44" cy="88" r="11"/><circle cx="188" cy="226" r="11"/><circle cx="188" cy="204" r="11"/><circle cx="188" cy="182" r="11"/><circle cx="356" cy="44" r="11"/><circle cx="356" cy="66" r="11"/><circle cx="428" cy="226" r="11"/><circle cx="428" cy="204" r="11"/></g>
+<g fill="url(#bch)" stroke="#1a0604"><circle cx="44" cy="226" r="11"/><circle cx="44" cy="204" r="11"/><circle cx="140" cy="44" r="11"/><circle cx="140" cy="66" r="11"/><circle cx="140" cy="88" r="11"/><circle cx="260" cy="226" r="11"/><circle cx="260" cy="204" r="11"/><circle cx="404" cy="44" r="11"/><circle cx="404" cy="66" r="11"/></g>
+</g>
+<g filter="url(#sh)">
+<g transform="translate(300 140)"><g><rect x="-17" y="-17" width="34" height="34" rx="7" fill="#fffdf6"/><g fill="#a3201b"><circle cx="-8" cy="-8" r="3.4"/><circle cx="8" cy="-8" r="3.4"/><circle cx="-8" cy="8" r="3.4"/><circle cx="8" cy="8" r="3.4"/><circle cx="-8" cy="0" r="3.4"/><circle cx="8" cy="0" r="3.4"/></g><animateTransform attributeName="transform" type="rotate" values="0;14;0" dur="2.6s" repeatCount="indefinite"/></g></g>
+<g transform="translate(350 128) rotate(-16)"><rect x="-17" y="-17" width="34" height="34" rx="7" fill="#fffdf6"/><g fill="#a3201b"><circle cx="-8" cy="-8" r="3.4"/><circle cx="8" cy="-8" r="3.4"/><circle cx="-8" cy="8" r="3.4"/><circle cx="8" cy="8" r="3.4"/><circle cx="-8" cy="0" r="3.4"/><circle cx="8" cy="0" r="3.4"/></g></g>
+</g>
+<g transform="translate(240 135)" filter="url(#sh)"><rect x="-30" y="-15" width="60" height="30" rx="6" fill="#f0d48a" stroke="#7a520e" stroke-width="2"/><text y="7" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#5a3a08" text-anchor="middle">DÜŞEŞ</text></g>
+<rect width="480" height="270" fill="url(#lamp)"/>
+</svg>

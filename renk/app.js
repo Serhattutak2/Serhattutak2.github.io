@@ -172,6 +172,7 @@ function renderRound(st, mi, prev){
   var key = st.phase + st.round; if (ui.roundShown === key && !$('roundModal').classList.contains('hidden')) return;
   if (ui.roundShown === key && ui.roundClosed === key) return;
   ui.roundShown = key;
+  if (st.phase === 'over') try { if (window.Acct && mi >= 0) Acct.gameOver('renk', K.room.code + ':' + (st.log && st.log.length ? st.log[st.log.length - 1].t : 0), st.winner === mi); } catch(e){}
   var box = $('roundInner'); box.innerHTML = '';
   var rw = st.roundWin || { i: st.winner, pts: 0, hands: {} };
   box.appendChild(el('div', { class: 'hd' }, [ el('b', { text: st.phase === 'over' ? '🏁 Oyun bitti' : '🏆 ' + st.round + '. el bitti' }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ ui.roundClosed = key; $('roundModal').classList.add('hidden'); } }) ]));

@@ -4,241 +4,167 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ahbap Masası — Arkadaşlarınla online masa oyunları</title>
+<meta name="description" content="Arkadaşlarınla link üzerinden oynayabileceğin ücretsiz online masa oyunları: Cihan Fatihi, Şehirlerin Kralı, Vampir Köylü, Renk Kartı, Çiz Bil, Tavla, Pişti ve daha fazlası.">
 <meta name="theme-color" content="#0c0b14">
+<meta property="og:title" content="Ahbap Masası"><meta property="og:description" content="Oda kur, linki gruba at, herkes aynı masada!"><meta property="og:image" content="covers/fetih.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=Nunito:wght@900&family=Baloo+2:wght@800&family=Playfair+Display:wght@900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,900;1,700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c0b14;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--text:#f1eee8;--muted:#a19cae;--gold:#f1c86b}
+:root{--bg:#0c0b14;--card:rgba(255,255,255,.05);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--text:#f1eee8;--muted:#a19cae;--gold:#f1c86b;--acc:#ff8a5c}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{overflow-x:hidden}
-/* hareketli arka plan */
+a{color:inherit}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 18s ease-in-out infinite}
-.bg i:nth-child(1){width:420px;height:420px;background:#5b2bd6;left:-120px;top:-120px}
-.bg i:nth-child(2){width:380px;height:380px;background:#0f8f5c;right:-120px;bottom:-60px;animation-delay:-6s}
-.bg i:nth-child(3){width:300px;height:300px;background:#b8392f;left:40%;top:35%;opacity:.28;animation-delay:-12s}
+.bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;animation:float 20s ease-in-out infinite}
+.bg i:nth-child(1){width:460px;height:460px;background:#5b2bd6;left:-140px;top:-140px}
+.bg i:nth-child(2){width:420px;height:420px;background:#0f8f5c;right:-140px;bottom:-80px;animation-delay:-7s}
+.bg i:nth-child(3){width:320px;height:320px;background:#b8392f;left:45%;top:30%;opacity:.25;animation-delay:-13s}
 @keyframes float{50%{transform:translate(40px,30px) scale(1.08)}}
 .grain{position:fixed;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:3px 3px}
-.wrap{max-width:980px;margin:0 auto;padding:22px 18px 40px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 40px;padding-top:max(18px,env(safe-area-inset-top))}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px}
-.mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#f1c86b,#d0862f);box-shadow:0 6px 20px rgba(241,200,107,.35)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.mark{width:44px;height:44px;border-radius:13px;overflow:hidden;box-shadow:0 6px 20px rgba(241,200,107,.3);flex:none}
+.mark img{width:100%;height:100%;display:block}
 .brand b{font-family:Cinzel,serif;font-weight:900;letter-spacing:.14em;font-size:17px;display:block}
 .brand small{color:var(--muted);font-size:12px}
-.online{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.online:before{content:"";width:8px;height:8px;border-radius:50%;background:#46d38a;box-shadow:0 0 0 4px rgba(70,211,138,.18)}
-.hero{text-align:center;margin:34px 0 26px}
-.hero h1{font-family:'Playfair Display',serif;font-size:clamp(30px,6vw,52px);line-height:1.05;margin:0 0 12px}
-.hero h1 span{background:linear-gradient(90deg,#f1c86b,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);font-size:clamp(14px,2.4vw,17px);margin:0 auto;max-width:560px;line-height:1.5}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
-.game{position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);
-  background:var(--card);backdrop-filter:blur(8px);box-shadow:0 20px 50px rgba(0,0,0,.45);transition:transform .2s,box-shadow .2s}
-.game:hover{transform:translateY(-4px);box-shadow:0 28px 60px rgba(0,0,0,.55)}
-.game:active{transform:scale(.985)}
-.art{height:190px;position:relative;overflow:hidden}
-.art svg{position:absolute;inset:0;width:100%;height:100%}
-.badge{position:absolute;top:12px;left:12px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.18)}
-.info{padding:18px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
-.info h2{margin:0;font-size:26px;line-height:1.05}
-.info p{margin:0;color:rgba(255,255,255,.78);font-size:14px;line-height:1.5}
-.feat{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
-.feat span{font-size:11.5px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.09)}
-.play{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:13px;border-radius:14px;font-weight:800;font-size:15px}
-.g1 .art{background:radial-gradient(circle at 30% 20%,#1f4d74,#0c1a29)}
-.g1 h2{font-family:Cinzel,serif;letter-spacing:.06em;color:#f0d48a}
-.g1 .play{background:linear-gradient(180deg,#f6dc98,#d9b25f);color:#241805}
-.g2 .art{background:radial-gradient(circle at 70% 20%,#1d6a4c,#0b2a20)}
-.g2 h2{font-family:'Playfair Display',serif;color:#f5efdc}
-.g2 h2 span{color:#e8c26a}
-.g3 .art{background:radial-gradient(circle at 75% 25%,#2a1f4d,#0a0710)}
-.g3 h2{font-family:'Cinzel Decorative',Cinzel,serif;color:#f4ecd2}
-.g3 h2 span{color:#ff5468}
-.g3 .play{background:linear-gradient(180deg,#e0354a,#9e1527);color:#fff}
-.g4 .art{background:radial-gradient(circle at 50% 40%,#3b2f8f,#120f2b)}
-.g4 h2{font-family:Nunito,Inter,sans-serif;font-weight:900;color:#fff}
-.g4 .play{background:linear-gradient(180deg,#ffdd7a,#ffb703);color:#3a2300}
-.g5 .art{background:#fff7e8}
-.g5 h2{font-family:'Baloo 2',Nunito,sans-serif;color:#ff6b4a}
-.g5 h2 span{color:#5aa0ff}
-.g5 .play{background:linear-gradient(180deg,#ff8a6b,#ff6b4a);color:#fff}
-.cats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-8px 0 18px}
-.cats button{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);font-size:14px}
+.acct{display:flex;align-items:center;gap:8px}
+.acct button,.btn{font:inherit;font-weight:800;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.acct .me{padding:5px 12px 5px 5px}
+.acct .me img,.acct .me .ini{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--gold);color:#2a1d05;display:grid;place-items:center;font-weight:900}
+.btn.primary{background:linear-gradient(180deg,#ffd98a,#f1b43e);color:#2a1d05;border-color:#f1c86b}
+/* VİTRİN */
+.hero{position:relative;margin:22px 0 18px;border-radius:26px;overflow:hidden;border:1px solid var(--line);min-height:320px;display:flex;align-items:flex-end;box-shadow:0 30px 70px rgba(0,0,0,.5);text-decoration:none;color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 6s ease}
+.hero:hover img{transform:scale(1.05)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,6,14,.92) 0%,rgba(8,6,14,.55) 45%,rgba(8,6,14,0) 75%),linear-gradient(0deg,rgba(8,6,14,.8),transparent 50%)}
+.hero .txt{position:relative;z-index:1;padding:28px;max-width:560px}
+.kicker{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.12em;color:#2a1d05;background:var(--gold);padding:5px 10px;border-radius:999px}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(32px,5.4vw,56px);line-height:1;margin:12px 0 10px}
+.hero p{margin:0 0 16px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.5}
+.dots{position:absolute;right:18px;bottom:18px;z-index:1;display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);cursor:pointer}
+.dots i.on{background:#fff;width:22px;border-radius:5px}
+.intro{text-align:center;margin:6px 0 18px}
+.intro h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+.intro h2 span{background:linear-gradient(90deg,#f1c86b,#ff8a5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro p{color:var(--muted);margin:0;font-size:14.5px}
+/* ARAÇLAR */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;font:inherit;padding:12px 14px 12px 40px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font-size:15px}
+.search:before{content:"🔎";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{font:inherit;font-weight:700;padding:9px 13px;border-radius:999px;background:var(--card);color:#fff;border:1px solid var(--line);font-size:13.5px;cursor:pointer}
 .cats button.on{background:#f1eee8;color:#14121c}
-.game.off{display:none}
-.g2 .play{background:linear-gradient(180deg,#9ee6b8,#3bb273);color:#06281a}
-.panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
-.panel>*,.games>*{min-width:0}
+.recent{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;padding-bottom:2px}
+.recent::-webkit-scrollbar{display:none}
+.recent a{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;background:var(--card);border:1px solid var(--line);padding:6px 12px 6px 6px;border-radius:999px;font-size:13px;font-weight:700}
+.recent a img{width:42px;height:28px;border-radius:999px;object-fit:cover}
+.recent a small{color:var(--muted);font-weight:600}
+/* KATALOG */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.game{position:relative;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;display:flex;flex-direction:column;border:1px solid var(--line);background:var(--card);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s,border-color .2s}
+.game:hover{transform:translateY(-5px);box-shadow:0 26px 60px rgba(0,0,0,.5);border-color:rgba(255,255,255,.22)}
+.game:active{transform:scale(.985)}
+.cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.game:hover .cover img{transform:scale(1.06)}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,11,20,.75),transparent 45%)}
+.tag{position:absolute;top:10px;left:10px;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+.new{position:absolute;top:10px;right:10px;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:5px 9px;border-radius:999px;background:#ff5468;color:#fff}
+.pc{position:absolute;bottom:10px;right:12px;z-index:1;font-size:12px;font-weight:800}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.info h3{margin:0;font-size:20px;line-height:1.1;font-weight:900;letter-spacing:.01em}
+.info p{margin:0;color:rgba(255,255,255,.72);font-size:13.5px;line-height:1.45}
+.feat{display:flex;gap:5px;flex-wrap:wrap}
+.feat span{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
+.play{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:11px;border-radius:12px;font-weight:900;font-size:14.5px;color:#14121c}
+.stat{font-size:11.5px;color:var(--gold);font-weight:700}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px}
+/* ALT PANEL */
+.panel{margin-top:22px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.panel>*{min-width:0}
 .box{border-radius:20px;border:1px solid var(--line);background:var(--card);padding:18px;backdrop-filter:blur(8px)}
 .box h3{margin:0 0 4px;font-size:16px}
 .box .sub{color:var(--muted);font-size:13px;margin-bottom:12px}
 .row{display:flex;gap:8px}
-input{flex:1;min-width:0;font:inherit;font-weight:800;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;text-transform:uppercase;letter-spacing:.3em;font-size:16px}
-input::placeholder{letter-spacing:.2em;color:#6d6879;font-weight:600}
-button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:0;background:#f1eee8;color:#14121c;cursor:pointer}
+.code{flex:1;min-width:0;font:inherit;font-weight:800;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;text-transform:uppercase;letter-spacing:.3em;font-size:16px}
+.code::placeholder{letter-spacing:.2em;color:#6d6879;font-weight:600}
+.go{font:inherit;font-weight:900;padding:13px 18px;border-radius:12px;border:0;background:#f1eee8;color:#14121c;cursor:pointer}
 .msg{color:#ffb4ac;font-size:13px;margin-top:8px;min-height:16px}
-.last{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.last a{font-size:13px;color:var(--text);text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:8px 12px;border-radius:999px}
 .steps{display:flex;flex-direction:column;gap:10px}
 .step{display:flex;gap:12px;align-items:flex-start;font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.4}
 .step b{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;background:rgba(241,200,107,.15);color:var(--gold);font-size:13px}
+.board{margin-top:16px}
+.lb{width:100%;border-collapse:collapse;font-size:14px}
+.lb td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.lb td:last-child{text-align:right;color:var(--gold);font-weight:800}
+.lb img,.lb .ini{width:26px;height:26px;border-radius:50%;vertical-align:middle;margin-right:8px;object-fit:cover;background:var(--gold);color:#2a1d05;display:inline-grid;place-items:center;font-weight:900;font-size:12px}
 .foot{text-align:center;color:#6d6879;font-size:12px;margin-top:26px}
-@media (max-width:720px){ .panel{grid-template-columns:1fr} .games{grid-template-columns:1fr} .hero{margin:22px 0 18px} .art{height:170px} }
+/* PROFİL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal .inner{background:#16141f;border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:90vh;max-height:90dvh;overflow:auto;padding:20px}
+.modal .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hidden{display:none!important}
+.pfh{display:flex;gap:14px;align-items:center}
+.pfh .av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--gold);display:grid;place-items:center;font-size:28px;font-weight:900;color:#2a1d05}
+.lvl{height:10px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:6px}
+.lvl i{display:block;height:100%;background:linear-gradient(90deg,#f1c86b,#ff8a5c)}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.sgrid div{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.sgrid b{display:block;font-size:22px}
+.sgrid small{color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badges span{padding:6px 10px;border-radius:999px;background:var(--card2);font-size:12.5px;font-weight:700}
+.badges span.off{opacity:.35}
+.gstats{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.gstats td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.gstats td:nth-child(n+2){text-align:right;color:var(--muted)}
+.signin{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.signin button{font:inherit;font-weight:800;padding:13px;border-radius:12px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
+.g{background:#fff;color:#1f1f1f}
+.a{background:#000;color:#fff;border:1px solid #444!important}
+@media (max-width:760px){
+  .panel{grid-template-columns:1fr}
+  .hero{min-height:300px}
+  .hero:after{background:linear-gradient(0deg,rgba(8,6,14,.95) 0%,rgba(8,6,14,.6) 55%,rgba(8,6,14,.1) 100%)}
+  .hero .txt{padding:20px}
+  .brand small{display:none}
+  .games{grid-template-columns:1fr 1fr;gap:10px}
+  .info{padding:10px 11px 12px;gap:6px}.info h3{font-size:15.5px}.info p{display:none}.feat{display:none}.play{padding:9px;font-size:13px}
+  .tag{font-size:9px;padding:4px 7px}
+}
 </style>
 </head>
 <body>
 <div class="bg"><i></i><i></i><i></i></div><div class="grain"></div>
 <div class="wrap">
   <header>
-    <div class="brand"><div class="mark">🎲</div><div><b>AHBAP MASASI</b><small>Arkadaşlarla online masa oyunları</small></div></div>
-    <div class="online">Online</div>
+    <a class="brand" href="./"><span class="mark"><img src="covers/icon.png" alt=""></span><span><b>AHBAP MASASI</b><small>Arkadaşlarla online masa oyunları</small></span></a>
+    <div class="acct" id="acct"></div>
   </header>
 
-  <section class="hero">
-    <h1>Masayı kur,<br><span>ahbapları çağır.</span></h1>
-    <p>Bir oyun seç, oda kur, linki WhatsApp grubuna at. Kimse uygulama indirmez; telefondan ya da bilgisayardan herkes aynı masada.</p>
-  </section>
+  <a class="hero" id="hero" href="#"><img id="heroImg" src="covers/vampir.svg" alt=""><div class="txt"><span class="kicker" id="heroKick">⭐ GÜNÜN OYUNU</span><h1 id="heroTitle"></h1><p id="heroDesc"></p><span class="btn primary">Hemen oyna →</span></div><div class="dots" id="heroDots"></div></a>
 
-  <div class="cats" id="cats"><button class="on" data-c="">🎲 Hepsi</button><button data-c="strateji">🗺 Strateji</button><button data-c="kart">🃏 Kart</button><button data-c="parti">🎉 Parti</button></div>
-  <div class="games">
-    <a class="game g1" href="fetih/" data-cat="strateji">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
-          <defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs>
-          <rect width="400" height="190" fill="url(#gr)"/>
-          <path d="M40 60 Q70 30 120 40 Q150 60 140 95 Q110 125 70 110 Q30 95 40 60Z" fill="#d64541" stroke="#0b1622" stroke-width="3"/>
-          <path d="M150 40 Q200 20 240 45 Q250 80 215 92 Q175 95 150 70Z" fill="#3a7bd5" stroke="#0b1622" stroke-width="3"/>
-          <path d="M160 100 Q205 95 225 120 Q215 165 175 160 Q150 140 160 100Z" fill="#e8b923" stroke="#0b1622" stroke-width="3"/>
-          <path d="M255 55 Q320 30 365 70 Q370 115 320 125 Q270 120 255 90Z" fill="#2fa356" stroke="#0b1622" stroke-width="3"/>
-          <path d="M290 135 Q330 128 350 150 Q340 175 305 172 Q285 160 290 135Z" fill="#8e5bd0" stroke="#0b1622" stroke-width="3"/>
-          <g stroke="rgba(255,255,255,.5)" stroke-dasharray="4 4" stroke-width="2"><line x1="140" y1="80" x2="160" y2="110"/><line x1="240" y1="70" x2="258" y2="80"/><line x1="325" y1="125" x2="318" y2="136"/></g>
-          <path d="M100 75 Q150 55 190 62" fill="none" stroke="#f0d48a" stroke-width="4" stroke-linecap="round" marker-end="url(#ar)"/>
-          <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f0d48a"/></marker></defs>
-          <g font-family="Inter" font-weight="800" font-size="13" text-anchor="middle" fill="#fff">
-            <circle cx="88" cy="80" r="13" fill="#8a2b28" stroke="#fff" stroke-width="2"/><text x="88" y="85">9</text>
-            <circle cx="200" cy="62" r="13" fill="#244e86" stroke="#fff" stroke-width="2"/><text x="200" y="67">3</text>
-            <circle cx="190" cy="128" r="13" fill="#8a6f15" stroke="#fff" stroke-width="2"/><text x="190" y="133">4</text>
-            <circle cx="312" cy="82" r="13" fill="#1d6436" stroke="#fff" stroke-width="2"/><text x="312" y="87">7</text>
-          </g>
-        </svg>
-        <span class="badge">STRATEJİ · 2–6 KİŞİ</span>
-      </div>
-      <div class="info">
-        <h2>CİHAN FATİHİ</h2>
-        <p>Dünya haritasında ordunu kur, zar at, kıtaları ele geçir. Rakiplerini haritadan silen son komutan kazanır.</p>
-        <div class="feat"><span>⚔ 42 bölge</span><span>🂠 Kart takası</span><span>🎯 Gizli görev</span><span>🤖 Bot rakip</span></div>
-        <span class="play">Oyna <span>→</span></span>
-      </div>
-    </a>
-    <a class="game g2" href="emlak/" data-cat="strateji">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
-          <g transform="translate(200 108) rotate(-10)">
-            <rect x="-120" y="-80" width="240" height="160" fill="#1a1a1a"/>
-            <rect x="-116" y="-76" width="232" height="152" fill="#f5efdc"/>
-            <rect x="-86" y="-50" width="172" height="100" fill="#d6ead9" stroke="#2b2b2b"/>
-            <g fill="none" stroke="#2b2b2b" stroke-width="1">
-              <path d="M-86 -76V-50M-58 -76V-50M-30 -76V-50M-2 -76V-50M26 -76V-50M54 -76V-50M86 -76V-50"/>
-              <path d="M-86 76V50M-58 76V50M-30 76V50M-2 76V50M26 76V50M54 76V50M86 76V50"/>
-              <path d="M-116 -25H-86M-116 0H-86M-116 25H-86M86 -25H116M86 0H116M86 25H116"/>
-            </g>
-            <rect x="-86" y="-58" width="28" height="8" fill="#e0413a"/><rect x="-58" y="-58" width="28" height="8" fill="#e0413a"/><rect x="-2" y="-58" width="28" height="8" fill="#f2d43b"/><rect x="26" y="-58" width="28" height="8" fill="#f2d43b"/>
-            <rect x="-86" y="50" width="28" height="8" fill="#8fd3f4"/><rect x="-30" y="50" width="28" height="8" fill="#8fd3f4"/><rect x="26" y="50" width="28" height="8" fill="#8b5a3c"/><rect x="54" y="50" width="32" height="8" fill="#8b5a3c"/>
-            <rect x="-94" y="-50" width="8" height="25" fill="#f39a2b"/><rect x="-94" y="0" width="8" height="25" fill="#d94f9b"/><rect x="86" y="-50" width="8" height="25" fill="#2e9d5b"/><rect x="86" y="25" width="8" height="25" fill="#2c4fa3"/>
-            <text x="0" y="-4" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="17" fill="#13503a">ŞEHİRLERİN</text>
-            <text x="0" y="16" text-anchor="middle" font-family="Playfair Display" font-weight="900" font-size="15" fill="#b3261e" letter-spacing="4">KRALI</text>
-            <g><rect x="-80" y="-74" width="6" height="6" fill="#2e9d5b"/><rect x="-72" y="-74" width="6" height="6" fill="#2e9d5b"/><rect x="-50" y="-75" width="12" height="7" fill="#d1342b"/></g>
-          </g>
-          <g font-size="26"><text x="46" y="60">🎩</text><text x="330" y="160">🚗</text></g>
-          <g transform="translate(318 36) rotate(14)"><rect width="34" height="34" rx="7" fill="#fff"/><circle cx="10" cy="10" r="3.5" fill="#222"/><circle cx="24" cy="24" r="3.5" fill="#222"/><circle cx="17" cy="17" r="3.5" fill="#222"/></g>
-        </svg>
-        <span class="badge">TİCARET · 2–6 KİŞİ</span>
-      </div>
-      <div class="info">
-        <h2>ŞEHİRLERİN <span>KRALI</span></h2>
-        <p>Van'dan İstanbul'a şehir şehir mülk topla, ev ve otel dik, kira topla, takas yap. Rakiplerini iflas ettir.</p>
-        <div class="feat"><span>🏙 22 şehir</span><span>🏨 Ev & otel</span><span>🔨 Açık artırma</span><span>🤝 Takas</span></div>
-        <span class="play">Oyna <span>→</span></span>
-      </div>
-    </a>
-    <a class="game g3" href="vampir/" data-cat="parti">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
-          <defs><radialGradient id="vm" cx="35%" cy="35%"><stop offset="0" stop-color="#fffdf0"/><stop offset=".6" stop-color="#e8dcb0"/><stop offset="1" stop-color="#b9aa7a"/></radialGradient></defs>
-          <g fill="#fff" opacity=".8"><circle cx="40" cy="30" r="1.4"/><circle cx="120" cy="18" r="1"/><circle cx="170" cy="50" r="1.3"/><circle cx="230" cy="22" r="1"/><circle cx="90" cy="70" r="1"/><circle cx="360" cy="80" r="1.2"/></g>
-          <circle cx="310" cy="58" r="38" fill="url(#vm)"/>
-          <circle cx="310" cy="58" r="50" fill="none" stroke="rgba(244,236,210,.15)" stroke-width="14"/>
-          <path d="M0 150 Q60 120 120 140 T240 135 T400 140 V190 H0Z" fill="#140d1d"/>
-          <g fill="#1d1428" stroke="#0a0710" stroke-width="2">
-            <path d="M40 150 V118 L62 98 L84 118 V150Z"/><path d="M110 152 V112 L138 88 L166 112 V152Z"/><path d="M200 150 V122 L218 106 L236 122 V150Z"/><path d="M250 150 V116 L276 94 L302 116 V150Z"/>
-          </g>
-          <g fill="#f6c453"><rect x="55" y="126" width="10" height="10"/><rect x="130" y="122" width="12" height="12"/><rect x="268" y="124" width="12" height="12"/></g>
-          <rect x="212" y="128" width="10" height="10" fill="#c8283a"/>
-          <path d="M150 60 q12 -14 24 0 q12 -14 24 0 q-12 -4 -24 8 q-12 -12 -24 -8z" fill="#0a0710"/>
-          <text x="60" y="80" font-size="34">🧛</text>
-          <path d="M0 165 Q100 150 200 168 T400 160 V190 H0Z" fill="#0a0710" opacity=".9"/>
-        </svg>
-        <span class="badge">GİZLİ ROL · 5–12 KİŞİ</span>
-      </div>
-      <div class="info">
-        <h2>VAMPİR <span>KÖYLÜ</span></h2>
-        <p>Gece vampirler avlanır, gündüz köy tartışır. Kim yalan söylüyor? Şüphelileri bulun, oylayın, asın!</p>
-        <div class="feat"><span>🧛 Vampir</span><span>🩺 Doktor</span><span>🔮 Gözcü</span><span>🏹 Avcı</span><span>🤖 Botlar</span></div>
-        <span class="play">Oyna <span>→</span></span>
-      </div>
-    </a>
-    <a class="game g4" href="renk/" data-cat="kart">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
-          <g font-family="Nunito,Inter" font-weight="900" text-anchor="middle">
-            <g transform="translate(130 105) rotate(-18)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#e5383b"/><ellipse rx="28" ry="40" fill="#fff" transform="rotate(-28)"/><text y="14" font-size="40" fill="#e5383b">7</text></g>
-            <g transform="translate(200 95) rotate(-4)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#1f6fd1"/><ellipse rx="28" ry="40" fill="#fff" transform="rotate(-28)"/><text y="12" font-size="32" fill="#1f6fd1">+2</text></g>
-            <g transform="translate(270 105) rotate(14)"><rect x="-38" y="-56" width="76" height="112" rx="10" fill="#fff"/><rect x="-33" y="-51" width="66" height="102" rx="8" fill="#1b1b1b"/><g transform="rotate(-28)"><path d="M0 -40 A28 40 0 0 1 28 0 L0 0Z" fill="#e5383b"/><path d="M28 0 A28 40 0 0 1 0 40 L0 0Z" fill="#f4b400"/><path d="M0 40 A28 40 0 0 1 -28 0 L0 0Z" fill="#21a35a"/><path d="M-28 0 A28 40 0 0 1 0 -40 L0 0Z" fill="#1f6fd1"/></g><text y="12" font-size="30" fill="#fff" stroke="#000" stroke-width="1">+4</text></g>
-          </g>
-        </svg>
-        <span class="badge">KART · 2–8 KİŞİ</span>
-      </div>
-      <div class="info">
-        <h2><span style="color:#e5383b">R</span><span style="color:#f4b400">E</span><span style="color:#21a35a">N</span><span style="color:#5aa0ff">K</span> KARTI</h2>
-        <p>Rengi ya da sayıyı tuttur, +2 ve +4 ile rakibini yık. Elindeki kartları ilk bitiren kazanır. "SON KART!" demeyi unutma!</p>
-        <div class="feat"><span>🃏 108 kart</span><span>➕ Yığma</span><span>🔔 Son kart</span><span>🤖 Botlar</span></div>
-        <span class="play">Oyna <span>→</span></span>
-      </div>
-    </a>
-    <a class="game g5" href="ciz/" data-cat="parti">
-      <div class="art" aria-hidden="true">
-        <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">
-          <defs><pattern id="gp" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="rgba(43,35,64,.07)"/></pattern></defs>
-          <rect width="400" height="190" fill="url(#gp)"/>
-          <rect x="95" y="28" width="210" height="140" rx="14" fill="#fff" stroke="#2b2340" stroke-width="4"/>
-          <g fill="none" stroke-linecap="round" stroke-width="6">
-            <path d="M150 130 Q170 70 200 110 T250 95" stroke="#ff6b4a"/>
-            <circle cx="230" cy="70" r="18" stroke="#f4c430"/>
-            <path d="M130 150 H270" stroke="#36b36a"/>
-          </g>
-          <g transform="translate(300 120) rotate(35)"><rect x="-6" y="-50" width="12" height="70" rx="3" fill="#3d7be0" stroke="#2b2340" stroke-width="3"/><path d="M-6 20 L0 34 L6 20Z" fill="#f2d6a0" stroke="#2b2340" stroke-width="3"/></g>
-          <g font-family="Baloo 2,Nunito" font-weight="800" font-size="20" fill="#2b2340"><text x="100" y="22" font-size="16">güneş?</text><text x="262" y="22" font-size="16">top!</text></g>
-        </svg>
-        <span class="badge">PARTİ · 2–12 KİŞİ</span>
-      </div>
-      <div class="info">
-        <h2>ÇİZ <span>BİL</span></h2>
-        <p>Biri çizer, herkes tahmin eder. Ne kadar hızlı bilirsen o kadar puan. Kahkaha garantili!</p>
-        <div class="feat"><span>🎨 Canlı çizim</span><span>📝 300 kelime</span><span>💡 Harf ipucu</span></div>
-        <span class="play">Oyna <span>→</span></span>
-      </div>
-    </a>
+  <div class="intro"><h2>Masayı kur, <span>ahbapları çağır.</span></h2><p>Oyun seç, oda kur, linki WhatsApp grubuna at. Kimse bir şey indirmez; herkes aynı masada.</p></div>
+
+  <div class="tools">
+    <label class="search"><input id="q" placeholder="Oyun ara… (tavla, kart, vampir)" autocomplete="off"></label>
+    <div class="cats" id="cats"><button class="on" data-c="">🎲 Hepsi</button><button data-c="strateji">🗺 Strateji</button><button data-c="kart">🃏 Kart & Zar</button><button data-c="parti">🎉 Parti</button></div>
   </div>
+  <div class="recent" id="recent"></div>
+  <div class="games" id="games"></div>
 
   <div class="panel">
     <div class="box">
       <h3>Arkadaşın kod mu gönderdi?</h3>
       <div class="sub">5 harfli oda kodunu yaz, doğru oyuna otomatik gidersin.</div>
-      <div class="row"><input id="code" maxlength="6" placeholder="ODA KODU" autocomplete="off"><button id="go">Katıl</button></div>
+      <div class="row"><input id="code" class="code" maxlength="6" placeholder="ODA KODU" autocomplete="off"><button class="go" id="go">Katıl</button></div>
       <div class="msg" id="msg"></div>
-      <div class="last" id="last"></div>
+      <div class="board" id="board"></div>
     </div>
     <div class="box">
       <h3>Nasıl oynanır?</h3>
@@ -247,27 +173,87 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
         <div class="step"><b>1</b><span>Bir oyun seç, adını yaz ve <strong>Yeni Oda Kur</strong>.</span></div>
         <div class="step"><b>2</b><span><strong>Davet linkini</strong> arkadaşlarına gönder. Kişi az mı? Bilgisayar oyuncu ekle.</span></div>
         <div class="step"><b>3</b><span>Herkes gelince başlat. Oyun içinde 💬 sohbet, 😀 emoji ve 🎙 sesli oda var.</span></div>
+        <div class="step"><b>⭐</b><span><strong>Giriş yaparsan</strong> kazandığın oyunlar, seviyen ve rozetlerin kaydedilir; her cihazda seninle gelir.</span></div>
       </div>
     </div>
   </div>
-  <div class="foot">Sadece arkadaşlar arası kullanım içindir · Telefonu yan çevirirsen oyun daha rahat oynanır</div>
+  <div class="foot">Sadece arkadaşlar arası kullanım içindir · Yapımcı: Serhat Tutak</div>
 </div>
+
+<div class="modal hidden" id="pm"><div class="inner" id="pmi"></div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="common/account.js?v=1"></script>
 <script>
 (function(){
   'use strict';
-  var q = new URLSearchParams(location.search).get('oda');
-  if (q){ location.replace('fetih/?oda=' + encodeURIComponent(q)); return; }
+  var q0 = new URLSearchParams(location.search).get('oda');
+  if (q0){ location.replace('fetih/?oda=' + encodeURIComponent(q0)); return; }
+  var GAMES = [
+    { id: 'vampir', name: 'Vampir Köylü', cat: 'parti', pc: '5–12', tag: 'GİZLİ ROL', c: '#e0354a', fg: '#fff', desc: 'Gece vampirler avlanır, gündüz köy tartışır. Kim yalan söylüyor? Bulun, oylayın, asın!', feat: ['🧛 Vampir', '🩺 Doktor', '🔮 Gözcü', '🏹 Avcı'], k: 'vampir gizli rol mafya köylü' },
+    { id: 'fetih', name: 'Cihan Fatihi', cat: 'strateji', pc: '2–6', tag: 'STRATEJİ', c: '#e9c46a', desc: 'Dünya haritasında ordunu kur, zar at, kıtaları fethet. Bilgi Savaşı modunda 1000+ tarih sorusu.', feat: ['⚔ 42 bölge', '🧠 Bilgi Savaşı', '🎯 Gizli görev'], k: 'risk harita savaş strateji fetih' },
+    { id: 'emlak', name: 'Şehirlerin Kralı', cat: 'strateji', pc: '2–6', tag: 'TİCARET', c: '#5fd08b', desc: "Van'dan İstanbul'a mülk topla, ev ve otel dik, kira topla, takas yap. Rakiplerini iflas ettir.", feat: ['🏙 22 şehir', '🏨 Ev & otel', '🔨 Açık artırma'], k: 'monopoly emlak mülk şehir zar' },
+    { id: 'renk', name: 'Renk Kartı', cat: 'kart', pc: '2–8', tag: 'KART', c: '#ffc23e', desc: 'Rengi ya da sayıyı tuttur, +2 ve +4 ile rakibini yık. Elindekileri ilk bitiren kazanır.', feat: ['🃏 108 kart', '➕ Yığma', '🔔 Son kart'], k: 'uno kart renk' },
+    { id: 'ciz', name: 'Çiz Bil', cat: 'parti', pc: '2–12', tag: 'PARTİ', c: '#ff7a59', fg: '#fff', desc: 'Biri çizer, herkes tahmin eder. Ne kadar hızlı bilirsen o kadar puan.', feat: ['🎨 Canlı çizim', '💡 Harf ipucu'], k: 'çizim tahmin resim pictionary' },
+    { id: 'tavla', name: 'Tavla', cat: 'kart', pc: '2', tag: 'ZAR', c: '#d9a066', isNew: 1, desc: 'Klasik Türk tavlası: zar at, pulları topla, rakibinden önce bitir. Kapı yap, kır, mars et!', feat: ['🎲 Düşeş', '🏁 Mars', '🤖 Bot rakip'], k: 'tavla zar pul backgammon' },
+    { id: 'pisti', name: 'Pişti', cat: 'kart', pc: '2–4', tag: 'KART', c: '#3fbf7f', isNew: 1, desc: 'Ortadaki kartı aynısıyla ya da Vale ile al. Tek karta pişti yap, puanları topla!', feat: ['🂡 52 kart', '✨ Pişti', '👥 Takımlı'], k: 'pişti kart iskambil vale' },
+    { id: 'isim', name: 'İsim Şehir', cat: 'parti', pc: '2–12', tag: 'KELİME', c: '#2ec4b6', isNew: 1, desc: 'Harf çıkar, herkes aynı anda isim, şehir, hayvan, bitki yazar. Aynı cevaba az puan!', feat: ['📝 6 kategori', '⏱ Hızlı tur', '✅ Oylama'], k: 'isim şehir kelime harf yazı' },
+    { id: 'zar', name: 'Yalancı Zar', cat: 'kart', pc: '2–6', tag: 'BLÖF', c: '#ff5468', fg: '#fff', isNew: 1, desc: 'Herkes zarını gizli atar. Masada kaç tane beşli var? Ya artır ya da "Yalan!" de.', feat: ['🎲 Blöf', '🍺 Kupa', '🤖 Botlar'], k: 'yalancı zar blöf liar dice' }
+  ];
+  window.AHBAP_GAMES = GAMES;
+  function $(id){ return document.getElementById(id); }
+  function el(t, a, k){ var e = document.createElement(t); if (a) for (var x in a){ if (x === 'text') e.textContent = a[x]; else if (x === 'class') e.className = a[x]; else if (x.slice(0, 2) === 'on') e[x] = a[x]; else e.setAttribute(x, a[x]); } (k || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
   function store(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
-  var last = document.getElementById('last');
-  [['fetih_last', 'fetih', '⚔ Cihan Fatihi'], ['emlak_last', 'emlak', '👑 Şehirlerin Kralı'], ['vampir_last', 'vampir', '🧛 Vampir Köylü'], ['renk_last', 'renk', '🃏 Renk Kartı'], ['ciz_last', 'ciz', '🎨 Çiz Bil']].forEach(function(x){
-    var c = store(x[0]); if (!c) return;
-    var a = document.createElement('a'); a.href = x[1] + '/?oda=' + encodeURIComponent(c); a.textContent = '↩ ' + x[2] + ' · ' + c; last.appendChild(a);
+
+  // Vitrin: günün oyunu + dönen vitrin
+  var day = Math.floor(Date.now() / 864e5), hi = day % GAMES.length, heroT;
+  function setHero(i){
+    hi = i; var g = GAMES[i];
+    $('heroImg').src = 'covers/' + g.id + '.svg'; $('hero').href = g.id + '/';
+    $('heroTitle').textContent = g.name; $('heroDesc').textContent = g.desc;
+    $('heroKick').textContent = i === day % GAMES.length ? '⭐ GÜNÜN OYUNU' : g.isNew ? '🆕 YENİ OYUN' : '🎲 ' + g.tag;
+    Array.prototype.forEach.call($('heroDots').children, function(d, k){ d.classList.toggle('on', k === i); });
+  }
+  GAMES.forEach(function(g, i){ $('heroDots').appendChild(el('i', { onclick: function(e){ e.preventDefault(); setHero(i); clearInterval(heroT); } })); });
+  setHero(hi);
+  heroT = setInterval(function(){ setHero((hi + 1) % GAMES.length); }, 6000);
+
+  // Son oynananlar
+  GAMES.forEach(function(g){
+    var c = store(g.id + '_last'); if (!c) return;
+    $('recent').appendChild(el('a', { href: g.id + '/?oda=' + encodeURIComponent(c) }, [ el('img', { src: 'covers/' + g.id + '.svg', alt: '' }), el('span', null, [ g.name + ' ', el('small', { text: '· ' + c }) ]) ]));
   });
-  var sb = window.supabase ? window.supabase.createClient('https://szxvlrcqgaiufsrutuko.supabase.co', 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq') : null;
+  if (!$('recent').children.length) $('recent').classList.add('hidden');
+
+  // Katalog
+  var cat = '', query = '';
+  function norm(s){ return String(s || '').toLocaleLowerCase('tr'); }
+  function renderGames(){
+    var box = $('games'); box.innerHTML = ''; var n = 0;
+    var st = window.Acct && Acct.statsCache || {};
+    GAMES.forEach(function(g){
+      if (cat && g.cat !== cat) return;
+      if (query && (norm(g.name) + ' ' + g.k + ' ' + norm(g.desc)).indexOf(norm(query)) === -1) return;
+      n++;
+      var s = st[g.id];
+      box.appendChild(el('a', { class: 'game', href: g.id + '/' }, [
+        el('div', { class: 'cover' }, [ el('img', { src: 'covers/' + g.id + '.svg', alt: g.name, loading: 'lazy' }), el('span', { class: 'tag', text: g.tag }), g.isNew ? el('span', { class: 'new', text: 'YENİ' }) : null, el('span', { class: 'pc', text: '👥 ' + g.pc }) ]),
+        el('div', { class: 'info' }, [ el('h3', { text: g.name }), el('p', { text: g.desc }), el('div', { class: 'feat' }, g.feat.map(function(f){ return el('span', { text: f }); })),
+          s ? el('div', { class: 'stat', text: '🏆 ' + s.wins + ' galibiyet · ' + s.played + ' oyun' }) : null,
+          el('span', { class: 'play', style: 'background:' + g.c + (g.fg ? ';color:' + g.fg : '') }, [ 'Oyna →' ]) ])
+      ]));
+    });
+    if (!n) box.appendChild(el('div', { class: 'empty', text: 'Bu aramaya uygun oyun yok 🤷' }));
+  }
+  window.renderGames = renderGames;
+  $('cats').onclick = function(e){ var c = e.target.getAttribute('data-c'); if (c == null) return; cat = c; Array.prototype.forEach.call(this.children, function(b){ b.classList.toggle('on', b === e.target); }); renderGames(); };
+  $('q').oninput = function(){ query = this.value.trim(); renderGames(); };
+  renderGames();
+
+  // Koda göre katıl
+  var sb = window.Acct ? Acct.sb : null;
   async function go(){
-    var code = document.getElementById('code').value.trim().toUpperCase();
-    var msg = document.getElementById('msg');
+    var code = $('code').value.trim().toUpperCase(), msg = $('msg');
     if (code.length < 4){ msg.textContent = 'Oda kodunu yaz.'; return; }
     msg.textContent = 'Oda aranıyor…';
     try {
@@ -277,12 +263,10 @@ button{font:inherit;font-weight:800;padding:13px 18px;border-radius:12px;border:
       location.href = (r.data.game || 'fetih') + '/?oda=' + code;
     } catch(e){ location.href = 'fetih/?oda=' + code; }
   }
-  document.getElementById('go').onclick = go;
-  document.getElementById('code').addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+  $('go').onclick = go;
+  $('code').addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+  if (window.Acct) Acct.initHub();
 })();
-</script>
-<script>
-document.getElementById('cats').onclick=function(e){var c=e.target.getAttribute('data-c');if(c==null)return;Array.prototype.forEach.call(this.children,function(b){b.classList.toggle('on',b===e.target);});Array.prototype.forEach.call(document.querySelectorAll('.game'),function(g){g.classList.toggle('off',!!c&&g.getAttribute('data-cat')!==c);});};
 </script>
 </body>
 </html>
