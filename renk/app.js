@@ -203,10 +203,10 @@ setInterval(function(){
   if (st.phase === 'roundover'){ if (Date.now() - st.log[st.log.length - 1].t > 16000) K.act({ type: 'nextRound' }); return; }
   if (Date.now() - st.turnAt > E.TURN_MS + (host ? 300 : 4000)){ K.act({ type: 'timeout' }); return; }
   if (Date.now() < nextBotAt) return;
-  for (var i = 0; i < st.players.length; i++){ var p = st.players[i]; if (p.bot){ var c = BOT.catcher(st, i); if (c && Math.random() < .35){ K.act(c, p.id); nextBotAt = Date.now() + 800; return; } } }
+  for (var i = 0; i < st.players.length; i++){ var p = st.players[i]; if (p.bot){ var c = BOT.catcher(st, i); if (c && Math.random() < .5){ K.act(c, p.id); nextBotAt = Date.now() + 250; return; } } }
   var cur = st.players[st.turn];
-  if (cur.bot){ var a = BOT.decide(st, st.turn); if (a){ K.act(a, cur.id); nextBotAt = Date.now() + 700 + Math.random() * 900; } }
-}, 400);
+  if (cur.bot){ var a = BOT.decide(st, st.turn); if (a){ K.act(a, cur.id); nextBotAt = Date.now() + 220 + Math.random() * 180; } }
+}, 100);
 
 // ---------- Sohbet sekmeleri, menü ----------
 function setTab(t){ ui.tab = t; $('tabChat').classList.toggle('on', t === 'chat'); $('tabLog').classList.toggle('on', t === 'log'); $('chatList').classList.toggle('hidden', t !== 'chat'); $('chatForm').classList.toggle('hidden', t !== 'chat'); $('log').classList.toggle('hidden', t !== 'log'); if (t === 'chat'){ K.setUnread(0); K.renderChat(); } }
