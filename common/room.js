@@ -211,6 +211,7 @@ window.RoomKit = function(opts){
   // ---------- Emoji ----------
   var EMOJIS = opts.emojis || ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'], lastEmojiAt = 0;
   function showBubble(name, color, e, txt){
+    if (opts.bubble){ try { if (opts.bubble(name, color, e, txt)) return; } catch(err){} }
     var bx = $('bubbles'); if (!bx) return;
     var kids = [ el('span', { class: 'e', text: e }), el('span', { class: 'dot', style: 'background:' + colorHex(color) }), el('b', { text: name }) ];
     if (txt) kids.push(el('span', { class: 'txt', text: txt }));

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>OKEY — Arkadaşlarla Online Okey</title>
 <meta name="theme-color" content="#07241f">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="home" class="screen hidden">
@@ -37,12 +37,29 @@
 </div>
 <div id="game" class="hidden">
   <div class="top"><span class="net" id="netDot"></span><span class="grow" id="topTxt"></span>
+    <button class="small" id="sheetBtn" title="Puan cetveli">📋</button>
+    <button class="small" id="phraseBtn" title="Hazır laflar">🗨️</button>
     <button class="small mobonly" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
     <button class="small" id="voiceBtn" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
     <button class="small" id="emojiBtn">😀</button><button class="small" id="menuBtn">☰</button></div>
-  <div class="score" id="score"></div>
-  <div class="table"><div class="opps" id="opps"></div><div class="center" id="center"></div><div class="status" id="status"></div></div>
-  <div class="me"><div id="fbar" class="fbar hidden"></div><div class="acts" id="acts"></div><div class="rack" id="rack"></div></div>
+  <div class="arena" id="arena">
+    <div class="rim"><div class="felt" id="felt">
+      <div class="brand">OKEY</div>
+      <div class="seat s-top" id="seat2"></div>
+      <div class="seat s-left" id="seat3"></div>
+      <div class="seat s-right" id="seat1"></div>
+      <div class="pile p-tl" id="pile2"></div>
+      <div class="pile p-tr" id="pile1"></div>
+      <div class="pile p-bl" id="pile3"></div>
+      <div class="pile p-br" id="pile0"></div>
+      <div class="mid"><div class="deck" id="deck"></div><div class="ind" id="indBox"></div></div>
+      <div class="status" id="status"></div>
+    </div></div>
+  </div>
+  <div class="me">
+    <div class="mebar"><div class="meplate" id="meplate"></div><div id="fbar" class="fbar hidden"></div><div class="acts" id="acts"></div></div>
+    <div class="rackwrap"><div class="rack" id="rack"></div></div>
+  </div>
   <aside class="side" id="side">
     <div class="tabs"><button id="tabChat" class="on">💬 Sohbet <span class="badge2 hidden" id="chatBadge2"></span></button><button id="tabLog">📜 Hamleler</button><button class="small mobonly ghost" id="sideClose" style="flex:none">✕</button></div>
     <div class="chatlist" id="chatList"></div>
@@ -50,16 +67,19 @@
     <div class="log hidden" id="log"></div>
   </aside>
 </div>
+<div id="phrases" class="phrases hidden"></div>
+<div id="kura" class="kura hidden"></div>
+<div id="fly" class="flylayer"></div>
 <div id="resModal" class="modal hidden"><div class="inner" id="resInner"></div></div>
 <div id="menu" class="modal hidden"><div class="inner" id="menuInner"></div></div>
 <div id="guide" class="modal hidden"><div class="inner guide" id="guideInner"></div></div>
 <div id="emojiBar" class="emojibar hidden"></div><div id="bubbles" class="bubbles"></div><div id="fx" class="fx"></div><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../common/room.js?v=4"></script>
-<script src="engine.js?v=1"></script>
+<script src="../common/room.js?v=5"></script>
+<script src="engine.js?v=2"></script>
 <script src="bot.js?v=1"></script>
 <script src="../voice.js"></script>
 <script src="../common/account.js?v=2"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

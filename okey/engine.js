@@ -115,7 +115,8 @@
   }
   function endHand(st, winner, type, jokerFinish) {
     var mult = (type === 'cift' ? 2 : 1) * (jokerFinish ? 2 : 1), loss = 2 * mult;
-    if (winner != null) { for (var i = 0; i < 4; i++) if (i !== winner) st.score[i] -= loss; }
+    var d = [0, 0, 0, 0]; if (winner != null) { for (var i = 0; i < 4; i++) if (i !== winner) { st.score[i] -= loss; d[i] = -loss; } }
+    (st.hist = st.hist || []).push({ no: st.handNo, w: winner, type: type, joker: !!jokerFinish, d: d });
     st.handRes = { w: winner, type: type, joker: !!jokerFinish, loss: winner != null ? loss : 0 };
     if (winner != null) log(st, '🎉 ' + st.players[winner].name + (type === 'cift' ? ' çiftten' : '') + (jokerFinish ? ' okey atarak' : '') + ' eli bitirdi! Diğerleri −' + loss + '.');
     else log(st, '🀫 Ortada taş kalmadı, el berabere.');
@@ -166,7 +167,15 @@
       case 'start': {
         need(host && st.phase === 'lobby', 'Oyunu kurucu başlatır'); need(st.players.length === 4, 'Okey 4 kişiyle oynanır, bot ekleyebilirsin');
         st.score = [0, 0, 0, 0].map(function () { return st.settings.start; });
-        st.handNo = 0; st.dealer = rnd(4); st.log = []; startHand(st); return st;
+        st.handNo = 0; st.log = []; st.hist = [];
+        var pool = []; for (var q = 0; q < 104; q++) pool.push(q); shuffle(pool);
+        var kura = [], seen = {};
+        for (var z = 0; z < pool.length && kura.length < 4; z++) { var nn = num(pool[z]); if (!seen[nn]) { seen[nn] = 1; kura.push(pool[z]); } }
+        var best = 0; for (var y = 1; y < 4; y++) if (num(kura[y]) > num(kura[best])) best = y;
+        st.kura = { ids: kura, w: best, t: Date.now() };
+        st.dealer = (best + 3) % 4; startHand(st);
+        log(st, '🎲 Kura: ' + st.players.map(function (p, k) { return p.name + ' ' + num(kura[k]); }).join(', ') + '. En büyük ' + st.players[best].name + ', o başlıyor.');
+        return st;
       }
       case 'nextHand': { need(st.phase === 'handover', ''); startHand(st); return st; }
       case 'again': { need(host && st.phase === 'over', ''); st.phase = 'lobby'; st.h = null; st.c = null; return st; }
@@ -191,7 +200,8 @@
       need(me !== -1 && !st.acted[me] && !st.gost, 'Gösterge sadece ilk hamlenden önce gösterilir');
       var gh = hand(st, me), gid = gh.find(function (x) { return x < 104 && col(x) === col(st.ind) && num(x) === num(st.ind); });
       need(gid != null, 'Elinde gösterge taşı yok');
-      st.gost = { i: me, id: gid }; for (var g = 0; g < 4; g++) if (g !== me) st.score[g] -= 1;
+      st.gost = { i: me, id: gid }; var gd = [0, 0, 0, 0]; for (var g = 0; g < 4; g++) if (g !== me) { st.score[g] -= 1; gd[g] = -1; }
+      (st.hist = st.hist || []).push({ no: st.handNo, w: me, type: 'gosterge', d: gd });
       log(st, '👁 ' + st.players[me].name + ' göstergeyi gösterdi! Diğerleri −1.');
       if (st.score.some(function (s) { return s <= 0; })) { st.handRes = { w: me, type: 'gosterge', loss: 1 }; finishCheck(st); }
       return st;
