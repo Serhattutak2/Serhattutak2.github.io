@@ -1,7 +1,9 @@
 (function(){
 'use strict';
 var E = window.Okey101Engine, BOT = window.Okey101Bot;
-var SLOTS = 33;
+var COLS = 11, SLOTS = 33;
+function calcCols(){ COLS = matchMedia('(orientation:landscape)').matches ? 17 : 11; SLOTS = COLS * (COLS === 17 ? 2 : 3); return COLS; }
+calcCols();
 var ui = { tab: 'chat', sel: [], slots: null, slotKey: null, stage: [], stageType: null, want: null, srcRect: null };
 var K = RoomKit({ game: 'okey101', E: E, render: render, colorHex: function(k){ return E.colorOf(k).hex; },
   chatVisible: function(){ return ui.tab === 'chat' && !$('game').classList.contains('hidden') && (sideDocked() || $('side').classList.contains('open')); },
@@ -74,12 +76,12 @@ function animateLast(st, prev, mi){
     if (hideEl) hideEl.style.visibility = 'hidden';
     var node = l.kind === 'sol' && l.id != null ? tile(st, l.id) : (mine && st.drawn != null ? tile(st, st.drawn) : tile(st, null));
     fly(node, src, dst, function(){ if (hideEl) hideEl.style.visibility = ''; tak(.55); });
-  } else { for (var q = 0; q < 4; q++) tak(.6, q * .07); }
+  } else if (l.kind === 'geri'){ tak(.8); } else { for (var q = 0; q < 4; q++) tak(.6, q * .07); }
 }
 
 // ---------- Istaka ----------
 function loadSlots(st, h){
-  var key = 'o101_rack_' + K.room.code + '_' + st.hk;
+  calcCols(); var key = 'o101_rack_' + COLS + '_' + K.room.code + '_' + st.hk;
   if (ui.slotKey !== key){
     ui.slotKey = key; ui.sel = []; ui.stage = []; ui.stageType = null;
     try { ui.slots = JSON.parse(store(key) || 'null'); } catch(e){ ui.slots = null; }
@@ -110,7 +112,7 @@ function groupsOf(mode, st, h){
 }
 function arrange(mode, st, h){
   var groups = groupsOf(mode, st, h);
-  var slots = new Array(SLOTS).fill(null), pos = 0, W = 11;
+  var slots = new Array(SLOTS).fill(null), pos = 0, W = COLS;
   groups.forEach(function(g){
     var rowEnd = (Math.floor(pos / W) + 1) * W;
     if (pos + g.length > rowEnd && g.length <= W && rowEnd < SLOTS) pos = rowEnd;
@@ -125,7 +127,7 @@ function moveTo(id, j){
   var S = ui.slots, from = S.indexOf(id); if (from === -1 || from === j) return; S[from] = null;
   if (S[j] == null) S[j] = id;
   else {
-    var r0 = Math.floor(j / 11) * 11, r1 = r0 + 11, e = -1, best = 99;
+    var r0 = Math.floor(j / COLS) * COLS, r1 = r0 + COLS, e = -1, best = 99;
     for (var x = r0; x < r1; x++) if (S[x] == null && Math.abs(x - j) < best){ best = Math.abs(x - j); e = x; }
     if (e === -1){ S[from] = S[j]; S[j] = id; }
     else if (e > j){ for (var y = e; y > j; y--) S[y] = S[y - 1]; S[j] = id; }
@@ -207,7 +209,7 @@ function renderSeats(st, mi){
     pile.classList.remove('can');
   }
 }
-function takeLeft(st, mi){ if (!st.opened[mi] && !confirm('Soldan aldığın taşla bu el açmak zorundasın. Alınsın mı?')) return false; K.act({ type: 'drawLeft' }); return true; }
+function takeLeft(st, mi){ if (st.noLeft) { toast('Geri verdiğin taşı bu tur tekrar alamazsın'); return false; } K.act({ type: 'drawLeft' }); if (!st.opened[mi]) toast('Soldan aldın: bu taşla elini açmalısın. Açamazsan "Geri ver" (101 ceza).', 'info'); return true; }
 function renderCenter(st, mi){
   var my = mi >= 0 && st.phase === 'play' && st.turn === mi, me = mi >= 0 ? mi : 0;
   var D = $('deck'); D.innerHTML = ''; D.className = 'deck' + (my && st.step === 'draw' && st.cn ? ' can' : '');
@@ -217,7 +219,7 @@ function renderCenter(st, mi){
   D.onpointerdown = function(e){ var s = K.room.state; if (!(mi >= 0 && s.turn === mi && s.step === 'draw' && s.cn)) return; var top = D.querySelector('.tile:last-of-type'); if (top) beginDrag(e, top, { tap: function(){ K.act({ type: 'drawCenter' }); }, drop: function(t){ if (t.slot != null && ui.slots[t.slot] == null) ui.want = t.slot; K.act({ type: 'drawCenter' }); } }); };
   var I = $('indBox'); I.innerHTML = ''; I.appendChild(tile(st, st.ind)); I.appendChild(el('span', { class: 'lab', text: 'Gösterge' }));
   var L = $('pile3'), lt = (st.disc[(me + 3) % 4] || []).slice(-1)[0];
-  if (my && st.step === 'draw' && lt != null){
+  if (my && st.step === 'draw' && lt != null && !st.noLeft){
     L.classList.add('can');
     L.onpointerdown = function(e){ var t = L.querySelector('.slotp .tile:last-child'); if (t) beginDrag(e, t, { tap: function(){ takeLeft(K.room.state, mi); }, drop: function(tg){ if (tg.slot != null && ui.slots[tg.slot] == null) ui.want = tg.slot; if (!takeLeft(K.room.state, mi)) ui.want = null; } }); };
   } else L.onpointerdown = null;
@@ -240,7 +242,14 @@ function renderCenter(st, mi){
   var s = $('status'); s.className = 'status' + (my ? ' mine' : '');
   s.textContent = st.phase !== 'play' ? '🧮 El bitti' : my ? (st.step === 'draw' ? 'Sıra sende: taş çek' : (st.tookLeft != null ? 'Soldan aldın: bu el açmalısın' : st.opened[mi] ? 'Per indir, işle ya da taş at ↘' : 'Perlerini seç, 101 olunca "Aç"')) : st.players[st.turn].name + (st.step === 'draw' ? ' taş çekiyor…' : ' oynuyor…');
 }
-function doDiscard(id){ var st = K.room.state; id = id != null ? id : (ui.sel.length === 1 ? ui.sel[0] : null); if (id == null) return toast('Atmak için tek taş seç'); if (st.tookLeft != null) return toast('Soldan aldın: önce bu el açmalısın'); K.act({ type: 'discard', id: id }); ui.sel = []; }
+function doDiscard(id){
+  var st = K.room.state; id = id != null ? id : (ui.sel.length === 1 ? ui.sel[0] : null);
+  if (id == null) return toast('Atmak için tek taş seç');
+  if (st.tookLeft != null) return toast('Soldan aldın: önce elini aç ya da "Geri ver"');
+  var mi = K.myIdx(st);
+  if (st.table.length && E.hand(st, mi).length > 1 && E.islek(st, id) !== -1 && ui.warned !== id){ ui.warned = id; return toast('⚠️ Bu taş masadaki bir pere işlenir! Atarsan 101 ceza yazılır. Yine de atmak için tekrar at.'); }
+  ui.warned = null; K.act({ type: 'discard', id: id }); ui.sel = [];
+}
 function stageInfo(st){ var total = 0, ok = true; ui.stage.forEach(function(m){ var r = E.meld(st, m); if (!r.ok) ok = false; else total += r.value; }); return { total: total, ok: ok }; }
 function renderLobby(st, mi){
   var host = st.hostId === K.pid, n = st.players.length;
@@ -287,13 +296,16 @@ function renderMe(st, mi){
       A.appendChild(el('button', { class: 'small primary', text: '⬇ Per indir (' + selM.value + ')', onclick: function(){ K.act({ type: 'lay', ids: ui.sel.slice() }); ui.sel = []; } }));
     }
   }
+  if (st.phase === 'play' && !st.opened[mi]){ var bv = E.bestMelds(st, h).value, np = E.pairsIn(st, h).length; A.appendChild(el('span', { class: 'goal' + (bv >= E.OPEN_MIN || np >= E.PAIR_MIN ? ' ok' : ''), title: 'Elindeki en iyi perlerin toplamı / çift sayısı', text: 'Per ' + bv + '/' + E.OPEN_MIN + ' · ' + np + ' çift' })); }
+  if (disc && st.tookLeft != null) A.appendChild(el('button', { class: 'small', text: '↩ Geri ver (101 ceza)', onclick: function(){ K.act({ type: 'giveBack' }); } }));
   if (st.phase === 'play') A.appendChild(el('span', { class: 'tm', id: 'tm' }));
   if (disc) A.appendChild(el('button', { class: 'small primary', text: '⬇ At', disabled: ui.sel.length === 1 && st.tookLeft == null ? null : 'disabled', onclick: function(){ ui.srcRect = rectOf(document.querySelector('#rack .tile.sel')); doDiscard(); } }));
+  R.style.setProperty('--cols', COLS);
   ui.slots.forEach(function(id, k){
     var slot = el('div', { class: 'slot', 'data-k': k });
     slot.onclick = function(){ if (id == null && ui.sel.length === 1){ moveTo(ui.sel[0], k); ui.sel = []; renderMe(K.room.state, mi); renderCenter(K.room.state, mi); } };
     if (id != null){
-      var t = tile(st, id, (ui.sel.indexOf(id) !== -1 ? 'sel' : '') + (stg[id] ? ' stg' : '') + (ui.fresh === id ? ' new' : ''));
+      var t = tile(st, id, (ui.sel.indexOf(id) !== -1 ? 'sel' : '') + (stg[id] ? ' stg' : '') + (ui.fresh === id ? ' new' : '') + (st.table.length && st.phase === 'play' && E.islek(st, id) !== -1 ? ' islek' : ''));
       t.onpointerdown = function(e){
         beginDrag(e, t, {
           canPile: disc,
@@ -378,6 +390,8 @@ $('phraseBtn').onclick = function(){
 };
 document.addEventListener('click', function(e){ var P = $('phrases'); if (!P.classList.contains('hidden') && !e.target.closest('#phrases,#phraseBtn')) P.classList.add('hidden'); });
 $('sheetBtn').onclick = openSheet;
+window.addEventListener('resize', function(){ var c = COLS; calcCols(); if (c !== COLS && K.room && K.room.state && K.room.state.phase !== 'lobby'){ ui.slotKey = null; renderMe(K.room.state, K.myIdx(K.room.state)); } });
+(function(){ if (store('ahbap_rot_ok')) return; var r = el('div', { class: 'rotate' }, [ document.createTextNode('📱↻ Telefonunu yan çevir, masa büyüsün'), el('button', { class: 'small', text: '✕', onclick: function(){ r.remove(); store('ahbap_rot_ok', '1'); } }) ]); document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 9000); })();
 
 // ---------- Botlar ve süre ----------
 var botAt = 0;
@@ -404,7 +418,7 @@ $('menuBtn').onclick = function(){ K.openMenu({ title: '101 Okey', share: '🀄 
 function openGuide(){
   var b = $('guideInner'); b.innerHTML = '';
   b.appendChild(el('div', { class: 'hd' }, [ el('b', { text: '📖 101 Okey nasıl oynanır?' }), el('button', { class: 'small', text: 'Kapat', onclick: function(){ $('guide').classList.add('hidden'); } }) ]));
-  b.appendChild(el('div', { html: '<p>Başlayan 22, diğerleri 21 taş alır. Gösterge ve okey normal okeydeki gibidir (★ okey, ✿ sahte okey).</p><h3>📂 Eli açmak</h3><ul><li>Perlerinin (seri ve grup) sayı toplamı <b>101 ya da üstü</b> olunca elini açarsın.</li><li>Ya da en az <b>5 çiftle</b> açabilirsin.</li><li>Taşlara dokunarak seç, "Per ekle" ile açılışa ekle, 101 olunca "Aç". "🪄 Bul" en iyi perleri senin için seçer.</li><li>Soldan taş alırsan o el açmak zorundasın.</li></ul><h3>➕ Açtıktan sonra</h3><ul><li>Yeni perler indirebilir, masadaki perlere taş <b>işleyebilirsin</b> (taşı seç, yeşil yanan pere dokun).</li><li>Taşı sürükleyip masadaki pere bırakarak da işleyebilirsin.</li><li>Taşlarını sürükleyerek ıstakada yer değiştirebilirsin. Atmak için taşı seçip sağ alttaki yığına sürükle ya da dokun.</li><li>İlk elde kura çekilir: en büyük taşı çeken başlar.</li></ul><h3>🧮 Ceza</h3><ul><li>Elini bitiren −101 alır.</li><li>Açmayan oyuncu 202 ceza yer.</li><li>Açanlar elinde kalan taşların toplamını yazar (okey 25 sayılır).</li><li>Okey atarak bitirirsen bütün cezalar 2 kat. Çiftle açanın cezası 2 kat.</li><li>El sayısı bitince en az cezası olan kazanır.</li></ul>' }));
+  b.appendChild(el('div', { html: '<p>Başlayan 22, diğerleri 21 taş alır. Gösterge ve okey normal okeydeki gibidir (★ okey, ✿ sahte okey).</p><h3>📂 Eli açmak</h3><ul><li>Perlerinin (seri ve grup) sayı toplamı <b>101 ya da üstü</b> olunca elini açarsın.</li><li>Ya da en az <b>5 çiftle</b> açabilirsin.</li><li>Taşlara dokunarak seç, "Per ekle" ile açılışa ekle, 101 olunca "Aç". "🪄 Bul" en iyi perleri senin için seçer.</li><li>Soldan taş alırsan o taşı kullanarak elini açmak zorundasın. Açamazsan "↩ Geri ver" ile taşı iade edersin ve 101 ceza yazılır.</li></ul><h3>➕ Açtıktan sonra</h3><ul><li>Yeni perler indirebilir, masadaki perlere taş <b>işleyebilirsin</b> (taşı seç, yeşil yanan pere dokun).</li><li>Taşı sürükleyip masadaki pere bırakarak da işleyebilirsin.</li><li><b>İşlek taş cezası:</b> masadaki bir pere işlenebilen taşı atarsan 101 ceza yazılır. Istakanda turuncu çerçeveli taşlar işlenebilir taşlardır.</li><li>Taşlarını sürükleyerek ıstakada yer değiştirebilirsin. Atmak için taşı seçip sağ alttaki yığına sürükle ya da dokun.</li><li>İlk elde kura çekilir: en büyük taşı çeken başlar.</li></ul><h3>🧮 Ceza</h3><ul><li>Elini bitiren −101 alır.</li><li>Açmayan oyuncu 202 ceza yer.</li><li>Açanlar elinde kalan taşların toplamını yazar (okey 25 sayılır).</li><li>Okey atarak bitirirsen bütün cezalar 2 kat. Çiftle açanın cezası 2 kat.</li><li>El sayısı bitince en az cezası olan kazanır.</li></ul>' }));
   $('guide').classList.remove('hidden');
 }
 document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('[data-guide]'); if (t) openGuide(); });

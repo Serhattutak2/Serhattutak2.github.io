@@ -136,7 +136,7 @@
     var s = (st.dealer + 1) % 4;
     for (var p = 0; p < 4; p++) { var k = (s + p) % 4; setHand(st, k, all.splice(0, p === 0 ? 22 : 21)); }
     setCenter(st, all);
-    st.disc = [[], [], [], []]; st.table = []; st.opened = [0, 0, 0, 0]; st.openVal = [0, 0, 0, 0]; st.tookLeft = null;
+    st.disc = [[], [], [], []]; st.table = []; st.opened = [0, 0, 0, 0]; st.openVal = [0, 0, 0, 0]; st.tookLeft = null; st.noLeft = false; st.xp = [0, 0, 0, 0];
     st.turn = s; st.step = 'discard'; st.turnAt = Date.now(); st.phase = 'play'; st.last = null; st.handRes = null;
     var ok = okeyOf(st.ind);
     log(st, '🀄 ' + st.handNo + '. el. Gösterge ' + tname(st, st.ind) + ' → okey ' + TC[ok.c] + ' ' + ok.n + '. Açmak için 101 ya da 5 çift gerekir.');
@@ -153,8 +153,9 @@
     }
     if (winner == null) for (var j = 0; j < 4; j++) pen[j] = st.opened[j] ? handValue(st, hand(st, j)) : 101;
     for (var k = 0; k < 4; k++) st.score[k] += pen[k];
-    st.handRes = { w: winner, pen: pen, joker: !!jokerFinish };
-    (st.hist = st.hist || []).push({ no: st.handNo, w: winner, joker: !!jokerFinish, d: pen.slice() });
+    var xp = st.xp || [0, 0, 0, 0];
+    st.handRes = { w: winner, pen: pen, xp: xp.slice(), joker: !!jokerFinish };
+    (st.hist = st.hist || []).push({ no: st.handNo, w: winner, joker: !!jokerFinish, d: pen.map(function (x, k) { return x + xp[k]; }) });
     log(st, winner != null ? '🎉 ' + st.players[winner].name + ' eli bitirdi' + (jokerFinish ? ' (okey atarak, cezalar 2 kat)' : '') + '!' : '🀫 Ortada taş bitti, el kapandı.');
     if (st.handNo >= st.settings.hands) {
       var best = Math.min.apply(null, st.score); st.phase = 'over'; st.winner = st.score.indexOf(best);
@@ -202,6 +203,7 @@
       case 'timeout': {
         need(st.phase === 'play' && Date.now() - st.turnAt >= TURN_MS - 1500, 'Süre dolmadı');
         var who = st.turn; log(st, '⏱ ' + st.players[who].name + ' süreyi doldurdu.');
+        if (st.step === 'discard' && st.tookLeft != null) giveBack(st, who);
         if (st.step === 'draw') { if (!st.cn) { endHand(st, null); return st; } drawCenter(st, who); }
         var hh = hand(st, who), d = hh.filter(function (x) { return !isJoker(st, x); }).sort(function (p, q) { return num(q) - num(p); })[0];
         if (d == null) d = hh[0]; discard(st, who, d); return st;
@@ -211,18 +213,20 @@
     need(me === st.turn, 'Sıra sende değil');
     if (a.type === 'drawCenter') { need(st.step === 'draw', 'Önce taş at'); need(st.cn > 0, 'Ortada taş kalmadı'); drawCenter(st, me); return st; }
     if (a.type === 'drawLeft') {
-      need(st.step === 'draw', 'Önce taş at');
+      need(st.step === 'draw', 'Önce taş at'); need(!st.noLeft, 'Geri verdiğin taşı bu tur tekrar alamazsın');
       var L = st.disc[(me + 3) % 4]; need(L.length, 'Soldan alınacak taş yok');
       var id = L.pop(), h = hand(st, me); h.push(id); setHand(st, me, h);
       st.step = 'discard'; st.tookLeft = st.opened[me] ? null : id; st.last = { i: me, id: id, t: Date.now(), kind: 'sol' };
       return st;
     }
     need(st.step === 'discard', 'Önce taş çek');
+    if (a.type === 'giveBack') { need(st.tookLeft != null, 'Geri verilecek taş yok'); giveBack(st, me); return st; }
     if (a.type === 'open') { // seri/grup ile açma
       need(!st.opened[me], 'Zaten açtın');
       var melds = a.melds || []; need(melds.length, 'Per seç');
       var total = 0, all = [];
       melds.forEach(function (ids) { var m = meld(st, ids); need(m.ok && m.type !== 'pair', 'Geçersiz per var'); total += m.value; all = all.concat(ids); });
+      need(st.tookLeft == null || all.indexOf(st.tookLeft) !== -1, 'Soldan aldığın taşı açılışta kullanmalısın');
       need(total >= OPEN_MIN, 'Açmak için en az ' + OPEN_MIN + ' gerekli (şu an ' + total + ')');
       take(st, me, all);
       melds.forEach(function (ids) { var m = meld(st, ids); st.table.push({ ids: ids, owner: me, type: m.type }); });
@@ -235,6 +239,7 @@
       var pairs = a.pairs || []; need(pairs.length >= PAIR_MIN, 'Çiftle açmak için en az ' + PAIR_MIN + ' çift gerekli');
       var allp = [];
       pairs.forEach(function (ids) { var m = meld(st, ids); need(m.ok && m.type === 'pair', 'Geçersiz çift var'); allp = allp.concat(ids); });
+      need(st.tookLeft == null || allp.indexOf(st.tookLeft) !== -1, 'Soldan aldığın taşı açılışta kullanmalısın');
       take(st, me, allp);
       pairs.forEach(function (ids) { st.table.push({ ids: ids, owner: me, type: 'pair' }); });
       st.opened[me] = 2; st.tookLeft = null;
@@ -265,15 +270,26 @@
   function drawCenter(st, me) {
     var c = center(st), id = c.shift(); setCenter(st, c);
     var h = hand(st, me); h.push(id); setHand(st, me, h);
-    st.step = 'discard'; st.tookLeft = null; st.drawn = id; st.last = { i: me, id: null, t: Date.now(), kind: 'orta' };
+    st.step = 'discard'; st.tookLeft = null; st.noLeft = false; st.drawn = id; st.last = { i: me, id: null, t: Date.now(), kind: 'orta' };
+  }
+  function islek(st, id) { if (isJoker(st, id)) return -1; for (var k = 0; k < st.table.length; k++) if (canAddTo(st, st.table[k], [id])) return k; return -1; }
+  function penal(st, i, p, why) { st.xp = st.xp || [0, 0, 0, 0]; st.xp[i] += p; st.score[i] += p; log(st, '⚠️ ' + st.players[i].name + ' ' + why + ': +' + p + ' ceza.'); }
+  function giveBack(st, me) {
+    var id = st.tookLeft, h = hand(st, me), k = h.indexOf(id); if (k === -1) { st.tookLeft = null; return; }
+    h.splice(k, 1); setHand(st, me, h); st.disc[(me + 3) % 4].push(id);
+    st.tookLeft = null; st.noLeft = true; st.step = 'draw';
+    st.last = { i: me, id: id, t: Date.now(), kind: 'geri' };
+    penal(st, me, OPEN_MIN, 'soldan aldığı taşla açamadı, taşı geri verdi');
   }
   function discard(st, me, id) {
     var h = hand(st, me), k = h.indexOf(id); need(k !== -1, 'Bu taş elinde yok');
-    h.splice(k, 1); setHand(st, me, h); st.disc[me].push(id); st.tookLeft = null;
+    var isl = st.table.length && h.length > 1 ? islek(st, id) : -1;
+    h.splice(k, 1); setHand(st, me, h); st.disc[me].push(id); st.tookLeft = null; st.noLeft = false;
+    if (isl !== -1) penal(st, me, OPEN_MIN, 'masaya işlenebilen taşı attı');
     st.last = { i: me, id: id, t: Date.now(), kind: 'at' };
     if (!h.length) { need(st.opened[me], ''); endHand(st, me, isJoker(st, id)); return; }
     st.turn = (me + 1) % 4; st.step = 'draw'; st.turnAt = Date.now();
     if (!st.cn) endHand(st, null);
   }
-  return { newRoom: newRoom, apply: apply, hand: hand, col: col, num: num, okeyOf: okeyOf, isJoker: isJoker, val: val, tname: tname, meld: meld, bestMelds: bestMelds, pairsIn: pairsIn, canAddTo: canAddTo, candidates: candidates, handValue: handValue, TC: TC, TURN_MS: TURN_MS, OPEN_MIN: OPEN_MIN, PAIR_MIN: PAIR_MIN, COLORS: COLORS, colorOf: function (k) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].key === k) return COLORS[i]; return COLORS[0]; } };
+  return { newRoom: newRoom, apply: apply, islek: islek, hand: hand, col: col, num: num, okeyOf: okeyOf, isJoker: isJoker, val: val, tname: tname, meld: meld, bestMelds: bestMelds, pairsIn: pairsIn, canAddTo: canAddTo, candidates: candidates, handValue: handValue, TC: TC, TURN_MS: TURN_MS, OPEN_MIN: OPEN_MIN, PAIR_MIN: PAIR_MIN, COLORS: COLORS, colorOf: function (k) { for (var i = 0; i < COLORS.length; i++) if (COLORS[i].key === k) return COLORS[i]; return COLORS[0]; } };
 });

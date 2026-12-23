@@ -422,6 +422,7 @@ $('phraseBtn').onclick = function(){
 };
 document.addEventListener('click', function(e){ var P = $('phrases'); if (!P.classList.contains('hidden') && !e.target.closest('#phrases,#phraseBtn')) P.classList.add('hidden'); });
 $('sheetBtn').onclick = openSheet;
+(function(){ if (store('ahbap_rot_ok')) return; var r = el('div', { class: 'rotate' }, [ document.createTextNode('📱↻ Telefonunu yan çevir, masa büyüsün'), el('button', { class: 'small', text: '✕', onclick: function(){ r.remove(); store('ahbap_rot_ok', '1'); } }) ]); document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 9000); })();
 
 // ---------- Botlar ve süre ----------
 var botAt = 0;

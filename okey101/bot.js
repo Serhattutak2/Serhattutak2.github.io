@@ -18,14 +18,14 @@
     var h = E.hand(st, i);
     if (st.step === 'draw') {
       var L = st.disc[(i + 3) % 4], top = L[L.length - 1];
-      if (top != null && st.opened[i] && (E.isJoker(st, top) || fitsTable(st, top) !== -1 || useful(st, h, top) >= 5.5)) return { type: 'drawLeft' };
-      if (top != null && !st.opened[i] && E.bestMelds(st, h.concat([top])).value >= E.OPEN_MIN) return { type: 'drawLeft' };
+      if (top != null && st.opened[i] && !st.noLeft && (E.isJoker(st, top) || fitsTable(st, top) !== -1 || useful(st, h, top) >= 5.5)) return { type: 'drawLeft' };
+      if (top != null && !st.opened[i] && !st.noLeft){ var bb = E.bestMelds(st, h.concat([top])); if (bb.value >= E.OPEN_MIN && bb.melds.some(function (m) { return m.indexOf(top) !== -1; })) return { type: 'drawLeft' }; }
       if (!st.cn) return null;
       return { type: 'drawCenter' };
     }
     if (!st.opened[i]) {
       var b = E.bestMelds(st, h);
-      if (b.value >= E.OPEN_MIN) return { type: 'open', melds: b.melds };
+      if (b.value >= E.OPEN_MIN && (st.tookLeft == null || b.melds.some(function (m) { return m.indexOf(st.tookLeft) !== -1; }))) return { type: 'open', melds: b.melds };
       var p = E.pairsIn(st, h);
       if (p.length >= 6 || (p.length >= E.PAIR_MIN && b.value < 70)) return { type: 'openPairs', pairs: p };
     } else {
@@ -40,8 +40,8 @@
     // at: işe yaramayan, masaya işlenemeyen taş
     var best = null, bs = 1e9, keep = {};
     if (!st.opened[i]) E.bestMelds(st, h).melds.forEach(function (m) { m.forEach(function (id) { keep[id] = 1; }); });
-    h.forEach(function (id) { if (E.isJoker(st, id) && h.length > 1) return; var s = useful(st, h, id) + (keep[id] ? 50 : 0) + (st.opened[i] ? 0 : E.num(id) * 0.12) + (fitsTable(st, id) !== -1 ? 4 : 0) + Math.random() * .2; if (s < bs) { bs = s; best = id; } });
-    if (st.tookLeft != null) return null;
+    h.forEach(function (id) { if (E.isJoker(st, id) && h.length > 1) return; var s = useful(st, h, id) + (keep[id] ? 50 : 0) + (st.opened[i] ? 0 : E.num(id) * 0.12) + (fitsTable(st, id) !== -1 && st.table.length ? 80 : 0) + Math.random() * .2; if (s < bs) { bs = s; best = id; } });
+    if (st.tookLeft != null) return { type: 'giveBack' };
     return { type: 'discard', id: best == null ? h[0] : best };
   }
   var api = { decide: decide };
