@@ -129,7 +129,7 @@ input{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--l
 .tm{font-variant-numeric:tabular-nums;font-weight:900;padding:4px 9px;border-radius:9px;background:rgba(0,0,0,.4);border:1px solid var(--line);font-size:13px}.tm.low{background:var(--danger);color:#fff;animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{opacity:.6}}
 .fbar{width:100%;order:3;background:linear-gradient(90deg,#5fd08b,#2fa356);color:#052016;font-weight:900;text-align:center;border-radius:10px;padding:5px;font-size:13px;box-shadow:0 0 18px rgba(95,208,139,.5)}
-.rackwrap{position:relative;padding:0 2px}
+.rackwrap{position:relative;padding:0 2px;display:flex;justify-content:center}.rackwrap .rack{width:max-content;max-width:100%}
 .rack{position:relative;display:grid;grid-template-columns:repeat(15,var(--tw));justify-content:center;column-gap:calc(var(--tw)*.03);row-gap:calc(var(--tw)*.22);
  padding:calc(var(--tw)*.14) calc(var(--tw)*.2) calc(var(--tw)*.22);border-radius:12px 12px 16px 16px;background:var(--wood);background-size:600px 120px,auto;
  box-shadow:inset 0 2px 0 rgba(255,225,180,.45),inset 0 -4px 0 rgba(0,0,0,.35),0 10px 22px rgba(0,0,0,.6)}

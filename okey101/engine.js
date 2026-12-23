@@ -154,6 +154,7 @@
     if (winner == null) for (var j = 0; j < 4; j++) pen[j] = st.opened[j] ? handValue(st, hand(st, j)) : 101;
     for (var k = 0; k < 4; k++) st.score[k] += pen[k];
     st.handRes = { w: winner, pen: pen, joker: !!jokerFinish };
+    (st.hist = st.hist || []).push({ no: st.handNo, w: winner, joker: !!jokerFinish, d: pen.slice() });
     log(st, winner != null ? '🎉 ' + st.players[winner].name + ' eli bitirdi' + (jokerFinish ? ' (okey atarak, cezalar 2 kat)' : '') + '!' : '🀫 Ortada taş bitti, el kapandı.');
     if (st.handNo >= st.settings.hands) {
       var best = Math.min.apply(null, st.score); st.phase = 'over'; st.winner = st.score.indexOf(best);
@@ -181,7 +182,13 @@
       case 'addBot': { need(host && st.phase === 'lobby', ''); need(st.players.length < 4, 'Masa dolu'); st.players.push({ id: 'bot-' + Math.random().toString(36).slice(2, 8), name: BOTS[st.players.length], color: COLORS[st.players.length].key, av: '🤖', bot: true }); return st; }
       case 'removePlayer': { need(host && st.phase === 'lobby', ''); var t = a.i | 0; need(st.players[t] && st.players[t].id !== st.hostId, ''); if (!st.players[t].bot) st.kicked.push(st.players[t].id); st.players.splice(t, 1); st.players.forEach(function (p, k) { p.color = COLORS[k].key; }); return st; }
       case 'settings': { need(host && st.phase === 'lobby', ''); if (a.hands != null) st.settings.hands = [3, 5, 9].indexOf(a.hands | 0) !== -1 ? a.hands | 0 : 5; return st; }
-      case 'start': { need(host && st.phase === 'lobby', 'Oyunu kurucu başlatır'); need(st.players.length === 4, '101 Okey 4 kişiyle oynanır, bot ekleyebilirsin'); st.score = [0, 0, 0, 0]; st.handNo = 0; st.dealer = rnd(4); st.log = []; startHand(st); return st; }
+      case 'start': { need(host && st.phase === 'lobby', 'Oyunu kurucu başlatır'); need(st.players.length === 4, '101 Okey 4 kişiyle oynanır, bot ekleyebilirsin'); st.score = [0, 0, 0, 0]; st.handNo = 0; st.log = []; st.hist = [];
+        var pool = []; for (var q = 0; q < 104; q++) pool.push(q); shuffle(pool);
+        var kura = [], seen = {}; for (var z = 0; z < pool.length && kura.length < 4; z++) { var nn = num(pool[z]); if (!seen[nn]) { seen[nn] = 1; kura.push(pool[z]); } }
+        var best = 0; for (var y = 1; y < 4; y++) if (num(kura[y]) > num(kura[best])) best = y;
+        st.kura = { ids: kura, w: best, t: Date.now() }; st.dealer = (best + 3) % 4; startHand(st);
+        log(st, '🎲 Kura: ' + st.players.map(function (p, k) { return p.name + ' ' + num(kura[k]); }).join(', ') + '. En büyük ' + st.players[best].name + ', o başlıyor.');
+        return st; }
       case 'nextHand': { need(st.phase === 'handover', ''); startHand(st); return st; }
       case 'again': { need(host && st.phase === 'over', ''); st.phase = 'lobby'; st.h = null; st.c = null; return st; }
       case 'quit': case 'kick': {
