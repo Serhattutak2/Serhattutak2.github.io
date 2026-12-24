@@ -106,3 +106,4 @@ body.locked{overflow:hidden;position:fixed;inset:0;width:100%}
 .suits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.suits button{font-size:26px;padding:8px 0}.suits .r{color:#ff6b74}
 .acts{flex-wrap:wrap}
 @media (orientation:landscape) and (max-height:500px){.hand{padding-top:12px;min-height:0}.hand .pc{--cw:min(16vh,66px)}.trick{height:46vh;width:min(60vw,320px)}.trick .slot{--cw:min(13vh,58px)}.table{gap:4px}.score{padding:3px 8px}.tm0{padding:2px 8px}}
+.plist li.empty{border-style:dashed;opacity:.55;justify-content:center;font-size:13px}

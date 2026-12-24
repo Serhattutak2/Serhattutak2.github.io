@@ -7,6 +7,7 @@
 <title>PİŞTİ — Arkadaşlarla Online Pişti</title>
 <meta name="theme-color" content="#062b1d">
 <link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="../common/cardtable.css?v=1">
 </head>
 <body>
 <div id="home" class="screen hidden">
@@ -35,14 +36,21 @@
     <div class="row" style="justify-content:space-between"><button class="small" id="leaveBtn">← Çık</button><button class="small" data-guide>📖 Kurallar</button></div>
   </div>
 </div>
-<div id="game" class="hidden">
+<div id="game" class="ct hidden" style="--f1:#2f8a4e;--f2:#17603a;--f3:#06301b">
   <div class="top"><span class="net" id="netDot"></span><span class="grow" id="topTxt"></span>
+    <button class="small" id="phraseBtn" title="Hazır laflar">🗨️</button>
     <button class="small mobonly" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
     <button class="small" id="voiceBtn" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
     <button class="small" id="emojiBtn">😀</button><button class="small" id="menuBtn">☰</button></div>
-  <div class="score" id="score"></div>
-  <div class="table"><div class="opps" id="opps"></div><div class="center"><div class="deck" id="deck"></div><div class="pile" id="pile"></div></div><div class="status" id="status"></div></div>
-  <div class="me"><div class="acts" id="acts"></div><div class="hand" id="hand"></div></div>
+  <div class="ct-arena" id="arena">
+    <div class="ct-brand">PİŞTİ</div>
+    <div class="ct-info" id="info"></div><div class="ct-score" id="score"></div>
+    <div id="seat2"></div><div id="seat3"></div><div id="seat1"></div>
+    <div class="pdeck" id="deck"></div>
+    <div class="ct-trick pcenter" id="trick"></div>
+    <div class="ct-status" id="status"></div>
+  </div>
+  <div class="ct-me"><div class="ct-mebar"><div class="ct-meplate" id="meplate"></div><div class="ct-acts" id="acts"></div></div><div class="ct-hand" id="hand"></div></div>
   <aside class="side" id="side">
     <div class="tabs"><button id="tabChat" class="on">💬 Sohbet <span class="badge2 hidden" id="chatBadge2"></span></button><button id="tabLog">📜 Hamleler</button><button class="small mobonly ghost" id="sideClose" style="flex:none">✕</button></div>
     <div class="chatlist" id="chatList"></div>
@@ -53,13 +61,15 @@
 <div id="resModal" class="modal hidden"><div class="inner" id="resInner"></div></div>
 <div id="menu" class="modal hidden"><div class="inner" id="menuInner"></div></div>
 <div id="guide" class="modal hidden"><div class="inner guide" id="guideInner"></div></div>
-<div id="emojiBar" class="emojibar hidden"></div><div id="bubbles" class="bubbles"></div><div id="fx" class="fx"></div><div id="toast" class="toast hidden"></div>
+<div id="emojiBar" class="emojibar hidden"></div><div id="bubbles" class="bubbles"></div><div id="fx" class="fx"></div><div id="phrases" class="ct-phrases hidden"></div><div id="toast" class="toast hidden"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../common/room.js?v=5"></script>
+<script src="../common/cards.js?v=1"></script>
+<script src="../common/cardtable.js?v=1"></script>
 <script src="engine.js?v=1"></script>
 <script src="bot.js?v=1"></script>
 <script src="../voice.js"></script>
 <script src="../common/account.js?v=2"></script>
-<script src="app.js?v=sw1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

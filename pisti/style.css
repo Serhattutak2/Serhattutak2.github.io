@@ -92,3 +92,18 @@ input{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--l
 }
 @media (orientation:landscape) and (max-height:500px){.hand{padding-top:12px}.hand .pc{--cw:min(17vh,72px)}.pile .pc{--cw:min(17vh,66px)}.deck .pc{--cw:min(11vh,46px)}.table{gap:6px}.score{padding:4px 8px}.tm0{padding:3px 8px}}
 body.locked{overflow:hidden;position:fixed;inset:0;width:100%}
+.plist li.empty{border-style:dashed;opacity:.55;justify-content:center;font-size:13px}
+#game.ct .pcenter{width:calc(var(--cwb)*2.2);height:calc(var(--cwb)*1.9)}
+#game.ct .ppile{position:absolute;inset:0}
+#game.ct .ppile .pc{position:absolute;left:50%;top:50%;width:var(--cwb);height:calc(var(--cwb)*1.4)}
+#game.ct .ppile.hit .pc:last-child{box-shadow:0 0 0 3px var(--gold),0 0 24px rgba(255,207,90,.8)}
+#game.ct .pcnt{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);font-size:11.5px;font-weight:800;background:rgba(0,0,0,.4);border-radius:99px;padding:2px 9px;white-space:nowrap}
+#game.ct .pempty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--cwb);height:calc(var(--cwb)*1.4);border:2px dashed rgba(255,255,255,.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;opacity:.75;text-align:center}
+#game.ct .pdeck{position:absolute;left:calc(50% - var(--cwb)*2.6);top:52%;transform:translate(-50%,-50%);width:calc(var(--cwb)*.8);height:calc(var(--cwb)*1.12);z-index:2}
+#game.ct .pdeck .pc{position:absolute;inset:0;width:100%;height:100%}
+#game.ct .pdeck .pcnt{bottom:-4px}
+#game.ct #hand .pc.take{box-shadow:0 0 0 3px #5fd08b,0 0 18px rgba(95,208,139,.75)}
+.fx b.pisti{font-size:min(16vw,110px);color:#ffd166;text-shadow:0 4px 0 #8a5a00,0 0 40px rgba(255,200,60,.9);animation:pistiPop 1.6s ease both}
+@keyframes pistiPop{0%{transform:scale(.2) rotate(-12deg);opacity:0}18%{transform:scale(1.25) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(0)}85%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+@media (orientation:landscape) and (max-height:520px){#game.ct .pcenter{width:calc(var(--cwb)*1.6);height:calc(var(--cwb)*1.4)}#game.ct .ppile .pc{width:calc(var(--cwb)*.8);height:calc(var(--cwb)*1.12)}#game.ct .pempty{width:calc(var(--cwb)*.8);height:calc(var(--cwb)*1.12)}#game.ct .pdeck{left:calc(50% - var(--cwb)*1.9);width:calc(var(--cwb)*.62);height:calc(var(--cwb)*.87)}}
+@media (orientation:portrait){#game.ct .pdeck{left:calc(50% - var(--cwb)*2.1)}}
