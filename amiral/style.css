@@ -1,0 +1,32 @@
+:root{--bg:#04101f;--bg2:#0c2c52;--panel:#0b1d33;--panel2:#13304f;--line:#24507e;--text:#eef6ff;--muted:#9fbbd8;--gold:#ffd166;--accent2:#1d5fa8}
+.seas{width:100%;height:100%;display:flex;gap:2.5%;align-items:center;justify-content:center}
+.sea{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.sea .cap{font-weight:900;font-size:13px;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sea .grid{position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);border-radius:10px;overflow:hidden;
+  background:radial-gradient(circle at 30% 20%,rgba(120,200,255,.25),transparent 50%),repeating-radial-gradient(circle at 50% 120%,#0f4c85 0 6px,#0d4378 6px 13px),linear-gradient(180deg,#155a99,#0a3563);
+  box-shadow:0 0 0 3px #0a2a4a,0 0 0 5px #3f7fbf,0 14px 30px rgba(0,0,0,.55);animation:waves 9s linear infinite;background-size:100% 100%,180% 180%,100% 100%}
+@keyframes waves{to{background-position:0 0,40px 30px,0 0}}
+.sea .c{border-right:1px solid rgba(180,220,255,.12);border-bottom:1px solid rgba(180,220,255,.12);position:relative}
+.sea .c.can{cursor:crosshair}.sea .c.can:hover{background:rgba(255,209,102,.28);box-shadow:inset 0 0 0 2px rgba(255,209,102,.9)}
+/* boyutlar: yatayda yan yana, dikeyde üst üste */
+.sea.target .grid{width:min(54cqw,86cqh);aspect-ratio:1}
+.sea.mine .grid{width:min(38cqw,62cqh);aspect-ratio:1}
+.sea.mine.big .grid{width:min(90cqw,86cqh)}
+@media (orientation:portrait){.seas{flex-direction:column}.sea.target .grid{width:min(94cqw,58cqh)}.sea.mine .grid{width:min(60cqw,30cqh)}.sea.mine.big .grid{width:min(94cqw,86cqh)}.sea .cap{font-size:12px}}
+.ship{position:absolute;padding:5%;pointer-events:none;z-index:2}
+.ship:before{content:"";position:absolute;inset:12% 8%;border-radius:999px;background:linear-gradient(180deg,#b9c4cf,#7d8a98 55%,#4e5966);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 6px rgba(0,0,0,.5)}
+.ship.v:before{inset:8% 12%}
+.ship .deck{position:absolute;inset:34% 28%;border-radius:4px;background:repeating-linear-gradient(90deg,#55606b 0 6px,#3e4751 6px 9px);opacity:.9}
+.ship.v .deck{inset:28% 34%;background:repeating-linear-gradient(0deg,#55606b 0 6px,#3e4751 6px 9px)}
+.ship.sunk:before{background:linear-gradient(180deg,#4a3a32,#2a1a14);box-shadow:inset 0 0 8px #000}
+.ship.sunk{filter:drop-shadow(0 0 6px rgba(255,90,40,.6))}
+.mk{position:absolute;width:10%;height:10%;display:grid;place-items:center;z-index:3;pointer-events:none}
+.mk.miss:before{content:"";width:34%;height:34%;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 0 3px rgba(255,255,255,.25),0 0 0 6px rgba(255,255,255,.1)}
+.mk.hit:before,.mk.sunk:before{content:"";width:62%;height:62%;border-radius:50%;background:radial-gradient(circle,#fff3b0,#ffb020 35%,#ff4a1c 65%,rgba(255,40,0,0) 72%);animation:fire .5s ease-in-out infinite alternate}
+.mk.hit:after,.mk.sunk:after{content:"";position:absolute;width:40%;height:40%;left:30%;top:-10%;border-radius:50%;background:rgba(60,60,60,.55);filter:blur(2px);animation:smoke 2s ease-out infinite}
+@keyframes fire{to{transform:scale(1.15);filter:brightness(1.2)}}
+@keyframes smoke{0%{transform:translateY(0) scale(.6);opacity:.8}100%{transform:translateY(-120%) scale(1.6);opacity:0}}
+.mk.fresh{animation:drop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{0%{transform:scale(3);opacity:0}100%{transform:none;opacity:1}}
+.mk.miss.fresh:before{animation:splash .7s ease-out}
+@keyframes splash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}

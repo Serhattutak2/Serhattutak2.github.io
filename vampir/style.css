@@ -184,3 +184,23 @@ body.vote .sky{background:radial-gradient(900px 600px at 50% -10%,#6b1f2e 0%,tra
   .plist{grid-template-columns:1fr}
 }
 body.locked{overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+/* ---- köy manzarası ---- */
+.sky .vil{position:absolute;left:0;right:0;bottom:0;height:34%;min-height:150px}
+.sky .vil svg{width:100%;height:100%;display:block}
+.sky .vil .far{opacity:.9;transition:fill 1.2s}
+.sky .vil .win rect{animation:winf 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ffb84a)}
+.sky .vil .win rect:nth-child(3n){animation-delay:1.1s}.sky .vil .win rect:nth-child(4n){animation-duration:4.3s}
+@keyframes winf{0%{opacity:.95}70%{opacity:.8}100%{opacity:.45}}
+body.day .sky .vil .near{fill:#3a2a3e}body.day .sky .vil .far{fill:#6a4a6a}body.day .sky .vil .win{opacity:.15}
+.sky .bats i{position:absolute;font-size:22px;filter:brightness(.2) drop-shadow(0 0 4px rgba(160,140,255,.5));animation:bat 14s linear infinite;opacity:.85}
+.sky .bats i:nth-child(1){top:18%;animation-duration:13s}.sky .bats i:nth-child(2){top:28%;animation-duration:17s;animation-delay:-6s;font-size:16px}.sky .bats i:nth-child(3){top:12%;animation-duration:21s;animation-delay:-11s;font-size:13px}
+@keyframes bat{0%{left:-8%;transform:translateY(0) scaleX(-1)}25%{transform:translateY(-18px) scaleX(-1)}50%{transform:translateY(10px) scaleX(-1)}75%{transform:translateY(-12px) scaleX(-1)}100%{left:108%;transform:translateY(0) scaleX(-1)}}
+body.day .sky .bats{opacity:0}
+.sky .clouds{opacity:0;transition:opacity 1.2s}body.day .sky .clouds{opacity:1}
+.sky .clouds i{position:absolute;width:180px;height:44px;border-radius:44px;background:rgba(255,230,210,.45);filter:blur(2px);animation:cloud 60s linear infinite}
+.sky .clouds i:before,.sky .clouds i:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.sky .clouds i:before{width:80px;height:70px;left:30px;top:-34px}.sky .clouds i:after{width:60px;height:50px;left:90px;top:-22px}
+.sky .clouds i:nth-child(1){top:14%}.sky .clouds i:nth-child(2){top:26%;transform:scale(.7);animation-duration:80s;animation-delay:-30s}.sky .clouds i:nth-child(3){top:8%;transform:scale(.5);animation-duration:95s;animation-delay:-60s}
+@keyframes cloud{0%{left:-20%}100%{left:110%}}
+body.vote .sky .vil .win{opacity:.6}
+@media (prefers-reduced-motion:reduce){.sky .bats i,.sky .clouds i{animation:none}}

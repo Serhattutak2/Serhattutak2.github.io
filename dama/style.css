@@ -1,0 +1,25 @@
+:root{--bg:#120c07;--bg2:#3a2412;--panel:#24170c;--panel2:#3a2614;--line:#6b4724;--text:#fbf1e2;--muted:#d3b48c;--gold:#ffcf6a;--accent2:#7a4a1c}
+.stage{padding:8px}
+.dwrap{width:min(100cqw,100cqh);height:min(100cqw,100cqh);flex:none;padding:min(3.2vmin,18px);border-radius:16px;background:linear-gradient(135deg,#8a5426,#5a3312 60%,#3c200a);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,210,150,.25),inset 0 0 0 6px rgba(0,0,0,.25);position:relative}
+.dwrap:before{content:"";position:absolute;inset:0;border-radius:16px;background:repeating-linear-gradient(95deg,rgba(255,255,255,.03) 0 3px,rgba(0,0,0,.05) 3px 7px);pointer-events:none}
+.dboard{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:6px;overflow:hidden;box-shadow:0 0 0 2px #2a1404}
+.sq{position:relative;display:grid;place-items:center;cursor:pointer}
+.sq.lt{background:linear-gradient(135deg,#f0d6a8,#e2bf86)}
+.sq.dk{background:linear-gradient(135deg,#b67b45,#9a6232)}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(255,214,90,.28)}
+.sq.sel{box-shadow:inset 0 0 0 3px #ffd166,inset 0 0 0 100px rgba(255,214,90,.25)}
+.sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(40,160,80,.85);box-shadow:0 0 0 3px rgba(255,255,255,.6),0 0 12px rgba(60,220,120,.8);pointer-events:none}
+.pc{width:80%;height:80%;border-radius:50%;position:relative;transition:transform .15s}
+.pc.w{background:radial-gradient(circle at 36% 28%,#ffffff,#f3e8d2 45%,#c8b48e 80%);box-shadow:0 0 0 1.5px #a8946c,0 4px 0 #8a7650,0 7px 10px rgba(0,0,0,.45)}
+.pc.b{background:radial-gradient(circle at 36% 28%,#6a6a76,#2a2a32 50%,#0b0b0f 85%);box-shadow:0 0 0 1.5px #000,0 4px 0 #050507,0 7px 10px rgba(0,0,0,.55)}
+.pc:before{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.pc.b:before{border-color:rgba(255,255,255,.12)}
+.pc:after{content:"";position:absolute;left:18%;top:12%;width:38%;height:24%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),transparent 70%)}
+.pc.k{box-shadow:0 0 0 1.5px #a8946c,0 4px 0 #8a7650,0 8px 0 currentColor,0 9px 0 #8a7650,0 12px 12px rgba(0,0,0,.5);transform:translateY(-4px)}
+.pc.w.k{color:#e8dcc2}.pc.b.k{color:#1c1c22}
+.pc.k:before{content:"♛";display:grid;place-items:center;inset:0;border:0;font-size:min(5.2vmin,30px);color:#d8a030;text-shadow:0 1px 0 #6a4a10}
+.pc.can{cursor:pointer}
+.pc.must{animation:must 1s ease-in-out infinite}
+@keyframes must{50%{box-shadow:0 0 0 3px #ff6b6b,0 0 18px rgba(255,80,80,.9)}}
+.pc.ghost{position:absolute;animation:gone .5s ease-in forwards;animation-delay:.15s}
+@keyframes gone{to{transform:scale(.2);opacity:0}}

@@ -1,0 +1,33 @@
+:root{--bg:#160710;--bg2:#4a1430;--panel:#22101a;--panel2:#3a1a2c;--line:#6b2f4e;--text:#fdf0f6;--muted:#dcb2c6;--gold:#ffd166;--accent2:#7a2a50}
+.btable{position:relative;width:100%;height:100%}
+.bfelt{position:absolute;left:8%;right:8%;top:8%;bottom:26%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,#8a2650,#5e1434 65%,#3a0a1f);box-shadow:0 0 0 9px #3a1d0c,0 0 0 11px #b98a3e,0 20px 40px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.5)}
+.bseat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:3}
+.bfan{position:relative;width:70px;height:46px;margin-bottom:-14px}
+.bfan .pc{position:absolute;left:50%;bottom:0;width:30px;height:42px;transform-origin:50% 100%}
+.bav{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:radial-gradient(circle at 35% 28%,#fffaf0,#ead3a8 70%,#c9a46c);box-shadow:0 0 0 3px #1c1c1c,0 4px 10px rgba(0,0,0,.5)}
+.bcnt{position:absolute;right:-8px;bottom:-4px;min-width:22px;height:22px;border-radius:11px;background:linear-gradient(#ffe39a,#e9a72c);color:#3a2306;font-size:12px;font-weight:900;display:grid;place-items:center;padding:0 4px}
+.bname{font-size:11.5px;font-weight:800;background:rgba(0,0,0,.6);border-radius:9px;padding:1px 8px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.bseat.cur .bav{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.8)}
+.bseat.last .bav{animation:lastp .6s ease-in-out infinite alternate}@keyframes lastp{to{box-shadow:0 0 0 4px #ff5d6c,0 0 22px #ff5d6c}}
+.bmid{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:18px;z-index:2}
+.bpile{position:relative;width:min(14cqw,90px);height:min(19cqw,124px);--cw:min(10cqw,64px)}
+.bpile .pc{position:absolute;left:50%;top:50%;width:var(--cw);height:calc(var(--cw)*1.4)}
+.pcnt{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);font-size:11px;font-weight:800;background:rgba(0,0,0,.55);padding:1px 8px;border-radius:99px;white-space:nowrap}
+.need{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.45);border:2px solid var(--gold);border-radius:16px;padding:6px 14px}
+.need small{font-size:11px;color:var(--muted);font-weight:800}.need b{font-family:Georgia,serif;font-size:min(7cqw,34px);color:var(--gold);line-height:1.1}
+.claim{position:absolute;left:50%;top:calc(100% + 26px);transform:translateX(-50%);background:#fff6e6;color:#3a1608;border-radius:14px;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.claim:before{content:"";position:absolute;left:50%;top:-8px;border:6px solid transparent;border-bottom:8px solid #fff6e6;transform:translateX(-50%)}
+.bhand{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);height:calc(var(--cw)*1.4 + 18px);z-index:5}
+.bhand .pc{position:absolute;bottom:0;width:var(--cw);height:calc(var(--cw)*1.4);transition:transform .15s;cursor:pointer}
+.bhand .pc.match{box-shadow:0 0 0 2px #5fd08b,0 6px 14px rgba(0,0,0,.5)}
+.bhand .pc.on{transform:translateY(-18px);box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.8)}
+.reveal{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.72);border-radius:18px;padding:12px 16px;animation:rvin .3s ease-out}
+@keyframes rvin{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.rcards{display:flex;gap:6px;--cw:min(13cqw,70px)}.rcards .pc{width:var(--cw);height:calc(var(--cw)*1.4);animation:pflip .4s ease-out both}
+@keyframes pflip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.rcards .pc.bad{box-shadow:0 0 0 3px #ff5d6c}.rcards .pc.good{box-shadow:0 0 0 3px #5fd08b}
+.stamp{font-family:Georgia,serif;font-weight:900;font-size:28px;letter-spacing:.08em;padding:2px 14px;border:4px solid;border-radius:10px;transform:rotate(-8deg);animation:stamp .35s cubic-bezier(.2,1.6,.4,1) .3s both}
+.reveal.ok .stamp{color:#5fd08b}.reveal.lie .stamp{color:#ff5d6c}
+@keyframes stamp{0%{transform:rotate(-8deg) scale(3);opacity:0}100%{transform:rotate(-8deg);opacity:1}}
+.rtxt{font-size:13px;font-weight:800}
+@media (orientation:landscape) and (max-height:520px){.bfelt{bottom:30%}.bfan{display:none}.bmid{top:38%}}

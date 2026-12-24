@@ -5,6 +5,13 @@
 'use strict';
 var SUPA_URL = 'https://szxvlrcqgaiufsrutuko.supabase.co', SUPA_KEY = 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq';
 var GAMES = [
+  { id: 'kizma', name: 'Kızma Birader', min: 2, max: 4, eng: 'KizmaEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'dama', name: 'Türk Daması', min: 2, max: 2, eng: 'DamaEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'satranc', name: 'Satranç', min: 2, max: 2, eng: 'SatrancEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'mangala', name: 'Mangala', min: 2, max: 2, eng: 'MangalaEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'amiral', name: 'Amiral Battı', min: 2, max: 2, eng: 'AmiralEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'poker', name: 'Texas Poker', min: 2, max: 8, eng: 'PokerEngine', pre: ['../common/gamebase.js'], bots: true },
+  { id: 'blof', name: 'Blöf', min: 3, max: 8, eng: 'BlofEngine', pre: ['../common/gamebase.js'], bots: true },
   { id: 'okey', name: 'Okey', min: 4, max: 4, eng: 'OkeyEngine', bots: true },
   { id: 'okey101', name: '101 Okey', min: 4, max: 4, eng: 'Okey101Engine', bots: true },
   { id: 'king', name: 'King', min: 4, max: 4, eng: 'KingEngine', bots: true },

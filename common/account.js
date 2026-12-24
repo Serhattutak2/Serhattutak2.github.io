@@ -4,8 +4,8 @@
 'use strict';
 var URL0 = 'https://szxvlrcqgaiufsrutuko.supabase.co', KEY = 'sb_publishable_V1wsbCaTjIr2XtCxSYAmPQ_Qz6oILUq';
 var FN = URL0 + '/functions/v1/ahbap-auth';
-var NAMES = { fetih: 'Cihan Fatihi', emlak: 'Şehirlerin Kralı', vampir: 'Vampir Köylü', renk: 'Renk Kartı', ciz: 'Çiz Bil', tavla: 'Tavla', pisti: 'Pişti', isim: 'İsim Şehir', zar: 'Yalancı Zar', okey: 'Okey', batak: 'Batak', tabu: 'Tabu', casus: 'Kim Casus?', okey101: '101 Okey', king: 'King', sifre: 'Şifre Ekibi', bilgi: 'Bilgi Yarışması', sessiz: 'Sessiz Sinema' };
-var ICONS = { fetih: '⚔', emlak: '🏙', vampir: '🧛', renk: '🃏', ciz: '🎨', tavla: '🎲', pisti: '🂡', isim: '📝', zar: '🎲', okey: '🀄', batak: '♠', tabu: '🗣', casus: '🕵️', okey101: '🀄', king: '👑', sifre: '🕵️', bilgi: '🧠', sessiz: '🎭' };
+var NAMES = { fetih: 'Cihan Fatihi', emlak: 'Şehirlerin Kralı', vampir: 'Vampir Köylü', renk: 'Renk Kartı', ciz: 'Çiz Bil', tavla: 'Tavla', pisti: 'Pişti', isim: 'İsim Şehir', zar: 'Yalancı Zar', okey: 'Okey', batak: 'Batak', tabu: 'Tabu', casus: 'Kim Casus?', okey101: '101 Okey', king: 'King', sifre: 'Şifre Ekibi', bilgi: 'Bilgi Yarışması', sessiz: 'Sessiz Sinema', kizma: 'Kızma Birader', dama: 'Türk Daması', satranc: 'Satranç', mangala: 'Mangala', amiral: 'Amiral Battı', poker: 'Texas Poker', blof: 'Blöf' };
+var ICONS = { fetih: '⚔', emlak: '🏙', vampir: '🧛', renk: '🃏', ciz: '🎨', tavla: '🎲', pisti: '🂡', isim: '📝', zar: '🎲', okey: '🀄', batak: '♠', tabu: '🗣', casus: '🕵️', okey101: '🀄', king: '👑', sifre: '🕵️', bilgi: '🧠', sessiz: '🎭', kizma: '🎲', dama: '⚪', satranc: '♔', mangala: '🪨', amiral: '⚓', poker: '🃏', blof: '🤥' };
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ return null; } }
 function jget(k, d){ try { return JSON.parse(store(k)) || d; } catch(e){ return d; } }
 function el(t, a, k){ var e = document.createElement(t); if (a) for (var x in a){ var v = a[x]; if (v == null) continue; if (x === 'text') e.textContent = v; else if (x === 'class') e.className = v; else if (x.slice(0, 2) === 'on') e[x] = v; else e.setAttribute(x, v); } (k || []).forEach(function(c){ if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
@@ -32,7 +32,7 @@ function badges(list){
     ['⚔', 'Cihan Fatihi', w('fetih') >= 1], ['🏙', 'Emlak Kralı', w('emlak') >= 1], ['🧛', 'Köyün Kurtarıcısı', w('vampir') >= 3],
     ['🃏', 'Son Kart Ustası', w('renk') >= 5], ['🎨', 'Ressam', w('ciz') >= 3], ['🎯', 'Tavla Ustası', w('tavla') >= 5],
     ['🀄', 'Okey Ağası', w('okey') + w('okey101') >= 5], ['♠', 'Kart Kurdu', w('batak') + w('king') + w('pisti') >= 5], ['🧠', 'Bilgi Küpü', w('bilgi') >= 3],
-    ['🕵️', 'Usta Casus', w('casus') + w('sifre') >= 3], ['🎭', 'Parti Ruhu', w('tabu') + w('sessiz') + w('isim') >= 5], ['🌟', '18 Oyunun Hepsi', t.games >= 18]
+    ['🕵️', 'Usta Casus', w('casus') + w('sifre') >= 3], ['🎭', 'Parti Ruhu', w('tabu') + w('sessiz') + w('isim') >= 5], ['🌟', '25 Oyunun Hepsi', t.games >= 25]
   ].map(function(b){ return { i: b[0], n: b[1], on: !!b[2] }; });
 }
 function localStats(){ return jget('ahbap_local', {}); }

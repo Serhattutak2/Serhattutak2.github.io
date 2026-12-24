@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script src="../common/i18n.js?v=4"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Texas Poker — Ahbap Masası</title>
+<meta name="theme-color" content="#06140d">
+<link rel="stylesheet" href="../common/gamebase.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body class="g-poker">
+<div id="home" class="screen hidden">
+  <div class="card0">
+    <a class="back" href="../">← Ahbap Masası</a>
+    <img class="cover" src="../covers/poker.webp" alt="">
+    <div class="logo">TEXAS POKER</div>
+    <div class="sub">Arkadaşlarınla fişle poker. Gerçek para yok, sadece blöf, sabır ve eğlence!</div>
+    <div class="stack"><div><label class="lbl">Adın</label><input id="nameIn" maxlength="16" placeholder="Adını yaz"></div><button id="createBtn" class="primary" style="width:100%">Yeni Masa Kur</button></div>
+    <div class="divider">veya koda göre katıl</div>
+    <div class="row" style="flex-wrap:nowrap"><input id="codeIn" maxlength="6" placeholder="ODA KODU" style="text-transform:uppercase;letter-spacing:.2em"><button id="joinBtn">Katıl</button></div>
+    <div id="resumeBox" class="hidden" style="margin-top:12px"><button id="resumeBtn" style="width:100%"></button></div>
+    <div style="text-align:center;margin-top:16px"><button class="small" data-guide>📖 Nasıl oynanır?</button></div>
+  </div>
+</div>
+<div id="lobby" class="screen hidden">
+  <div class="card0 stack">
+    <div class="ttl">POKER MASASI</div>
+    <div><div class="code" id="lobbyCode"></div><div class="row" style="justify-content:center;margin-top:6px"><button class="small" id="shareBtn">🔗 Linki paylaş</button><button class="small" id="copyBtn">📋 Kopyala</button></div></div>
+    <div id="joinBox" class="hidden"><label class="lbl">Adın</label><div class="row" style="flex-wrap:nowrap"><input id="joinName" maxlength="16" placeholder="Adını yaz"><button id="joinRoomBtn" class="primary">Katıl</button></div></div>
+    <div><label class="lbl" id="countLbl">Oyuncular</label><ul class="plist" id="lobbyPlayers"></ul>
+      <div class="row" style="margin-top:8px"><button class="small" id="addBotBtn">🤖 Bot ekle</button></div></div>
+    <div id="lobbySettings" class="stack"></div>
+    <button id="startBtn" class="primary" style="width:100%">Oyunu Başlat</button>
+    <div class="muted" id="waitNote" style="text-align:center;font-size:13px"></div>
+    <div class="row" style="justify-content:space-between"><button class="small" id="leaveBtn">← Çık</button><button class="small" data-guide>📖 Kurallar</button></div>
+  </div>
+</div>
+<div id="game" class="hidden">
+  <div class="top"><span class="net" id="netDot"></span><span class="grow" id="topTxt"></span>
+    <button class="small" id="phraseBtn" title="Hazır laflar">🗨️</button>
+    <button class="small mobonly" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
+    <button class="small" id="voiceBtn" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
+    <button class="small" id="emojiBtn">😀</button><button class="small" id="menuBtn">☰</button></div>
+  <div class="pls" id="pls"></div>
+  <div class="stage" id="stage"></div>
+  <div class="bar"><span class="st" id="status"></span><span class="row" id="acts"></span><span class="tm hidden" id="tm"></span></div>
+  <aside class="side" id="side">
+    <div class="tabs"><button id="tabChat" class="on">💬 Sohbet <span class="badge2 hidden" id="chatBadge2"></span></button><button id="tabLog">📜 Hamleler</button><button class="small mobonly ghost" id="sideClose" style="flex:none">✕</button></div>
+    <div class="chatlist" id="chatList"></div>
+    <form class="chatform" id="chatForm"><input id="chatIn" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button class="primary" type="submit">➤</button></form>
+    <div class="log hidden" id="log"></div>
+  </aside>
+</div>
+<div id="resModal" class="modal hidden"><div class="inner" id="resInner"></div></div>
+<div id="menu" class="modal hidden"><div class="inner" id="menuInner"></div></div>
+<div id="guide" class="modal hidden"><div class="inner guide" id="guideInner"></div></div>
+<div id="emojiBar" class="emojibar hidden"></div><div id="phrases" class="phr hidden"></div><div id="bubbles" class="bubbles"></div><div id="fx" class="fx"></div><div id="toast" class="toast hidden"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../common/fx.js?v=1"></script>
+<script src="../common/room.js?v=5"></script>
+<script src="../common/gamebase.js?v=1"></script>
+<script src="../common/cards.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="bot.js?v=1"></script>
+<script src="../voice.js"></script>
+<script src="../common/account.js?v=2"></script>
+<script src="../common/gameui.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
