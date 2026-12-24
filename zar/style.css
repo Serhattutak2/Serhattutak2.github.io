@@ -129,3 +129,38 @@ button.liar{background:linear-gradient(180deg,#ff7a85,#c8283a);border-color:#fff
 .rv div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel2);border-radius:12px;padding:6px 8px}
 .rv .dz{--dz:30px}
 .rv b{min-width:90px}
+/* ---- yeni zar masası ---- */
+html,body{background:radial-gradient(900px 520px at 50% 38%,#6b3e1d,#3a1e0b 55%,#170a03)!important}
+#game{background:radial-gradient(1000px 560px at 50% 40%,rgba(255,200,120,.22),transparent 60%),repeating-linear-gradient(90deg,#4a2810 0 46px,#42230d 46px 48px,#53301a 48px 96px,#3d200c 96px 98px)}
+.dz{background:linear-gradient(145deg,#ffffff,#f3ead6 55%,#c9bc9c)!important;box-shadow:inset -3px -4px 6px rgba(0,0,0,.18),inset 3px 3px 5px rgba(255,255,255,.9),0 5px 9px rgba(0,0,0,.45);border:1px solid #b7a988;padding:calc(var(--dz,40px)*.12)}
+.dz i.on{background:radial-gradient(circle at 38% 34%,#d63a2c,#7a120c)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.dz.wild{background:linear-gradient(145deg,#fff3c4,#f3c95a 55%,#b8841c)!important}
+.dz.back{background:linear-gradient(145deg,#7b4421,#3d1c0d)!important}
+.cupwrap{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:calc(var(--cdz,48px)*3.4);height:calc(var(--cdz,48px)*1.7);margin:0 8px}
+.cup .dz{--dz:var(--cdz,48px)}
+.cupwrap{--cdz:clamp(38px,11vw,54px)}
+.drow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.drow .dz{transform:rotate(var(--r,0deg))}
+.drow .dz.pop{animation:dpop .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes dpop{0%{transform:translateY(-30px) rotate(200deg) scale(.4);opacity:0}100%{transform:rotate(var(--r,0deg));opacity:1}}
+.leather{position:absolute;left:50%;bottom:-4px;width:calc(var(--cdz,48px)*2.4);transform:translateX(-50%);transition:transform .55s cubic-bezier(.3,1.3,.5,1);cursor:pointer;z-index:2;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+.leather svg{display:block;width:100%;height:auto}
+.cupwrap.open .leather{transform:translate(calc(-50% - var(--cdz,48px)*2.3),4px) rotate(-18deg) scale(.62)}
+.cupwrap:not(.open) .drow{visibility:hidden}
+.cupwrap.shake .leather{animation:cshake .18s ease-in-out infinite alternate}
+@keyframes cshake{0%{transform:translateX(-50%) rotate(-9deg) translateY(-6px)}100%{transform:translateX(-50%) rotate(9deg) translateY(2px)}}
+.pz{background:linear-gradient(180deg,rgba(70,38,16,.92),rgba(36,18,6,.92))!important}
+.pz .mini span{background:linear-gradient(145deg,#fff,#d8cba9)!important;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.bubble2{background:linear-gradient(180deg,#fffaf0,#f3e2bd)!important;border:2px solid #c99a4a}
+.cupwrap.open .leather{left:0;transform:translate(-92%,4px) rotate(-18deg) scale(.62)}
+@media (orientation:landscape) and (max-height:500px){
+  #game{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"top" "sc" "tb" "me"!important}
+  #game .side{position:fixed!important;transform:translateX(105%);width:min(340px,92vw);z-index:30}
+  #game .side.open{transform:none}
+  #game .mobonly{display:inline-block!important}
+  .players{padding:4px 8px}.cupwrap{--cdz:44px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .bubble2{font-size:22px!important;padding:5px 14px!important;gap:8px}.bubble2 .dz{--dz:30px}.bidbox .who{font-size:12px}.bidbox .hist{display:none}
+  .cupwrap{--cdz:38px;height:52px}.cup{padding:2px 0}.faces .dz{--dz:30px}.ctrl{gap:4px}
+}

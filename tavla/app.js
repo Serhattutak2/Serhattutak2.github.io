@@ -19,30 +19,51 @@ function isTop(v){ return v >= 12; }
 function vOf(r, me){ return me === 1 ? 23 - r : r; }
 function rOf(v, me){ return me === 1 ? 23 - v : v; }
 function defs(svg){
-  svg.appendChild(S('defs', {}, [
-    grad('wood', [['0', '#8a4f24'], ['.5', '#6b3a18'], ['1', '#4a250d']], true),
-    grad('felt', [['0', '#ead8b0'], ['1', '#d4bb8c']]),
-    rgrad('c0', '#ffffff', '#cfc6b3'), rgrad('c1', '#8a3328', '#2b0c09'), rgrad('glow', 'rgba(255,230,140,.9)', 'rgba(255,230,140,0)')
-  ]));
-  function grad(id, st, diag){ var g = S('linearGradient', diag ? { id: id, x1: 0, y1: 0, x2: 1, y2: 1 } : { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); st.forEach(function(s){ g.appendChild(S('stop', { offset: s[0], 'stop-color': s[1] })); }); return g; }
-  function rgrad(id, a, b){ var g = S('radialGradient', { id: id, cx: '35%', cy: '30%' }); g.appendChild(S('stop', { offset: '0', 'stop-color': a })); g.appendChild(S('stop', { offset: '1', 'stop-color': b })); return g; }
+  var d = S('defs', {});
+  d.innerHTML = '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.32" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .32  0 0 0 0 .16  0 0 0 0 .05  0 0 0 1.4 -.35"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+    + '<filter id="leather" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>'
+    + '<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-opacity=".55"/></filter>'
+    + '<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a5a2a"/><stop offset=".5" stop-color="#7a4219"/><stop offset="1" stop-color="#4e260c"/></linearGradient>'
+    + '<linearGradient id="woodbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b1c08"/><stop offset=".5" stop-color="#6b3a16"/><stop offset="1" stop-color="#3b1c08"/></linearGradient>'
+    + '<radialGradient id="felt" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#2f6b4c"/><stop offset="1" stop-color="#173d2a"/></radialGradient>'
+    + '<linearGradient id="ptA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d6a7"/><stop offset="1" stop-color="#c7a56a"/></linearGradient>'
+    + '<linearGradient id="ptB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b2a22"/><stop offset="1" stop-color="#5e130f"/></linearGradient>'
+    + '<radialGradient id="c0" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f1e7d2"/><stop offset="1" stop-color="#bfae8c"/></radialGradient>'
+    + '<radialGradient id="c1" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#5a5a66"/><stop offset=".5" stop-color="#25252d"/><stop offset="1" stop-color="#08080b"/></radialGradient>'
+    + '<radialGradient id="spec" cx="35%" cy="25%" r="40%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f3ecdc"/><stop offset="1" stop-color="#cdbf9f"/></linearGradient>'
+    + '<radialGradient id="pip" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#d2322a"/><stop offset="1" stop-color="#6e0f0b"/></radialGradient>'
+    + '<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#d8a640"/><stop offset="1" stop-color="#8a6116"/></linearGradient>';
+  svg.appendChild(d);
 }
 function checker(x, y, p, label, hl){
-  var g = S('g', { class: 'chk' });
-  g.appendChild(S('circle', { cx: x + 1.5, cy: y + 4, r: 29, fill: 'rgba(0,0,0,.35)' }));
-  g.appendChild(S('circle', { cx: x, cy: y, r: 29, fill: 'url(#c' + p + ')', stroke: p ? '#1a0604' : '#9c9381', 'stroke-width': 2 }));
-  g.appendChild(S('circle', { cx: x, cy: y, r: 19, fill: 'none', stroke: p ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.12)', 'stroke-width': 2 }));
-  if (hl) g.appendChild(S('circle', { cx: x, cy: y, r: 31, fill: 'none', stroke: '#ffd166', 'stroke-width': 5 }));
-  if (label){ var t = S('text', { x: x, y: y + 9, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 900, fill: p ? '#fff' : '#3a2306', 'font-family': 'Inter,Arial' }); t.textContent = label; g.appendChild(t); }
+  var g = S('g', { class: 'chk', transform: 'translate(' + x + ' ' + y + ')' });
+  g.appendChild(S('circle', { cx: 2, cy: 6, r: 29.5, fill: 'rgba(0,0,0,.45)' }));
+  g.appendChild(S('circle', { r: 29.5, fill: p ? '#050507' : '#9c8a66' }));
+  g.appendChild(S('circle', { r: 27.5, fill: 'url(#c' + p + ')' }));
+  g.appendChild(S('circle', { r: 21, fill: 'none', stroke: p ? 'rgba(255,255,255,.14)' : 'rgba(110,85,40,.35)', 'stroke-width': 2.5 }));
+  g.appendChild(S('circle', { r: 14, fill: 'none', stroke: p ? 'rgba(0,0,0,.5)' : 'rgba(255,255,255,.7)', 'stroke-width': 2 }));
+  g.appendChild(S('circle', { r: 13, fill: 'none', stroke: p ? 'rgba(255,255,255,.08)' : 'rgba(120,90,40,.25)', 'stroke-width': 1.5 }));
+  g.appendChild(S('ellipse', { cx: -8, cy: -11, rx: 14, ry: 8, fill: 'url(#spec)' }));
+  if (hl) g.appendChild(S('circle', { r: 32, fill: 'none', stroke: '#ffd166', 'stroke-width': 5, class: 'hlring' }));
+  if (label){ var t = S('text', { y: 9, 'text-anchor': 'middle', 'font-size': 25, 'font-weight': 900, fill: p ? '#ffd98a' : '#5a3a10', 'font-family': 'Georgia,serif' }); t.textContent = label; g.appendChild(t); }
   return g;
 }
-function die(x, y, n, used){
-  var g = S('g', { opacity: used ? .35 : 1 });
-  g.appendChild(S('rect', { x: x - 30 + 2, y: y - 30 + 5, width: 60, height: 60, rx: 12, fill: 'rgba(0,0,0,.35)' }));
-  g.appendChild(S('rect', { x: x - 30, y: y - 30, width: 60, height: 60, rx: 12, fill: '#fffdf6', stroke: '#c8bfa8', 'stroke-width': 2 }));
+function die(x, y, n, used, spin){
+  var g = S('g', { transform: 'translate(' + x + ' ' + y + ')', opacity: used ? .35 : 1 });
+  var inner = S('g', { class: spin ? 'droll' : '' });
+  inner.appendChild(S('rect', { x: -28, y: -24, width: 62, height: 62, rx: 13, fill: 'rgba(0,0,0,.45)' }));
+  inner.appendChild(S('rect', { x: -31, y: -31, width: 62, height: 62, rx: 13, fill: 'url(#die)', stroke: '#a8987a', 'stroke-width': 1.5 }));
+  inner.appendChild(S('rect', { x: -26, y: -28, width: 40, height: 10, rx: 5, fill: '#fff', opacity: .7 }));
   var P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
-  P.forEach(function(q){ g.appendChild(S('circle', { cx: x + q[0] * 15, cy: y + q[1] * 15, r: 6, fill: '#a3201b' })); });
+  P.forEach(function(q){ inner.appendChild(S('circle', { cx: q[0] * 15, cy: q[1] * 15 + .8, r: n === 1 ? 8.5 : 6.2, fill: 'rgba(0,0,0,.25)' })); inner.appendChild(S('circle', { cx: q[0] * 15, cy: q[1] * 15, r: n === 1 ? 8 : 6, fill: 'url(#pip)' })); });
+  g.appendChild(inner);
   return g;
+}
+function chkPos(st, r, me, idx){
+  if (r === 'bar') return null;
+  var v = vOf(r, me), x = pointX(v), top = isTop(v), k = Math.min(idx, 4);
+  return { x: x, y: top ? 60 + k * 56 : 660 - k * 56 };
 }
 function drawBoard(st, mi){
   var svg = $('bd'); svg.innerHTML = ''; defs(svg);
@@ -53,24 +74,32 @@ function drawBoard(st, mi){
   if (ui.sel != null && !srcs[ui.sel]) ui.sel = null;
   if (ui.sel == null && myTurn && st.bar[mi] && srcs.bar) ui.sel = 'bar';
   if (ui.sel != null){ dsts = {}; L.forEach(function(m){ if (String(m.from) === String(ui.sel)) dsts[m.to] = 1; }); }
-  svg.appendChild(S('rect', { x: 0, y: 0, width: 1000, height: 720, rx: 22, fill: 'url(#wood)' }));
-  svg.appendChild(S('rect', { x: 36, y: 26, width: 428, height: 668, rx: 6, fill: 'url(#felt)' }));
-  svg.appendChild(S('rect', { x: 516, y: 26, width: 428, height: 668, rx: 6, fill: 'url(#felt)' }));
-  svg.appendChild(S('rect', { x: 464, y: 18, width: 52, height: 684, fill: '#3a1d0b' }));
-  svg.appendChild(S('rect', { x: 950, y: 26, width: 44, height: 668, rx: 6, fill: '#3a1d0b' }));
+  svg.appendChild(S('rect', { x: 0, y: 0, width: 1000, height: 720, rx: 24, fill: 'url(#wood)' }));
+  svg.appendChild(S('rect', { x: 0, y: 0, width: 1000, height: 720, rx: 24, fill: '#000', filter: 'url(#grain)' }));
+  svg.appendChild(S('rect', { x: 6, y: 6, width: 988, height: 708, rx: 20, fill: 'none', stroke: 'url(#gold)', 'stroke-width': 2.5, opacity: .8 }));
+  [[36, 26], [516, 26]].forEach(function(q){
+    svg.appendChild(S('rect', { x: q[0] - 4, y: q[1] - 4, width: 436, height: 676, rx: 8, fill: '#2a1305' }));
+    svg.appendChild(S('rect', { x: q[0], y: q[1], width: 428, height: 668, rx: 6, fill: 'url(#felt)' }));
+    svg.appendChild(S('rect', { x: q[0], y: q[1], width: 428, height: 668, rx: 6, fill: '#000', filter: 'url(#leather)' }));
+    svg.appendChild(S('rect', { x: q[0] + 4, y: q[1] + 4, width: 420, height: 660, rx: 4, fill: 'none', stroke: 'rgba(255,220,150,.22)', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+  });
+  svg.appendChild(S('rect', { x: 464, y: 14, width: 52, height: 692, fill: 'url(#woodbar)' }));
+  [150, 570].forEach(function(y){ svg.appendChild(S('rect', { x: 476, y: y - 30, width: 28, height: 60, rx: 5, fill: 'url(#gold)', stroke: '#5a3a0a', 'stroke-width': 1.5 })); svg.appendChild(S('circle', { cx: 490, cy: y - 18, r: 2.5, fill: '#5a3a0a' })); svg.appendChild(S('circle', { cx: 490, cy: y + 18, r: 2.5, fill: '#5a3a0a' })); });
+  svg.appendChild(S('rect', { x: 950, y: 26, width: 44, height: 668, rx: 6, fill: '#2a1305' }));
+  svg.appendChild(S('rect', { x: 954, y: 30, width: 36, height: 660, rx: 5, fill: '#14301f' }));
   var last = st.last && st.last.moves ? st.last.moves : [];
   for (var v = 0; v < 24; v++){
     var r = rOf(v, me), x = pointX(v), top = isTop(v);
-    var col = v % 2 ? '#2f5d4a' : '#7a2a24';
-    var tri = S('path', { d: top ? 'M' + (x - 33) + ' 26 L' + (x + 33) + ' 26 L' + x + ' 320Z' : 'M' + (x - 33) + ' 694 L' + (x + 33) + ' 694 L' + x + ' 400Z', fill: col });
-    svg.appendChild(tri);
+    var dd = top ? 'M' + (x - 32) + ' 26 L' + (x + 32) + ' 26 L' + x + ' 318Z' : 'M' + (x - 32) + ' 694 L' + (x + 32) + ' 694 L' + x + ' 402Z';
+    svg.appendChild(S('path', { d: dd, fill: v % 2 ? 'url(#ptB)' : 'url(#ptA)', stroke: 'rgba(255,215,140,.55)', 'stroke-width': 1.2 }));
+    svg.appendChild(S('path', { d: top ? 'M' + (x - 16) + ' 26 L' + (x + 16) + ' 26 L' + x + ' 170Z' : 'M' + (x - 16) + ' 694 L' + (x + 16) + ' 694 L' + x + ' 550Z', fill: v % 2 ? 'rgba(255,190,150,.13)' : 'rgba(120,70,20,.16)' }));
     if (dsts[r]) svg.appendChild(S('path', { d: top ? 'M' + (x - 33) + ' 26 L' + (x + 33) + ' 26 L' + x + ' 320Z' : 'M' + (x - 33) + ' 694 L' + (x + 33) + ' 694 L' + x + ' 400Z', fill: 'rgba(255,209,102,.55)' }));
     var wasLast = last.some(function(m){ return m.to === r || m.from === r; });
     if (wasLast) svg.appendChild(S('rect', { x: x - 33, y: top ? 26 : 688, width: 66, height: 6, fill: '#ffd166' }));
     var n = st.board[r], p = n > 0 ? 0 : 1, c = Math.abs(n);
     for (var k = 0; k < Math.min(c, 5); k++){
       var y = top ? 58 + k * 56 : 662 - k * 56;
-      svg.appendChild(checker(x, y, p, k === 4 && c > 5 ? '' + c : '', k === Math.min(c, 5) - 1 && String(ui.sel) === String(r)));
+      var cg = checker(x, y, p, k === 4 && c > 5 ? '' + c : '', k === Math.min(c, 5) - 1 && String(ui.sel) === String(r)); cg.setAttribute('data-pt', r); cg.setAttribute('data-k', k); svg.appendChild(cg);
     }
     var hit = S('rect', { x: x - 35, y: top ? 26 : 360, width: 70, height: 334, fill: 'transparent', class: 'pt' });
     (function(r){ hit.addEventListener('click', function(){ onPoint(r); }); })(r);
@@ -85,14 +114,14 @@ function drawBoard(st, mi){
   // toplanan pullar
   [0, 1].forEach(function(p){
     var n = st.off[p], mineSide = p === me;
-    for (var k = 0; k < n; k++) svg.appendChild(S('rect', { x: 956, y: mineSide ? 682 - k * 20 : 32 + k * 20, width: 32, height: 16, rx: 4, fill: p ? '#5a1d16' : '#f3ead8', stroke: '#000', 'stroke-opacity': .4 }));
+    for (var k = 0; k < n; k++){ svg.appendChild(S('rect', { x: 957, y: mineSide ? 674 - k * 20 : 34 + k * 20, width: 30, height: 16, rx: 5, fill: p ? '#1c1c22' : '#efe3c8', stroke: p ? '#000' : '#9c8a66', 'stroke-width': 1.2 })); svg.appendChild(S('rect', { x: 960, y: (mineSide ? 674 - k * 20 : 34 + k * 20) + 2, width: 24, height: 4, rx: 2, fill: '#fff', opacity: p ? .15 : .6 })); }
   });
   if (dsts.off){ var oh = S('rect', { x: 948, y: 360, width: 48, height: 334, rx: 8, fill: 'rgba(255,209,102,.5)', class: 'pt' }); oh.addEventListener('click', function(){ onPoint('off'); }); svg.appendChild(oh); }
   // zarlar
   if (st.dice){
     var dx = st.turn === me ? 730 : 250, used = st.left.slice(), shown = st.dice[0] === st.dice[1] ? [st.dice[0], st.dice[0], st.dice[0], st.dice[0]] : st.dice.slice();
     var g = S('g', { class: 'dice' });
-    shown.forEach(function(d, i){ var u = used.indexOf(d); var isUsed = u === -1; if (!isUsed) used.splice(u, 1); g.appendChild(die(dx + (i - (shown.length - 1) / 2) * 72, 360, d, isUsed)); });
+    shown.forEach(function(d, i){ var u = used.indexOf(d); var isUsed = u === -1; if (!isUsed) used.splice(u, 1); g.appendChild(die(dx + (i - (shown.length - 1) / 2) * 72, 360, d, isUsed, ui.rollAnim === st.rollId)); });
     svg.appendChild(g);
   } else if (st.phase === 'play' && myTurn){
     var rb = S('g', { class: 'pt' });
@@ -113,16 +142,41 @@ function onPoint(r){
   // tek dokunuşla: yalnız tek hedef varsa direkt oyna
   ui.sel = null; drawBoard(st, mi);
 }
+function animMove(st, mi, m, prev){
+  if (m.to === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var me = mi === 1 ? 1 : 0, svg = $('bd'), c = Math.abs(st.board[m.to]), g = svg.querySelector('g.chk[data-pt="' + m.to + '"][data-k="' + (Math.min(c, 5) - 1) + '"]'); if (!g) return;
+  var to = chkPos(st, m.to, me, Math.min(c, 5) - 1), from;
+  if (m.from === 'bar'){ var side = st.turn === me; from = { x: 490, y: side ? 470 : 250 }; }
+  else from = chkPos(st, m.from, me, Math.min(Math.abs(st.board[m.from]), 4));
+  if (!from || !to) return;
+  var t0 = performance.now(), D = 420, lift = Math.min(160, Math.abs(to.x - from.x) * .25 + 40);
+  g.parentNode.appendChild(g);
+  (function step(now){
+    var t = Math.min(1, (now - t0) / D), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e - Math.sin(Math.PI * e) * lift;
+    g.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (1 + Math.sin(Math.PI * e) * .12) + ')');
+    if (t < 1) requestAnimationFrame(step); else { g.setAttribute('transform', 'translate(' + to.x + ' ' + to.y + ')'); clack(); }
+  })(t0);
+}
+function clack(){
+  if (window.__ahbapMuted) return;
+  try { var A = clack.a || (clack.a = new (window.AudioContext || window.webkitAudioContext)()), t = A.currentTime, len = .05, b = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 6);
+    var src = A.createBufferSource(); src.buffer = b; var f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.2; var gn = A.createGain(); gn.gain.value = .9;
+    src.connect(f); f.connect(gn); gn.connect(A.destination); src.start(t); } catch(e){}
+}
 function roll(){ K.act({ type: 'roll' }).then(function(ok){ if (ok) K.sfx('dice'); }); }
 
 // ---------- Ekranlar ----------
 function render(prev){
-  var st = K.room.state, mi = K.myIdx(st);
+  var st = K.room.state, mi = K.myIdx(st); window.__ahbapMuted = !K.soundOn();
   if (st.phase === 'lobby'){ show('lobby'); renderLobby(st, mi); $('resModal').classList.add('hidden'); return; }
   show('game');
   if (prev && prev.turn !== st.turn) ui.sel = null;
+  if (prev && st.rollId && st.rollId !== prev.rollId){ ui.rollAnim = st.rollId; clearTimeout(ui.rollT); ui.rollT = setTimeout(function(){ ui.rollAnim = null; }, 900); }
   renderTop(st, mi); drawBoard(st, mi); renderBottom(st, mi); renderLog(st);
   if (prev && st.rollId !== prev.rollId && st.turn !== mi) K.sfx('dice');
+  if (prev && st.moves && prev.moves && st.rollId === prev.rollId && st.moves.length === prev.moves.length + 1) animMove(st, mi, st.moves[st.moves.length - 1], prev);
   if (prev && prev.turn !== st.turn && st.turn === mi && st.phase === 'play'){ K.sfx('turn'); try { navigator.vibrate && navigator.vibrate(30); } catch(e){} }
   if (st.phase === 'gameover' || st.phase === 'over') renderResult(st, mi, prev); else $('resModal').classList.add('hidden');
 }
@@ -148,7 +202,7 @@ function renderTop(st, mi){
   var order = mi === 1 ? [1, 0] : [0, 1];
   order.forEach(function(i){
     var p = st.players[i]; if (!p) return;
-    box.appendChild(el('div', { class: 'pcard' + (st.turn === i && st.phase === 'play' ? ' cur' : '') }, [ el('span', { class: 'chk', style: 'background:radial-gradient(circle at 35% 30%,' + (i ? '#8a3328,#2b0c09' : '#fff,#cfc6b3') + ')' }),
+    box.appendChild(el('div', { class: 'pcard' + (st.turn === i && st.phase === 'play' ? ' cur' : '') }, [ el('span', { class: 'chk', style: 'background:radial-gradient(circle at 35% 30%,' + (i ? '#5a5a66,#08080b' : '#fff,#cfc6b3') + ')' }),
       el('div', { style: 'min-width:0' }, [ el('div', { class: 'nm', text: p.name + (i === mi ? ' (sen)' : '') }), el('small', { text: 'Kalan yol ' + E.pips(st, i) + ' · toplanan ' + st.off[i] + '/15' }) ]), el('span', { class: 'sc', text: p.score || 0 }) ]));
   });
 }

@@ -9,6 +9,7 @@ function el(tag, attrs, kids){
   return e;
 }
 var CT = {};
+function mk(c, cls){ return (CT.make || AhbapCards.card)(c, cls); }
 // oyuncunun ekrandaki yeri: 0 ben (alt), 1 sağ, 2 karşı, 3 sol. 2 kişilikte rakip karşıda.
 CT.pos = function(n, me, i){ var k = (i - (me >= 0 ? me : 0) + n) % n; if (n === 2) return k ? 2 : 0; if (n === 3) return [0, 1, 3][k]; return k; };
 CT.avatar = function(av, badge, team){
@@ -24,7 +25,7 @@ CT.seat = function(box, o){
   box.appendChild(pl);
   if (o.n){
     var f = el('div', { class: 'ct-fan' }), n = Math.min(o.n, 13), spread = Math.min(70, n * 7);
-    for (var i = 0; i < n; i++){ var c = AhbapCards.card(null); var a = n > 1 ? -spread / 2 + spread * i / (n - 1) : 0; c.style.transform = 'translateX(-50%) rotate(' + a + 'deg)'; f.appendChild(c); }
+    for (var i = 0; i < n; i++){ var c = mk(null); var a = n > 1 ? -spread / 2 + spread * i / (n - 1) : 0; c.style.transform = 'translateX(-50%) rotate(' + a + 'deg)'; f.appendChild(c); }
     box.appendChild(f);
   }
 };
@@ -32,13 +33,13 @@ CT.seat = function(box, o){
 CT.hand = function(H, o){
   H.innerHTML = '';
   var cards = o.cards, n = cards.length; if (!n){ H.style.width = '0px'; return; }
-  var probe = AhbapCards.card(null); probe.style.visibility = 'hidden'; H.appendChild(probe); var cw = probe.offsetWidth || 80; probe.remove();
+  var probe = mk(null); probe.style.visibility = 'hidden'; H.appendChild(probe); var cw = probe.offsetWidth || 80; probe.remove();
   var avail = Math.min(window.innerWidth - 24, 1100), step = Math.min(cw * .78, (avail - cw) / Math.max(1, n - 1));
   var width = cw + step * (n - 1); H.style.width = width + 'px';
   var arc = Math.min(22, n * 1.8);
   cards.forEach(function(c, k){
     var ok = o.legal ? o.legal(c) : null;
-    var e = AhbapCards.card(c, ok === true ? 'ok' : ok === false ? 'no' : '');
+    var e = mk(c, ok === true ? 'ok' : ok === false ? 'no' : '');
     var t = n > 1 ? k / (n - 1) - .5 : 0, ang = t * arc, lift = (ok === true ? 14 : 0) - (Math.abs(t) * Math.abs(t) * arc * 1.1);
     e.style.left = (k * step) + 'px';
     e.style.transform = 'translateY(' + (-lift) + 'px) rotate(' + ang + 'deg)';
@@ -88,7 +89,7 @@ CT.deal = function(fromEl, targets, per){
   for (var r = 0; r < (per || 3); r++) targets.forEach(function(t){
     var to = CT.rect(t); if (!to) return;
     var tr = { left: to.left + to.width / 2 - w / 2, top: to.top + to.height / 2 - w * .7, width: w, height: w * 1.4 };
-    (function(delay){ setTimeout(function(){ CT.fly(AhbapCards.card(null), base, tr, { ms: 300, r1: Math.random() * 30 - 15, fade: true }); AhbapCards.sound('deal'); }, delay); })(k++ * 55);
+    (function(delay){ setTimeout(function(){ CT.fly(mk(null), base, tr, { ms: 300, r1: Math.random() * 30 - 15, fade: true }); AhbapCards.sound('deal'); }, delay); })(k++ * 55);
   });
 };
 // konuşma balonu: koltuğun yanında

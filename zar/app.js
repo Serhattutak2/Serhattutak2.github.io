@@ -11,6 +11,18 @@ function show(id){ ['home', 'lobby', 'game'].forEach(function(s){ $(s).classList
 function sideDocked(){ return getComputedStyle($('side')).position === 'static'; }
 var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 function die(n, cls){ var d = el('span', { class: 'dz' + (cls ? ' ' + cls : '') }); for (var k = 0; k < 9; k++) d.appendChild(el('i', { class: n && PIPS[n].indexOf(k) !== -1 ? 'on' : '' })); return d; }
+var CUP = '<svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lt" x1="0" x2="1"><stop offset="0" stop-color="#3a1a08"/><stop offset=".35" stop-color="#8a4a22"/><stop offset=".55" stop-color="#a65d2c"/><stop offset="1" stop-color="#2e1305"/></linearGradient><linearGradient id="lr" x1="0" x2="1"><stop offset="0" stop-color="#2a1004"/><stop offset=".45" stop-color="#6e3a18"/><stop offset="1" stop-color="#1e0b02"/></linearGradient></defs>'
+  + '<ellipse cx="60" cy="122" rx="52" ry="7" fill="rgba(0,0,0,.45)"/><path d="M14 118 L24 16 Q60 6 96 16 L106 118 Q60 130 14 118Z" fill="url(#lt)"/><path d="M14 118 Q60 130 106 118 L104 104 Q60 116 16 104Z" fill="url(#lr)"/>'
+  + '<path d="M18 108 Q60 120 102 108" fill="none" stroke="#e2b06a" stroke-width="1.6" stroke-dasharray="4 3" opacity=".8"/><path d="M24 22 Q60 12 96 22" fill="none" stroke="#e2b06a" stroke-width="1.6" stroke-dasharray="4 3" opacity=".8"/>'
+  + '<ellipse cx="60" cy="16" rx="36" ry="7" fill="#1c0a02"/><path d="M38 30 Q36 70 40 104" stroke="#fff" stroke-opacity=".14" stroke-width="7" fill="none" stroke-linecap="round"/>'
+  + '<text x="60" y="72" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="20" fill="#e2b06a" opacity=".85">ZAR</text></svg>';
+function rattle(){
+  if (!K.soundOn()) return;
+  try { var A = rattle.a || (rattle.a = new (window.AudioContext || window.webkitAudioContext)());
+    for (var i = 0; i < 9; i++){ var t = A.currentTime + i * .09 + Math.random() * .03, len = .03, b = A.createBuffer(1, A.sampleRate * len, A.sampleRate), d = b.getChannelData(0);
+      for (var j = 0; j < d.length; j++) d[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / d.length, 5);
+      var src = A.createBufferSource(); src.buffer = b; var f = A.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random() * 1500; var g = A.createGain(); g.gain.value = .5; src.connect(f); f.connect(g); g.connect(A.destination); src.start(t); } } catch(e){}
+}
 function fx(t){ var f = $('fx'); f.innerHTML = ''; f.appendChild(el('b', { text: t })); clearTimeout(fx._t); fx._t = setTimeout(function(){ f.innerHTML = ''; }, 1150); }
 
 function render(prev){
@@ -18,7 +30,7 @@ function render(prev){
   if (st.phase === 'lobby'){ show('lobby'); renderLobby(st, mi); $('resModal').classList.add('hidden'); return; }
   show('game');
   $('topTxt').textContent = 'Oda ' + K.room.code + ' · ' + st.round + '. tur · masada ' + E.total(st) + ' zar' + (st.wild ? ' · 1\'ler joker' : '');
-  if (prev && prev.round !== st.round){ K.sfx('shake'); ui.hide = false; }
+  if ((prev && prev.round !== st.round) || (prev && prev.phase === 'lobby' && st.phase === 'play')){ K.sfx('shake'); rattle(); ui.hide = false; ui.shakeUntil = Date.now() + 1100; }
   if (st.phase === 'play' && st.turn === mi && (!prev || prev.turn !== mi || prev.phase !== 'play')) presetBid(st);
   renderPlayers(st, mi); renderBid(st, mi); renderMe(st, mi); renderLog(st);
   if (prev && prev.phase === 'play' && st.reveal && (st.phase === 'reveal' || st.phase === 'over')){ fx('YALAN!'); K.sfx('liar'); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch(e){} }
@@ -69,10 +81,13 @@ function renderMe(st, mi){
   if (mi < 0){ C.appendChild(el('span', { class: 'muted', text: '👀 İzliyorsun' })); return; }
   var me = st.players[mi];
   if (me.n <= 0){ C.appendChild(el('span', { class: 'muted', text: '☠️ Elendin. Oyunu izleyebilirsin.' })); return; }
-  var d = E.dice(st, mi);
-  C.appendChild(el('span', { class: 'muted', style: 'font-size:12px;margin-right:4px', text: 'Zarların:' }));
-  d.forEach(function(n){ C.appendChild(ui.hide ? die(0, 'back') : die(n, st.wild && n === 1 ? 'wild' : '')); });
-  C.appendChild(el('button', { class: 'small ghost', text: ui.hide ? '👁' : '🙈', title: 'Zarlarını gizle', onclick: function(){ ui.hide = !ui.hide; renderMe(K.room.state, K.myIdx()); } }));
+  var d = E.dice(st, mi), shaking = Date.now() < (ui.shakeUntil || 0);
+  var row = el('div', { class: 'drow' });
+  d.forEach(function(n, k){ var e = die(n, st.wild && n === 1 ? 'wild' : ''); e.style.setProperty('--r', ((n * 37 + k * 53) % 24 - 12) + 'deg'); e.style.animationDelay = (k * 70) + 'ms'; if (ui.popRound === st.round && !shaking) e.classList.add('pop'); row.appendChild(e); });
+  var cw = el('div', { class: 'cupwrap' + (ui.hide || shaking ? '' : ' open') + (shaking ? ' shake' : '') }, [ row, el('div', { class: 'leather', html: CUP, onclick: function(){ ui.hide = !ui.hide; renderMe(K.room.state, K.myIdx()); } }) ]);
+  C.appendChild(cw);
+  C.appendChild(el('button', { class: 'small ghost', text: ui.hide ? '👁 Bak' : '🙈 Kapat', title: 'Zarlarını gizle', onclick: function(){ ui.hide = !ui.hide; renderMe(K.room.state, K.myIdx()); } }));
+  if (shaking){ clearTimeout(ui.shT); ui.shT = setTimeout(function(){ ui.popRound = K.room.state.round; renderMe(K.room.state, K.myIdx()); setTimeout(function(){ ui.popRound = -1; }, 900); }, ui.shakeUntil - Date.now() + 20); }
   if (!(st.phase === 'play' && st.turn === mi)){ if (st.phase === 'play') R.appendChild(el('div', { class: 'row' }, [ el('span', { class: 'tm', id: 'tm' }) ])); tick(); return; }
   var faces = el('div', { class: 'faces' });
   [1, 2, 3, 4, 5, 6].forEach(function(f){ var b = el('button', { class: ui.f === f ? 'on' : '', onclick: function(){ ui.f = f; var g = 0; ui.q = st.bid ? 1 : ui.q; while (!E.valid(st, ui.q, ui.f) && g++ < 60) ui.q++; renderMe(K.room.state, K.myIdx()); } }, [ die(f, f === 1 && st.wild ? 'wild' : '') ]); faces.appendChild(b); });

@@ -3,7 +3,7 @@
 var E = window.RenkEngine, BOT = window.RenkBot;
 var K = RoomKit({ game: 'renk', E: E, render: render, colorHex: function(k){ return E.colorOf(k).hex; },
   chatVisible: function(){ return ui.tab === 'chat' && !$('game').classList.contains('hidden') && (sideDocked() || $('side').classList.contains('open')); },
-  onHome: function(){ renderHome(); show('home'); },
+  onHome: function(){ renderHome(); show('home'); }, bubble: function(n, c, e, t){ return seatBubble(n, c, e, t); },
   emojis: ['👍', '😂', '😡', '😱', '🔥', '🤡', '😭', '👑'],
   sounds: { play: [[330, 0, .06, 'triangle'], [660, .04, .08, 'triangle']], draw: [[520, 0, .05], [380, .05, .06]], son: [[880, 0, .1, 'square'], [1100, .12, .14, 'square']] } });
 var $ = K.$, el = K.el, store = K.store, toast = K.toast;
@@ -14,30 +14,156 @@ function sideDocked(){ return getComputedStyle($('side')).position === 'static';
 function hex(st, i){ return E.colorOf(st.players[i].color).hex; }
 
 // ---------- Kart çizimi ----------
-function sym(c){ var v = E.cVal(c); return c === 'W' ? '★' : c === 'W4' ? '+4' : v === 'S' ? '⊘' : v === 'R' ? '⇄' : v === 'D' ? '+2' : v; }
-function cardEl(c, cls){
-  if (!c) return el('div', { class: 'card back' + (cls ? ' ' + cls : '') }, [ el('div', { class: 'in' }, [ el('div', { class: 'oval' }, [ el('b', { text: 'RENK' }) ]) ]), el('div', { class: 'gloss' }) ]);
-  var wild = E.isWild(c), s = sym(c);
-  return el('div', { class: 'card ' + (wild ? 'wild' : 'c-' + E.cColor(c)) + (cls ? ' ' + cls : ''), title: E.cardName(c) }, [
-    el('div', { class: 'in' }, [ el('span', { class: 'cn tl', text: s }), el('div', { class: 'oval' }, [ el('b', { text: s }) ]), el('span', { class: 'cn br', text: s }) ]), el('div', { class: 'gloss' }) ]);
-}
+var CT = window.CardTable; CT.make = function(c, cls){ return RenkCards.card(c ? String(c).split('#')[0] : c, cls); };
+function cardEl(c, cls){ return RenkCards.card(c, cls); }
 ['r7', 'yR', 'gD', 'W4'].forEach(function(c){ $('homeFan').appendChild(cardEl(c)); });
+function seatEl(st, mi, i){ return i === mi ? $('meplate') : $('opps').querySelector('[data-i="' + i + '"]'); }
+function seatBubble(name, color, e, txt){
+  var st = K.room && K.room.state; if (!st || $('game').classList.contains('hidden')) return false;
+  var mi = K.myIdx(st), idx = -1; st.players.forEach(function(p, i){ if (p.name === name) idx = i; }); if (idx < 0) return false;
+  var s = seatEl(st, mi, idx); if (!s) return false;
+  CT.bubble(s, idx === mi ? 0 : (s._k || 2), txt, e); return true;
+}
 
 // ---------- Ekranlar ----------
 function render(prev){
-  var st = K.room.state, mi = K.myIdx(st);
+  var st = K.room.state, mi = K.myIdx(st); window.__ahbapMuted = !K.soundOn();
   if (st.phase === 'lobby'){ show('lobby'); renderLobby(st, mi); $('roundModal').classList.add('hidden'); return; }
   show('game');
   renderTop(st); renderOpps(st, mi); renderTable(st, mi, prev); renderMe(st, mi, prev); renderLog(st);
   if (st.phase === 'roundover' || st.phase === 'over') renderRound(st, mi, prev); else $('roundModal').classList.add('hidden');
+  if (prev && (prev.phase === 'lobby' || prev.round !== st.round) && st.phase === 'play'){
+    AhbapCards.shuffle(); var tg = [$('hand')]; Array.prototype.forEach.call($('opps').children, function(s){ tg.push(s); }); CT.deal($('drawPile'), tg, 3);
+  }
   if (prev && prev.phase === 'play' && st.phase === 'play'){
     if (st.turn === mi && prev.turn !== mi){ K.sfx('turn'); try { navigator.vibrate && navigator.vibrate(30); } catch(e){} }
-    if (st.lastPlay && (!prev.lastPlay || prev.lastPlay.t !== st.lastPlay.t)){ K.sfx('play'); var v = E.cVal(st.lastPlay.c); if (v === 'D' || st.lastPlay.c === 'W4') fx(st.lastPlay.c === 'W4' ? '+4' : '+2'); else if (v === 'S') fx('⊘'); else if (v === 'R') fx('⇄'); }
+    if (st.lastPlay && (!prev.lastPlay || prev.lastPlay.t !== st.lastPlay.t)){
+      var c = st.lastPlay.c, v = E.cVal(c), col = E.CC[st.color] ? E.CC[st.color].hex : '#fff';
+      if (c === 'W4') fx('+4', col); else if (v === 'D') fx('+2', col); else if (v === 'S') fx('\u2298', col); else if (v === 'R'){ fx('\u21c4', col); $('ring').classList.add('flip'); setTimeout(function(){ $('ring').classList.remove('flip'); }, 700); } else if (c === 'W') fx('\u2605', col);
+    }
+    // çekilen kartlar uçarak gelsin
+    st.players.forEach(function(p, i){
+      var a = prev.n ? prev.n[i] || 0 : 0, b = st.n ? st.n[i] || 0 : 0;
+      if (b > a && i !== mi){ var s = seatEl(st, mi, i); if (s) flyBacks(s, b - a); }
+    });
     var l = st.log[st.log.length - 1], pl = prev.log[prev.log.length - 1];
-    if (l && (!pl || l.t !== pl.t)){ if (l.m.indexOf('SON KART') !== -1 && l.m.indexOf('yakaladı') === -1){ K.sfx('son'); fx('SON!'); } if (l.m.indexOf('yakaladı') !== -1){ K.sfx('bad'); fx('🚨'); } }
+    if (l && (!pl || l.t !== pl.t)){ if (l.m.indexOf('SON KART') !== -1 && l.m.indexOf('yakaladı') === -1){ K.sfx('son'); fx('SON!', '#ffd84a'); } if (l.m.indexOf('yakaladı') !== -1){ K.sfx('bad'); fx('🚨', '#ff5a4e'); } }
   }
 }
-function fx(t){ var f = $('fx'); f.innerHTML = ''; f.appendChild(el('b', { text: t })); clearTimeout(fx._t); fx._t = setTimeout(function(){ f.innerHTML = ''; }, 950); }
+function flyBacks(target, n){
+  var from = CT.rect($('drawPile').querySelector('.pc')), to = CT.rect(target.querySelector('.ct-avw') || target); if (!from || !to) return;
+  for (var k = 0; k < Math.min(n, 6); k++) (function(d){ setTimeout(function(){ CT.fly(cardEl(null), from, { left: to.left + to.width / 2 - from.width * .25, top: to.top, width: from.width * .5, height: from.height * .5 }, { ms: 340, fade: true, r1: 20 }); AhbapCards.sound('deal'); }, d * 90); })(k);
+}
+function fx(t, col){ var f = $('fx'); f.innerHTML = ''; f.appendChild(el('b', { class: 'rkfx', style: col ? '--fc:' + col : '', text: t })); clearTimeout(fx._t); fx._t = setTimeout(function(){ f.innerHTML = ''; }, 1100); }
+function renderTop(st){
+  var tgt = st.settings.target ? ' · ' + st.settings.target + ' puana' : '';
+  $('topTxt').textContent = 'Oda ' + K.room.code + ' · ' + st.round + '. el' + tgt;
+}
+// rakipler masanın etrafında (soldan, üstten sağa)
+function renderOpps(st, mi){
+  var box = $('opps'); box.innerHTML = '';
+  var n = st.players.length, me = mi >= 0 ? mi : 0, m = mi >= 0 ? n - 1 : n, land = innerWidth > innerHeight;
+  for (var j = 0; j < m; j++){
+    var i = mi >= 0 ? (me + 1 + j) % n : j, p = st.players[i], cnt = st.n ? st.n[i] || 0 : 0;
+    var t = (j + 1) / (m + 1), th = land ? Math.PI + Math.PI * t : Math.PI * .72 + Math.PI * 1.56 * t;
+    var x = 50 + (land ? 43 : 38) * Math.cos(th), y = land ? 52 + 40 * Math.sin(th) : 47 + 35 * Math.sin(th);
+    var cur = i === st.turn && st.phase === 'play';
+    var s = el('div', { class: 'ct-seat rk-seat' + (cur ? ' cur' : '') + (p.out ? ' out' : ''), 'data-i': i, style: 'left:' + x + '%;top:' + y + '%' });
+    s._k = x < 30 ? 3 : x > 70 ? 1 : 2;
+    var av = CT.avatar(p.av, cnt ? String(cnt) : null, { c: hex(st, i), t: '' }); av.querySelector('.face').style.boxShadow = '0 0 0 3px ' + hex(st, i) + ',0 4px 10px rgba(0,0,0,.5)';
+    var fan = el('div', { class: 'rk-fan' }), k2 = Math.min(cnt, 9), sp = Math.min(60, k2 * 8);
+    for (var q = 0; q < k2; q++){ var b = cardEl(null); b.style.transform = 'translateX(-50%) rotate(' + (k2 > 1 ? -sp / 2 + sp * q / (k2 - 1) : 0) + 'deg)'; fan.appendChild(b); }
+    s.appendChild(fan); s.appendChild(av);
+    s.appendChild(el('div', { class: 'ct-plate' }, [ el('b', { text: p.name + (p.bot ? ' 🤖' : '') }), el('small', { text: '⭐ ' + (p.score || 0) }) ]));
+    if (cnt === 1 && st.son && st.son[i]) s.appendChild(el('span', { class: 'sonb', text: 'SON!' }));
+    if (st.phase === 'play' && mi >= 0 && cnt === 1 && !(st.son && st.son[i])) (function(ii){ s.appendChild(el('button', { class: 'catch', text: '🚨 Yakala!', onclick: function(){ K.act({ type: 'catch', i: ii }); } })); })(i);
+    box.appendChild(s);
+  }
+}
+function renderTable(st, mi, prev){
+  var dp = $('drawPile'); dp.innerHTML = '';
+  var dl = st.deck ? st.deck.length : 0;
+  for (var k = 0; k < Math.max(1, Math.min(4, Math.ceil(dl / 15))); k++){ var b = cardEl(null); b.style.transform = 'translate(' + (-k * 2) + 'px,' + (-k * 2) + 'px)'; dp.appendChild(b); }
+  dp.appendChild(el('div', { class: 'cnt', text: dl + ' kart' }));
+  var myTurn = st.phase === 'play' && st.turn === mi;
+  dp.classList.toggle('can', myTurn && st.drawn == null);
+  dp.onclick = function(){ if (myTurn && st.drawn == null) K.act({ type: 'draw' }).then(function(ok){ if (ok) K.sfx('draw'); }); };
+  var ds = $('discard'), top = st.pile[st.pile.length - 1], key = st.pile.length + ':' + top;
+  var col = E.CC[st.color] ? E.CC[st.color].hex : '#fff';
+  $('table').style.setProperty('--cc', col);
+  if (ds._k !== key){
+    ds._k = key; ds.innerHTML = '';
+    var under = st.pile.slice(-4, -1);
+    under.forEach(function(c, j){ var e = cardEl(c); var r = st.pile.length - under.length - 1 + j; e.style.transform = 'translate(-50%,-50%) translate(' + ((r * 29) % 15 - 7) + 'px,' + ((r * 13) % 9 - 4) + 'px) rotate(' + ((r * 37) % 30 - 15) + 'deg)'; ds.appendChild(e); });
+    var t = cardEl(top); t.style.transform = 'translate(-50%,-50%) rotate(' + ((st.pile.length * 37) % 14 - 7) + 'deg)'; ds.appendChild(t);
+    if (prev && st.lastPlay && (!prev.lastPlay || prev.lastPlay.t !== st.lastPlay.t)){
+      var lp = st.lastPlay, s = seatEl(st, mi, lp.i), from = lp.i === mi && ui.playRect ? ui.playRect : CT.rect(s && (s.querySelector('.ct-avw') || s)); ui.playRect = null;
+      t.style.visibility = 'hidden';
+      CT.fly(cardEl(lp.c), from, CT.rect(t), { r0: -20, ms: 360 }, function(){ t.style.visibility = ''; t.classList.add('slam'); AhbapCards.sound('play'); });
+    }
+  }
+  var old = ds.querySelector('.pend'); if (old) old.remove();
+  if (st.pend) ds.appendChild(el('span', { class: 'pend', text: '+' + st.pend }));
+  $('ring').classList.toggle('ccw', st.dir < 0);
+  var s2 = $('status'); s2.innerHTML = '';
+  s2.className = 'ct-status' + (myTurn ? ' mine' : '');
+  if (st.phase !== 'play'){ s2.textContent = st.phase === 'over' ? '🏁 Oyun bitti' : '🏆 El bitti'; return; }
+  var cname = E.CC[st.color] ? E.CC[st.color].name : '';
+  var pip = el('span', { class: 'colorpip', style: 'background:' + col });
+  if (myTurn){
+    if (st.pend) s2.appendChild(document.createTextNode('🔥 +' + st.pend + ' geliyor! Sen de at ya da çek'));
+    else if (st.drawn != null) s2.appendChild(document.createTextNode('Çektiğin kartı oyna ya da pas geç'));
+    else { s2.appendChild(document.createTextNode('Sıra sende! ')); s2.appendChild(pip); s2.appendChild(document.createTextNode(cname)); }
+  } else { s2.appendChild(document.createTextNode(st.players[st.turn].name + ' oynuyor… ')); s2.appendChild(pip); s2.appendChild(document.createTextNode(cname)); }
+}
+function renderMe(st, mi, prev){
+  var A = $('acts'), M = $('meplate'); A.innerHTML = ''; M.innerHTML = '';
+  if (mi < 0){ A.appendChild(el('span', { class: 'muted', text: '👀 İzleyicisin' })); CT.hand($('hand'), { cards: [] }); return; }
+  var h = E.hand(st, mi), myTurn = st.phase === 'play' && st.turn === mi;
+  M.className = 'ct-meplate' + (myTurn ? ' cur' : '');
+  var av = CT.avatar(st.players[mi].av, null); av.querySelector('.face').style.boxShadow = '0 0 0 3px ' + hex(st, mi) + ',0 4px 10px rgba(0,0,0,.5)'; M.appendChild(av);
+  M.appendChild(el('div', { class: 'nmb' }, [ document.createTextNode(st.players[mi].name), el('small', { text: '⭐ ' + (st.players[mi].score || 0) + ' · ' + h.length + ' kart' }) ]));
+  if (myTurn){
+    if (st.drawn != null) A.appendChild(el('button', { text: '⏭ Pas', onclick: function(){ K.act({ type: 'pass' }); } }));
+    else A.appendChild(el('button', { text: st.pend ? '📥 ' + st.pend + ' kart çek' : '📥 Çek', onclick: function(){ K.act({ type: 'draw' }).then(function(ok){ if (ok) K.sfx('draw'); }); } }));
+  }
+  if (st.phase === 'play' && h.length <= 2 && !st.son[mi]) A.appendChild(el('button', { class: 'son', text: '🔔 SON KART!', onclick: function(){ K.act({ type: 'son' }); } }));
+  if (st.phase === 'play') A.appendChild(el('span', { class: 'ct-tm', id: 'turnTm' }));
+  tickTimer();
+  var key = JSON.stringify([h, myTurn, st.drawn, st.pend, st.color, st.pile.length, innerWidth, innerHeight]);
+  if (key === ui.handKey) return; ui.handKey = key;
+  var prevH = prev && prev.h && prev.h[mi] != null ? E.hand(prev, mi) : [];
+  var rank = { r: 0, y: 1, g: 2, b: 3 };
+  var order = h.map(function(c, k){ return k; }).sort(function(a, b){ var ca = h[a], cb = h[b]; var ra = E.isWild(ca) ? 9 : rank[E.cColor(ca)], rb = E.isWild(cb) ? 9 : rank[E.cColor(cb)]; return ra - rb || (ca < cb ? -1 : ca > cb ? 1 : a - b); });
+  var sorted = order.map(function(k){ return h[k]; }), idxOf = {};
+  order.forEach(function(k, p){ idxOf[p] = k; });
+  var okSet = order.map(function(k){ var c = h[k]; return myTurn && E.canPlay(st, c) && (st.drawn == null || (c === st.drawn && k === h.length - 1)); });
+  var codes = sorted.map(function(c, p){ return c + '#' + p; });
+  CT.hand($('hand'), { cards: codes, legal: myTurn ? function(cc){ return okSet[+cc.split('#')[1]]; } : null, onPlay: function(cc, r){ var p = +cc.split('#')[1]; ui.playRect = r; playIdx(idxOf[p], sorted[p]); } });
+  var newCount = h.length - prevH.length;
+  if (prev && newCount > 0 && prevH.length){
+    var from = CT.rect($('drawPile').querySelector('.pc'));
+    order.forEach(function(k, p){ if (k >= h.length - newCount){ var e = $('hand').children[p]; if (e && from){ e.style.visibility = 'hidden'; (function(e2, d){ setTimeout(function(){ CT.fly(cardEl(null), from, CT.rect(e2), { ms: 320 }, function(){ e2.style.visibility = ''; e2.classList.add('new'); }); AhbapCards.sound('deal'); }, d); })(e, (k - (h.length - newCount)) * 90); } } });
+  }
+}
+function playIdx(k, c){
+  if (E.isWild(c)){ ui.pending = k; openPicker(); return; }
+  K.act({ type: 'play', i: k });
+}
+function openPicker(){
+  var b = $('pickBox'); b.innerHTML = '';
+  ['r', 'y', 'g', 'b'].forEach(function(col){ b.appendChild(el('button', { class: 'rkpick', style: '--pc:' + E.CC[col].hex, onclick: function(){ $('picker').classList.add('hidden'); K.act({ type: 'play', i: ui.pending, col: col }); } }, [ el('span', { class: 'dot' }), E.CC[col].name ])); });
+  $('picker').classList.remove('hidden');
+}
+$('pickClose').onclick = function(){ $('picker').classList.add('hidden'); };
+function tickTimer(){
+  if (!K.room) return; var st = K.room.state; if (!st || st.phase !== 'play') return;
+  var t = $('turnTm'), left = Math.max(0, Math.ceil((st.turnAt + E.TURN_MS - Date.now()) / 1000));
+  if (t){ t.textContent = '⏱ ' + left; t.classList.toggle('low', left <= 8 && st.turn === K.myIdx(st)); }
+  CT.ring(st.turnAt, E.TURN_MS);
+}
+setInterval(tickTimer, 300);
+window.addEventListener('resize', function(){ if (K.room && K.room.state.phase !== 'lobby'){ ui.handKey = ''; render(null); } });
 function renderHome(){ $('nameIn').value = K.myName; var last = K.lastCode(); $('resumeBox').classList.toggle('hidden', !last); if (last) $('resumeBtn').textContent = '↩ Son masaya dön (' + last + ')'; }
 function segOn(box, attr, val, en){ Array.prototype.forEach.call($(box).querySelectorAll('button'), function(b){ b.classList.toggle('on', String(b.getAttribute(attr)) === String(val)); b.disabled = !en; }); }
 function renderLobby(st, mi){
@@ -60,109 +186,6 @@ function renderLobby(st, mi){
   $('startBtn').textContent = st.players.length < 2 ? 'En az 2 kişi gerekli' : 'Oyunu Başlat 🃏';
   $('waitNote').textContent = host ? 'Linki paylaş ya da bot ekle. 2-8 kişi oynanır.' : mi === -1 ? '' : 'Kurucunun başlatması bekleniyor…';
 }
-function renderTop(st){
-  var tgt = st.settings.target ? ' · ' + st.settings.target + ' puana' : '';
-  $('topTxt').textContent = 'Oda ' + K.room.code + ' · ' + st.round + '. el' + tgt;
-}
-function renderOpps(st, mi){
-  var box = $('opps'), pos = box.scrollLeft; box.innerHTML = '';
-  // Sırayı benden başlat
-  var order = st.players.map(function(p, i){ return i; });
-  if (mi >= 0) order = order.slice(mi).concat(order.slice(0, mi));
-  order.forEach(function(i){
-    var p = st.players[i], n = st.n ? st.n[i] || 0 : 0;
-    var minis = el('span'); for (var k = 0; k < Math.min(n, 7); k++) minis.appendChild(el('span', { class: 'mini' }));
-    var s = el('div', { class: 'seat' + (i === st.turn && st.phase === 'play' ? ' cur' : '') + (i === mi ? ' me' : '') }, [
-      el('span', { class: 'av', style: 'border-color:' + hex(st, i), text: p.av }),
-      el('div', null, [ el('div', { class: 'nm', text: p.name + (i === mi ? ' (sen)' : '') }), el('div', { class: 'ct' }, [ minis, el('span', { style: 'margin-left:8px', text: n + ' kart' }) ]), el('div', { class: 'sc', text: '⭐ ' + (p.score || 0) }) ]) ]);
-    if (n === 1 && st.son && st.son[i]) s.appendChild(el('span', { class: 'sonb', text: 'SON!' }));
-    if (st.phase === 'play' && mi >= 0 && i !== mi && n === 1 && !(st.son && st.son[i])) s.appendChild(el('button', { class: 'catch', text: '🚨 Yakala!', onclick: function(){ K.act({ type: 'catch', i: i }); } }));
-    box.appendChild(s);
-  });
-  box.scrollLeft = pos;
-  var tk = st.round + ':' + st.turn;
-  if (box._tk !== tk){ box._tk = tk; var c = box.querySelector('.cur'); if (c) requestAnimationFrame(function(){ try { box.scrollTo({ left: Math.max(0, c.offsetLeft - (box.clientWidth - c.offsetWidth) / 2), behavior: 'smooth' }); } catch(e){} }); }
-}
-function renderTable(st, mi, prev){
-  var dp = $('drawPile'); dp.innerHTML = '';
-  dp.appendChild(cardEl(null)); dp.appendChild(cardEl(null)); dp.appendChild(cardEl(null));
-  dp.appendChild(el('div', { class: 'cnt', text: (st.deck ? st.deck.length : 0) + ' kart' }));
-  var myTurn = st.phase === 'play' && st.turn === mi;
-  dp.classList.toggle('can', myTurn && st.drawn == null);
-  dp.onclick = function(){ if (myTurn && st.drawn == null) K.act({ type: 'draw' }).then(function(ok){ if (ok) K.sfx('draw'); }); };
-  var ds = $('discard'), top = st.pile[st.pile.length - 1], key = st.pile.length + ':' + top;
-  if (ds._k !== key){
-    ds._k = key; ds.innerHTML = '';
-    var col = E.CC[st.color] ? E.CC[st.color].hex : '#fff';
-    ds.appendChild(el('div', { class: 'glow', style: 'background:' + col }));
-    var under = st.pile.slice(-3, -1);
-    under.forEach(function(c, k){ var e = cardEl(c); e.style.transform = 'rotate(' + ((k ? 9 : -11)) + 'deg)'; ds.appendChild(e); });
-    var t = cardEl(top, prev ? 'slam' : ''); t.style.transform = 'rotate(' + ((st.pile.length * 37) % 14 - 7) + 'deg)'; ds.appendChild(t);
-  } else { var g = ds.querySelector('.glow'); if (g && E.CC[st.color]) g.style.background = E.CC[st.color].hex; }
-  var old = ds.querySelector('.pend'); if (old) old.remove();
-  if (st.pend) ds.appendChild(el('span', { class: 'pend', text: '+' + st.pend }));
-  $('ring').classList.toggle('ccw', st.dir < 0);
-  var s = $('status'); s.innerHTML = '';
-  s.className = 'status' + (myTurn ? ' mine' : '');
-  if (st.phase !== 'play'){ s.textContent = st.phase === 'over' ? '🏁 Oyun bitti' : '🏆 El bitti'; return; }
-  var cname = E.CC[st.color] ? E.CC[st.color].name : '';
-  var colTxt = [ el('span', { class: 'colorpip', style: 'background:' + (E.CC[st.color] || {}).hex }), cname ];
-  if (myTurn){
-    if (st.pend) s.appendChild(document.createTextNode('🔥 +' + st.pend + ' geliyor! Sen de at ya da çek'));
-    else if (st.drawn != null) s.appendChild(document.createTextNode('Çektiğin kartı oynayabilir ya da pas geçebilirsin'));
-    else { s.appendChild(document.createTextNode('Sıra sende! Renk: ')); colTxt.forEach(function(x){ s.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); }); }
-  } else {
-    s.appendChild(document.createTextNode(st.players[st.turn].name + ' oynuyor… Renk: ')); colTxt.forEach(function(x){ s.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
-  }
-}
-function renderMe(st, mi, prev){
-  var A = $('acts'), H = $('hand'); A.innerHTML = '';
-  if (mi < 0){ H.innerHTML = ''; A.appendChild(el('span', { class: 'muted', text: '👀 İzleyicisin' })); return; }
-  var h = E.hand(st, mi), myTurn = st.phase === 'play' && st.turn === mi;
-  if (myTurn){
-    if (st.drawn != null) A.appendChild(el('button', { text: '⏭ Pas', onclick: function(){ K.act({ type: 'pass' }); } }));
-    else A.appendChild(el('button', { text: st.pend ? '📥 ' + st.pend + ' kart çek' : '📥 Kart çek', onclick: function(){ K.act({ type: 'draw' }).then(function(ok){ if (ok) K.sfx('draw'); }); } }));
-  }
-  if (st.phase === 'play' && h.length <= 2 && !st.son[mi]) A.appendChild(el('button', { class: 'son', text: '🔔 SON KART!', onclick: function(){ K.act({ type: 'son' }); } }));
-  A.appendChild(el('span', { class: 'grow' }));
-  A.appendChild(el('span', { class: 'muted', style: 'font-size:12px', text: h.length + ' kart' }));
-  if (st.phase === 'play') A.appendChild(el('span', { class: 'tm', id: 'turnTm' }));
-  tickTimer();
-  // Eli yeniden çiz (sadece değiştiyse)
-  var key = JSON.stringify([h, myTurn, st.drawn, st.pend, st.color, st.pile.length]);
-  if (key === ui.handKey) return; ui.handKey = key;
-  var prevH = prev && prev.h && prev.h[mi] != null ? E.hand(prev, mi) : [];
-  var pos = H.scrollLeft; H.innerHTML = '';
-  var order = h.map(function(c, k){ return k; });
-  var rank = { r: 0, y: 1, g: 2, b: 3 };
-  order.sort(function(a, b){ var ca = h[a], cb = h[b]; var ra = E.isWild(ca) ? 9 : rank[E.cColor(ca)], rb = E.isWild(cb) ? 9 : rank[E.cColor(cb)]; return ra - rb || (ca < cb ? -1 : ca > cb ? 1 : a - b); });
-  var w = (H.clientWidth || 360) - 12, cw = Math.min(84, Math.max(58, w * .17)), ov = h.length > 1 ? Math.min(-6, Math.max(-cw * .62, (w - 28 - cw) / (h.length - 1) - cw)) : 0;
-  H.style.setProperty('--ov', ov + 'px');
-  var newCount = h.length - prevH.length;
-  order.forEach(function(k, pos2){
-    var c = h[k], ok = myTurn && E.canPlay(st, c) && (st.drawn == null || (c === st.drawn && k === h.length - 1));
-    var e = cardEl(c, (ok ? 'ok' : myTurn ? 'dim' : '') + (newCount > 0 && k >= h.length - newCount && prev ? ' new' : ''));
-    if (ok) e.onclick = function(){ playIdx(k, c); };
-    H.appendChild(e);
-  });
-  H.scrollLeft = pos;
-}
-function playIdx(k, c){
-  if (E.isWild(c)){ ui.pending = k; openPicker(); return; }
-  K.act({ type: 'play', i: k });
-}
-function openPicker(){
-  var b = $('pickBox'); b.innerHTML = '';
-  ['r', 'y', 'g', 'b'].forEach(function(col){ b.appendChild(el('button', { style: 'background:' + E.CC[col].hex, text: E.CC[col].name, onclick: function(){ $('picker').classList.add('hidden'); K.act({ type: 'play', i: ui.pending, col: col }); } })); });
-  $('picker').classList.remove('hidden');
-}
-$('pickClose').onclick = function(){ $('picker').classList.add('hidden'); };
-function tickTimer(){
-  var t = $('turnTm'); if (!t || !K.room) return; var st = K.room.state; if (st.phase !== 'play') return;
-  var left = Math.max(0, Math.ceil((st.turnAt + E.TURN_MS - Date.now()) / 1000));
-  t.textContent = '⏱ ' + left; t.classList.toggle('low', left <= 8);
-}
-setInterval(tickTimer, 500);
 function renderLog(st){
   var k = st.log.length + ':' + (st.log.length ? st.log[st.log.length - 1].t : 0); if (k === renderLog.k) return; renderLog.k = k;
   var box = $('log'); box.innerHTML = '';
@@ -245,6 +268,8 @@ document.addEventListener('click', function(e){ var t = e.target.closest && e.ta
 // ---------- Lobi ----------
 $('shareBtn').onclick = function(){ K.share('Renk Kartı', '🃏 RENK KARTI oynuyoruz, masaya gel!'); };
 $('copyBtn').onclick = K.copy;
+CT.phrases($('phraseBtn'), $('phrases'), ['Hadi, sıra sende 😴', 'Al sana +4 😈', 'SON KART unutma! 🔔', 'Renk değişti 🎨', 'Vay be! 😱', 'Helal olsun 👏', 'İntikam alacağım 😤'], function(t){ K.sendChat(t); var st = K.room.state, mi = K.myIdx(st); if (mi >= 0) CT.bubble($('meplate'), 0, t); });
+CT.rotateHint();
 $('addBotBtn').onclick = function(){ K.act({ type: 'addBot' }); };
 $('startBtn').onclick = function(){ K.act({ type: 'start' }); };
 $('targetSeg').onclick = function(e){ var t = e.target.getAttribute('data-t'); if (t != null) K.act({ type: 'settings', target: +t }); };

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common/cardtable.css?v=2">
 <link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
@@ -53,28 +54,23 @@
   </div>
 </div>
 
-<div id="game" class="hidden">
-  <div class="top">
-    <span class="net" id="netDot"></span>
-    <span class="grow" id="topTxt"></span>
+<div id="game" class="ct rk hidden" style="--f1:#3b2a86;--f2:#221659;--f3:#0c0726">
+  <div class="top"><span class="net" id="netDot"></span><span class="grow" id="topTxt"></span>
+    <button class="small" id="phraseBtn" title="Hazır laflar">🗨️</button>
     <button class="small mobonly" id="chatBtn" style="position:relative">💬<span class="badge2 hidden" id="chatBadge"></span></button>
     <button class="small" id="voiceBtn" style="position:relative">🎙<span class="badge2 vb hidden" id="voiceBadge"></span></button>
-    <button class="small" id="emojiBtn">😀</button>
-    <button class="small" id="menuBtn">☰</button>
-  </div>
-  <div class="opps" id="opps"></div>
-  <div class="table" id="table">
-    <div class="ring" id="ring"></div>
-    <div class="piles">
-      <div class="drawpile" id="drawPile"></div>
-      <div class="discard" id="discard"></div>
+    <button class="small" id="emojiBtn">😀</button><button class="small" id="menuBtn">☰</button></div>
+  <div class="ct-arena" id="arena">
+    <div class="ct-brand">RENK</div>
+    <div class="rk-table" id="table">
+      <div class="rk-ring" id="ring"><i></i><i></i></div>
+      <div class="rk-draw" id="drawPile"></div>
+      <div class="rk-disc" id="discard"></div>
     </div>
-    <div class="status" id="status"></div>
+    <div class="rk-opps" id="opps"></div>
+    <div class="ct-status" id="status"></div>
   </div>
-  <div class="me">
-    <div class="acts" id="acts"></div>
-    <div class="hand" id="hand"></div>
-  </div>
+  <div class="ct-me"><div class="ct-mebar"><div class="ct-meplate" id="meplate"></div><div class="ct-acts" id="acts"></div></div><div class="ct-hand" id="hand"></div></div>
   <aside class="side" id="side">
     <div class="tabs"><button id="tabChat" class="on">💬 Sohbet <span class="badge2 hidden" id="chatBadge2"></span></button><button id="tabLog">📜 Hamleler</button><button class="small mobonly ghost" id="sideClose" style="flex:none">✕</button></div>
     <div class="chatlist" id="chatList"></div>
@@ -89,15 +85,18 @@
 <div id="guide" class="modal hidden"><div class="inner guide" id="guideInner"></div></div>
 <div id="emojiBar" class="emojibar hidden"></div>
 <div id="bubbles" class="bubbles"></div>
-<div id="fx" class="fx"></div>
+<div id="fx" class="fx"></div><div id="phrases" class="ct-phrases hidden"></div>
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../common/room.js?v=5"></script>
+<script src="../common/cards.js?v=1"></script>
+<script src="../common/cardtable.js?v=2"></script>
+<script src="rkcards.js?v=1"></script>
 <script src="engine.js?v=1"></script>
 <script src="bot.js?v=1"></script>
 <script src="../voice.js"></script>
 <script src="../common/account.js?v=2"></script>
-<script src="app.js?v=fast1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
