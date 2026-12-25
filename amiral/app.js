@@ -7,7 +7,7 @@ var G = AhbapGame({ game: 'amiral', E: E, BOT: window.AmiralBot, title: 'Amiral 
   topText: function(st){ return st.phase === 'place' ? 'Gemileri yerleştir' : st.phase === 'over' ? 'Oyun bitti' : 'Savaş'; },
   timerOn: function(st){ return st.phase === 'play' || st.phase === 'place'; },
   player: function(st, i){ if (!st.sunk) return {}; var left = E.FLEET.length - st.sunk[1 - i].length, hits = (st.shots[i] || []).filter(function(s){ return s.r !== 'miss'; }).length; return { sub: st.phase === 'place' ? (st.ready[i] ? '✅ hazır' : '⏳ yerleştiriyor') : left + ' gemisi yüzüyor · ' + hits + ' isabet', sc: '🚢 ' + left, cur: st.phase === 'play' && st.turn === i }; },
-  botWho: function(st){ if (st.phase === 'play') return st.turn; return -1; },
+  botWho: function(st){ if (st.phase === 'play') return st.turn; if (st.phase === 'place'){ for (var i = 0; i < st.players.length; i++) if (st.players[i].bot && !st.ready[i]) return i; } return -1; },
   botWait: 1100,
   guide: '<p>İki amiral, iki gizli filo. Rakibin gemilerini senden önce batır!</p><h3>🚢 Filon</h3><p>Amiral Gemisi (5), Kruvazör (4), Muhrip (3), Denizaltı (3), Hücumbot (2). Gemiler birbirine değemez. <b>Karıştır</b> ile yeni dizilim seç, beğenince <b>Hazırım</b> de.</p><h3>💣 Ateş</h3><p>Rakip denizinde bir kareye dokunarak ateş et. 💦 ıska olursa sıra rakibe geçer, 💥 isabet edersen <b>bir daha atarsın</b>. Bir geminin bütün kareleri vurulunca 🔥 batar ve yeri görünür.</p><h3>🏆 Kazanan</h3><p>Rakibin bütün gemilerini ilk batıran kazanır.</p>',
   render: render

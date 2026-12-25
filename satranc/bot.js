@@ -10,7 +10,17 @@
     q: [-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
     k: [-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]
   };
-  function evalPos(b) { var s = 0; for (var i = 0; i < 64; i++) { var p = b[i]; if (p === '.') continue; var t = p.toLowerCase(), w = p !== t; s += w ? V[t] + PST[t][i] : -(V[t] + PST[t][63 - i]); } return s; }
+  function evalPos(b) {
+    var s = 0, mat = 0, big = 0, wk = -1, bk = -1;
+    for (var i = 0; i < 64; i++) { var p = b[i]; if (p === '.') continue; var t = p.toLowerCase(), w = p !== t; if (t === 'k') { if (w) wk = i; else bk = i; } else if (t !== 'p') big += V[t];
+      s += w ? V[t] + PST[t][i] : -(V[t] + PST[t][63 - i]); mat += w ? V[t] : -V[t]; }
+    if (big <= 1800 && Math.abs(mat) >= 300 && wk >= 0 && bk >= 0) { // oyun sonu: kaybedenin şahını kenara sık, kendi şahını yaklaştır
+      var lose = mat > 0 ? bk : wk, win = mat > 0 ? wk : bk, lr = lose >> 3, lc = lose & 7;
+      var cd = Math.max(3 - lr, lr - 4) + Math.max(3 - lc, lc - 4), kd = Math.abs(lr - (win >> 3)) + Math.abs(lc - (win & 7));
+      s += (mat > 0 ? 1 : -1) * (cd * 12 + (14 - kd) * 6);
+    }
+    return s;
+  }
   function nx(pos, m) { var n = E.make(pos, m); return { b: n.b, s: n.s, c: n.c, ep: n.ep, h: n.h }; }
   function order(pos, L) { return L.map(function (m) { var c = pos.b[m.t]; return { m: m, k: (c !== '.' ? V[c.toLowerCase()] * 10 - V[pos.b[m.f].toLowerCase()] : 0) + (m.p ? 800 : 0) }; }).sort(function (a, b) { return b.k - a.k; }).map(function (x) { return x.m; }); }
   var nodes = 0, DL = 0;
@@ -39,7 +49,7 @@
     for (var dd = 1; dd <= d; dd++) {
       try {
         var bv = -1e9, bm = null;
-        root.forEach(function (m) { var v = -ab(nx(pos, m), dd - 1, -1e9, -bv, -sign) + Math.random() * 6; if (v > bv) { bv = v; bm = m; } });
+        root.forEach(function (m) { var np = nx(pos, m), v = -ab(np, dd - 1, -1e9, -bv, -sign) + Math.random() * 6; var rep = st.reps && st.reps[np.b + np.s + np.c + np.ep]; if (rep) v -= rep >= 2 ? 400 : 60; if (v > bv) { bv = v; bm = m; } });
         best = bm; root = [bm].concat(root.filter(function (x) { return x !== bm; }));
       } catch (e) { if (e !== 'zaman') throw e; break; }
     }

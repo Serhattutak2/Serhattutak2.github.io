@@ -69,7 +69,8 @@ function renderMain(st, mi){
   // durum
   var head = el('div', { class: 'cluebar' });
   if (st.phase === 'over') head.appendChild(el('div', { class: 'big', style: 'font-size:24px;font-family:Georgia,serif;font-weight:900;color:var(--gold);text-align:center', text: '🏆 ' + TE[st.winner] + ' ' + E.TEAMS[st.winner] + ' takım kazandı!' }));
-  else if (st.phase === 'clue') head.appendChild(el('span', { style: 'color:' + TC[st.tt], text: TE[st.tt] + ' ' + E.TEAMS[st.tt] + ' şifreci ipucu düşünüyor…' }));
+  if ((st.phase === 'clue' || st.phase === 'guess') && st.deadline) head.appendChild(el('span', { id: 'sfTm', style: 'margin-right:8px;font-weight:900' }));
+  if (st.phase === 'over'){} else if (st.phase === 'clue') head.appendChild(el('span', { style: 'color:' + TC[st.tt], text: TE[st.tt] + ' ' + E.TEAMS[st.tt] + ' şifreci ipucu düşünüyor…' }));
   else { head.appendChild(el('span', { class: 'cw', style: 'border-color:' + TC[st.tt], text: st.clue.w })); head.appendChild(el('span', { class: 'cn', text: st.clue.n })); head.appendChild(el('span', { class: 'muted', style: 'font-size:13px', text: 'kalan tahmin: ' + (st.guessesLeft > 20 ? '∞' : st.guessesLeft) })); }
   M.appendChild(head);
   if (st.phase === 'over' && st.res) M.appendChild(el('div', { class: 'muted', text: st.res }));
@@ -129,6 +130,13 @@ $('joinRoomBtn').onclick = function(){ var n = $('joinName').value.trim(); if (!
 $('createBtn').onclick = function(){ K.createRoom($('nameIn').value); };
 $('joinBtn').onclick = function(){ var c = $('codeIn').value.trim(); if (c.length < 4) return toast('Oda kodunu yaz'); K.goRoom(c); };
 $('resumeBtn').onclick = function(){ K.goRoom(K.lastCode()); };
+// süre: kimse bir şey yapmasa da oyun ilerler
+setInterval(function(){
+  if (!K.room || K.busy()) return; var st = K.room.state; if (!st.deadline || (st.phase !== 'clue' && st.phase !== 'guess')) return;
+  var host = st.hostId === K.pid, late = Date.now() - st.deadline;
+  var t = document.getElementById('sfTm'); if (t){ var l = Math.max(0, Math.ceil(-late / 1000)); t.textContent = '⏱ ' + l; t.style.color = l <= 15 ? '#ff6b6b' : ''; }
+  if (late > (host ? 300 : 5000)) K.act({ type: 'timeout' });
+}, 500);
 K.initUI(); renderHome();
 var q = new URLSearchParams(location.search).get('oda');
 if (q) K.goRoom(q); else show('home');

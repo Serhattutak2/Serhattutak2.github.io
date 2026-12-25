@@ -124,7 +124,7 @@ function renderReveal(st, mi, prev){
 var botAt = 0;
 setInterval(function(){
   if (!K.room || K.busy()) return;
-  var st = K.room.state, host = st.hostId === K.pid, idle = Date.now() - K.lastChangeAt > 9000;
+  var st = K.room.state, host = st.hostId === K.pid, idle = Date.now() - (K.droveAt || 0) < 15000 || Date.now() - K.lastChangeAt > 9000;
   if (!host && !idle) return;
   if (st.phase === 'reveal'){ if (Date.now() > st.deadline + (host ? 200 : 4000)) K.act({ type: 'timeout' }); return; }
   if (st.phase !== 'play') return;

@@ -90,11 +90,24 @@ window.RoomKit = function(opts){
   async function refresh(){ if (!K.room || inflight || queue.length) return; try { var d = await fetchRoom(K.room.code); lastRemoteAt = Date.now(); setRoom(d); } catch(e){} }
   K.refresh = refresh;
   K.busy = function(){ return inflight || queue.length > 0; };
+  // Üst üste 2 kez süresini dolduran oyuncunun yerine bot geçer; geri gelince kendisi devam eder. Masa hiç donmaz.
+  function afkCheck(prev, next){
+    try {
+      var t = prev.turn; if (t == null || !prev.players || !prev.players[t] || prev.deadline || ['play', 'bid', 'trump', 'choose', 'move'].indexOf(prev.phase) === -1) return next;
+      var p = prev.players[t]; if (p.bot) return next;
+      var id = p.id, np = next.players && next.players[t]; if (!np || np.id !== id) return next;
+      next.afk = Object.assign({}, next.afk || {}); next.afk[id] = (next.afk[id] || 0) + 1;
+      if (next.afk[id] >= 2 && !np.bot){ np.bot = true; np.afk = true; if (next.log) next.log.push({ t: Date.now(), m: '💤 ' + np.name + ' masada yok gibi, dönene kadar yerine bot oynuyor.' }); }
+    } catch(e){}
+    return next;
+  }
   K.act = function act(action, asId){
     if (!K.room) return Promise.resolve(false);
     if (action && action.type === 'join' && !asId && !action.av && window.Acct && Acct.av && Acct.av()) action.av = Acct.av();
-    var who = asId || pid, next;
-    try { next = E.apply(K.room.state, who, action); }
+    var who = asId || pid, next, base = K.room.state;
+    // uzaklaşıp geri dönen oyuncu: botu bırak, kendisi oynasın
+    if (!asId && base.players && action && action.type !== 'timeout' && action.type !== 'qTimeout'){ for (var ri = 0; ri < base.players.length; ri++){ var rp = base.players[ri]; if (rp.id === pid && rp.afk){ base = JSON.parse(JSON.stringify(base)); base.players[ri].bot = false; delete base.players[ri].afk; if (base.afk) delete base.afk[pid]; toast('👋 Tekrar hoş geldin! Yerine oynayan bot çekildi.', true); break; } } }
+    try { next = E.apply(base, who, action); if (action && action.type === 'timeout') next = afkCheck(base, next); else if (action && !asId && next.afk && next.afk[who]){ next.afk = Object.assign({}, next.afk); delete next.afk[who]; } }
     catch(err){
       if (asId) return Promise.resolve(false);
       if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
@@ -104,6 +117,7 @@ window.RoomKit = function(opts){
       }).catch(function(){ if (err.message) toast(err.message); return false; });
     }
     queue.push({ a: action, as: who });
+    if (asId && asId !== pid && K.room.state.hostId !== pid) K.droveAt = Date.now(); // kurucu yoksa botları ben sürüyorum: beklemeden devam
     var prev = K.room.state;
     K.room = { code: K.room.code, version: K.room.version, state: next };
     doRender(prev); flush();

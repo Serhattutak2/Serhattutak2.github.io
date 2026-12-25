@@ -39,7 +39,7 @@ window.AhbapGame = function(cfg){
       var o = cfg.player ? cfg.player(st, i, mi) || {} : {};
       var cur = o.cur != null ? o.cur : (st.phase === 'play' && st.turn === i);
       var d = el('div', { class: 'pcd' + (cur ? ' cur' : '') + (o.out ? ' out' : ''), style: '--pc:' + G.hex(st, i), 'data-i': i }, [ el('span', { class: 'av', text: p.av }),
-        el('div', { style: 'min-width:0' }, [ el('div', { class: 'nm', text: p.name + (i === mi ? ' (sen)' : '') + (p.bot ? ' 🤖' : '') }), o.sub ? el('small', { text: o.sub }) : null ]), o.sc != null ? el('span', { class: 'sc', text: o.sc }) : null ]);
+        el('div', { style: 'min-width:0' }, [ el('div', { class: 'nm', text: p.name + (i === mi ? ' (sen)' : '') + (p.afk ? ' 💤' : p.bot ? ' 🤖' : '') }), o.sub ? el('small', { text: o.sub }) : null ]), o.sc != null ? el('span', { class: 'sc', text: o.sc }) : null ]);
       box.appendChild(d);
     });
   }
@@ -92,7 +92,7 @@ window.AhbapGame = function(cfg){
   var botAt = 0;
   setInterval(function(){
     if (!K.room || K.busy()) return;
-    var st = K.room.state, host = st.hostId === K.pid, idle = Date.now() - K.lastChangeAt > 9000;
+    var st = K.room.state, host = st.hostId === K.pid, idle = Date.now() - (K.droveAt || 0) < 15000 || Date.now() - K.lastChangeAt > 9000;
     if (st.phase === 'lobby' || st.phase === 'over') return;
     if (!host && !idle) return;
     if (st.deadline){ if (Date.now() > st.deadline + (host ? 250 : 4000)) K.act({ type: 'timeout' }); }

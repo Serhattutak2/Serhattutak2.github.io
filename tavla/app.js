@@ -245,7 +245,7 @@ var botAt = 0, botPlan = null;
 setInterval(function(){
   if (!K.room || K.busy()) return;
   var st = K.room.state; if (st.phase !== 'play') { if (st.phase === 'gameover' && Date.now() - st.log[st.log.length - 1].t > 15000 && st.hostId === K.pid) K.act({ type: 'next' }); return; }
-  var mi = K.myIdx(st), host = st.hostId === K.pid, idle = Date.now() - K.lastChangeAt > 12000;
+  var mi = K.myIdx(st), host = st.hostId === K.pid, idle = Date.now() - (K.droveAt || 0) < 15000 || Date.now() - K.lastChangeAt > 12000;
   if (!host && !idle) return;
   if (Date.now() - st.turnAt > E.TURN_MS + (host ? 300 : 5000)){ K.act({ type: 'timeout' }); return; }
   var p = st.players[st.turn]; if (!p.bot || Date.now() < botAt) return;

@@ -30,7 +30,7 @@
     setCard(st, st.deck[st.dp++]);
   }
   function shuffled(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function toReady(st) { st.phase = 'ready'; st.narr = narrator(st); st.ck = null; st.deadline = null; }
+  function toReady(st) { st.phase = 'ready'; st.narr = narrator(st); st.ck = null; st.deadline = Date.now() + 30000; }
   function endTurn(st) {
     var r = st.cur; st.score[st.tt] += r.pts;
     st.turnRes = { tt: st.tt, narr: st.narr, ok: r.ok, tabu: r.tabu, pass: r.pass, pts: r.pts };
@@ -105,6 +105,7 @@
         return st;
       }
       case 'timeout': {
+        if (st.phase === 'ready') { need(st.deadline && Date.now() >= st.deadline - 800, 'Süre dolmadı'); log(st, '⏱ Anlatıcı başlatmadı, tur kendiliğinden başladı.'); st.phase = 'turn'; st.deadline = Date.now() + st.settings.time * 1000; st.cur = { ok: [], tabu: [], pass: [], pts: 0, passes: 0 }; st.guesses = []; st.turnRes = null; nextCard(st); return st; }
         need(st.phase === 'turn' && Date.now() >= st.deadline - 800, 'Süre dolmadı');
         endTurn(st); return st;
       }

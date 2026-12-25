@@ -140,7 +140,7 @@
   function newRoom(hostId, hostName) {
     return {
       v: 1, phase: 'lobby', hostId: hostId,
-      settings: { mode: 'classic', setup: 'manual', turnTime: 0 },
+      settings: { mode: 'classic', setup: 'manual', turnTime: 120 },
       players: [{ id: hostId, name: hostName, color: COLORS[0].key, alive: true, cards: [] }],
       log: [], created: Date.now()
     };

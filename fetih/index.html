@@ -484,7 +484,8 @@ input[type=range]{padding:0;accent-color:var(--gold);flex:1;min-width:120px}
 <script src="q5.js?v=1"></script>
 <script src="q6.js?v=1"></script>
 <script src="../common/fx.js?v=1"></script>
-<script src="engine.js?v=q2"></script>
+<script src="../common/afk.js?v=1"></script>
+<script src="engine.js?v=q3t"></script>
 <script src="../common/account.js?v=2"></script>
 <script src="bot.js"></script>
 <script src="../voice.js"></script>
@@ -586,7 +587,9 @@ function act(action, asId){
   if (!room) return Promise.resolve(false);
   var who = asId || pid;
   var next;
-  try { next = E.apply(room.state, who, action); }
+  var base0 = window.AhbapAFK ? AhbapAFK.back(room.state, pid, action, asId) : room.state;
+  if (base0 !== room.state && !asId) toast('👋 Tekrar hoş geldin! Yerine oynayan bot çekildi.', true);
+  try { next = E.apply(base0, who, action); if (window.AhbapAFK) next = AhbapAFK.after(base0, next, action, asId); }
   catch(err){
     if (asId) return Promise.resolve(false); // bot hamlesi: sessizce geç
     if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
@@ -1242,7 +1245,7 @@ function scheduleAuto(){
   if (cur.bot){
     // botu kurucunun cihazı oynatır; kurucu yoksa 10 sn sonra başka biri devralır
     var d = st.phase === 'play' ? (st.stage === 'attack' ? 700 : 550) : 260;
-    autoTimer = setTimeout(botStep, host ? d : 10000 + Math.random() * 3000);
+    autoTimer = setTimeout(botStep, host || Date.now() - droveAt < 15000 ? d : 10000 + Math.random() * 3000);
     return;
   }
   var lim = (st.settings.turnTime | 0) * 1000;
@@ -1254,7 +1257,7 @@ function scheduleAuto(){
     }, Math.max(0, left) + (host || cur.id === pid ? 300 : 8000 + Math.random() * 3000));
   }
 }
-var botSteps = {};
+var botSteps = {}, droveAt = 0;
 function botStep(){
   var st = room.state; if (!activePhase(st)) return;
   var cur = st.players[st.turn]; if (!cur || !cur.bot) return;
@@ -1266,7 +1269,7 @@ function botStep(){
   if (!a || (botSteps[key] > 90 && st.phase === 'play')) a = st.phase === 'play' ? { type: 'endTurn' } : null;
   if (!a) return;
   act(a, cur.id).then(function(ok){
-    if (ok) return;
+    if (ok){ if (room.state.hostId !== pid) droveAt = Date.now(); return; }
     // geçersiz hamle: turu bitirmeyi dene
     if (st.phase === 'play') act(st.stage === 'occupy' ? { type: 'occupy', n: st.pending ? st.pending.min : 1 } : st.stage === 'reinforce' ? { type: 'place', t: E.territoriesOf(st, st.turn)[0], n: st.reinforcements || 1 } : { type: 'endTurn' }, cur.id);
   });

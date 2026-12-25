@@ -369,12 +369,13 @@ function renderOver(st, mi, force){
 }
 
 // ---------- Otomatik akış: süreler ve botlar ----------
-var nextBotAt = 0, botTalked = {};
+var nextBotAt = 0, botTalked = {}, droveAt = 0;
 function autoTick(){
   if (!room || queue.length || inflight) return;
   var st = room.state; if (st.phase === 'lobby' || st.phase === 'over') return;
   var host = st.hostId === pid, idle = Date.now() - lastChangeAt > 10000 + (myIdx(st) >= 0 ? myIdx(st) * 1500 : 30000);
-  if (!host && !idle) return;
+  if (!host && !idle && Date.now() - droveAt > 15000) return;
+  if (!host) droveAt = Date.now();
   if (st.deadline && Date.now() > st.deadline + (host ? 300 : 4000)){ act({ type: 'timeout' }); return; }
   if (Date.now() < nextBotAt) return;
   for (var i = 0; i < st.players.length; i++){

@@ -20,6 +20,7 @@
   function keyOf(st) { try { return JSON.parse(xor(st.k, ub64(st.key))); } catch (e) { return null; } } // 0 kırmızı, 1 mavi, 2 nötr, 3 bomba
   function members(st, t) { var a = []; st.players.forEach(function (p, i) { if (p.team === t && !p.gone) a.push(i); }); return a; }
   function left(st, t) { var k = keyOf(st), n = 0; k.forEach(function (c, i) { if (c === t && !st.rev[i]) n++; }); return n; }
+  var CLUE_MS = 120000, GUESS_MS = 150000;
   function newRoom(hostId, hostName) { return { game: 'sifre', phase: 'lobby', hostId: hostId, players: [{ id: hostId, name: hostName, color: COLORS[0].key, team: 0 }], settings: { time: 0 }, log: [], kicked: [], score: [0, 0] }; }
   function newBoard(st) {
     var W = words(), pick = shuffle(W.slice()).slice(0, 25);
@@ -28,12 +29,12 @@
     shuffle(key);
     st.k = Math.random().toString(36).slice(2) + Date.now().toString(36);
     st.words = pick; st.key = b64(xor(st.k, JSON.stringify(key))); st.rev = new Array(25).fill(0);
-    st.tt = first; st.clue = null; st.guessesLeft = 0; st.phase = 'clue'; st.winner = null; st.turnAt = Date.now(); st.res = null;
+    st.tt = first; st.clue = null; st.guessesLeft = 0; st.phase = 'clue'; st.winner = null; st.turnAt = Date.now(); st.res = null; st.deadline = Date.now() + CLUE_MS;
     [0, 1].forEach(function (t) { var m = members(st, t); if (st.spy[t] == null || m.indexOf(st.spy[t]) === -1) st.spy[t] = m[rnd(m.length)]; });
     log(st, '🕵️ Yeni tur! ' + TEAMS[first] + ' takım başlıyor (9 kelime).');
   }
   function endGame(st, w, why) {
-    st.phase = 'over'; st.winner = w; st.score[w]++; st.res = why;
+    st.phase = 'over'; st.winner = w; st.score[w]++; st.res = why; st.deadline = null;
     log(st, '🏆 ' + TEAMS[w] + ' takım kazandı! ' + why);
   }
   function apply(state, actorId, a) {
@@ -73,7 +74,7 @@
         need(w3 && !/\s/.test(w3), 'İpucu tek kelime olmalı');
         need(n >= 0 && n <= 9, 'Sayı 0-9 arası');
         need(st.words.every(function (x, k) { return st.rev[k] || norm(x) !== norm(w3); }), 'Masadaki bir kelimeyi ipucu veremezsin');
-        st.clue = { w: w3, n: n, t: st.tt, at: Date.now() }; st.guessesLeft = n === 0 ? 25 : n + 1; st.phase = 'guess'; st.turnAt = Date.now();
+        st.clue = { w: w3, n: n, t: st.tt, at: Date.now() }; st.guessesLeft = n === 0 ? 25 : n + 1; st.phase = 'guess'; st.turnAt = Date.now(); st.deadline = Date.now() + GUESS_MS;
         log(st, '💡 ' + TEAMS[st.tt] + ' şifreci: "' + w3 + '" ' + n); return st;
       }
       case 'guess': {
@@ -84,15 +85,21 @@
         if (kind === 3) { endGame(st, 1 - st.tt, TEAMS[st.tt] + ' takım bombayı buldu 💣'); return st; }
         if (left(st, 0) === 0) { endGame(st, 0, 'Bütün kelimeler bulundu.'); return st; }
         if (left(st, 1) === 0) { endGame(st, 1, 'Bütün kelimeler bulundu.'); return st; }
-        if (kind !== st.tt) { st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); return st; }
-        st.guessesLeft--; if (st.guessesLeft <= 0) { st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); }
+        if (kind !== st.tt) { st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); st.deadline = Date.now() + CLUE_MS; return st; }
+        st.guessesLeft--; if (st.guessesLeft <= 0) { st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); st.deadline = Date.now() + CLUE_MS; }
         return st;
       }
       case 'endTurn': {
         need(st.phase === 'guess' && me !== -1 && st.players[me].team === st.tt, '');
-        log(st, '✋ ' + TEAMS[st.tt] + ' takım pas geçti.'); st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); return st;
+        log(st, '✋ ' + TEAMS[st.tt] + ' takım pas geçti.'); st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); st.deadline = Date.now() + CLUE_MS; return st;
       }
       case 'again': { need(host && st.phase === 'over', ''); st.phase = 'lobby'; return st; }
+      case 'timeout': {
+        need((st.phase === 'clue' || st.phase === 'guess') && st.deadline && Date.now() >= st.deadline - 800, 'Süre dolmadı');
+        if (st.phase === 'clue') { log(st, '⏱ ' + TEAMS[st.tt] + ' şifreci süreyi doldurdu, sıra karşı takımda.'); var mm = members(st, st.tt), kk = mm.indexOf(st.spy[st.tt]); if (mm.length > 1) st.spy[st.tt] = mm[(kk + 1) % mm.length]; }
+        else log(st, '⏱ ' + TEAMS[st.tt] + ' takımın tahmin süresi doldu.');
+        st.tt = 1 - st.tt; st.phase = 'clue'; st.clue = null; st.turnAt = Date.now(); st.deadline = Date.now() + CLUE_MS; return st;
+      }
       case 'quit': case 'kick': {
         var wq = a.type === 'quit' ? me : (a.i | 0);
         if (a.type === 'kick') { need(host && wq !== me, ''); st.kicked.push(st.players[wq].id); }

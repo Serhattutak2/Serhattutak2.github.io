@@ -85,7 +85,9 @@ async function refresh(){ if (!room || inflight || queue.length) return; try { v
 function act(action, asId){
   if (!room) return Promise.resolve(false);
   var who = asId || pid, next;
-  try { next = E.apply(room.state, who, action); }
+  var base0 = window.AhbapAFK ? AhbapAFK.back(room.state, pid, action, asId) : room.state;
+  if (base0 !== room.state && !asId) toast('👋 Tekrar hoş geldin! Yerine oynayan bot çekildi.', true);
+  try { next = E.apply(base0, who, action); if (window.AhbapAFK) next = AhbapAFK.after(base0, next, action, asId); }
   catch(err){
     if (asId) return Promise.resolve(false);
     if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
@@ -725,13 +727,14 @@ function renderWinner(st){
 }
 
 // ---------- Botlar, açık artırma, süre ----------
-var lastBotAt = 0, tradeSeenAt = {};
+var lastBotAt = 0, tradeSeenAt = {}, droveAt = 0;
 function autoTick(){
   if (!room) return;
   var st = room.state; if (st.phase !== 'play') return;
   var mi = myIdx(); if (mi < 0) return;
   var isHost = st.hostId === pid, idle = Date.now() - lastChangeAt;
-  var driver = isHost || idle > 9000;
+  var driver = isHost || idle > 9000 || Date.now() - droveAt < 15000;
+  if (driver && !isHost) droveAt = Date.now();
   var now = Date.now();
   if (st.stage === 'auction' && st.auction){
     var a = st.auction;

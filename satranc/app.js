@@ -2,7 +2,7 @@
 'use strict';
 var E = window.SatrancEngine, ui = { sel: null, promo: null };
 var worker = null, wid = 0, wcb = {};
-try { worker = new Worker('worker.js?v=2'); worker.onmessage = function(e){ var cb = wcb[e.data.id]; delete wcb[e.data.id]; if (cb) cb(e.data.a); }; worker.onerror = function(){ worker = null; }; } catch(e){ worker = null; }
+try { worker = new Worker('worker.js?v=3'); worker.onmessage = function(e){ var cb = wcb[e.data.id]; delete wcb[e.data.id]; if (cb) cb(e.data.a); }; worker.onerror = function(){ worker = null; }; } catch(e){ worker = null; }
 function think(st, i){
   return new Promise(function(res){
     if (worker){ var id = ++wid, done = false; wcb[id] = function(a){ done = true; res(a); };

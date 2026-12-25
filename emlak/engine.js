@@ -121,7 +121,7 @@
   function newRoom(hostId, hostName) {
     return {
       game: 'emlak', v: 1, phase: 'lobby', hostId: hostId,
-      settings: { startMoney: 1500, auction: true, roundLimit: 0, turnTime: 0 },
+      settings: { startMoney: 1500, auction: true, roundLimit: 0, turnTime: 120 },
       players: [{ id: hostId, name: hostName, color: COLORS[0].key, token: TOKENS[0] }],
       log: [], created: Date.now()
     };

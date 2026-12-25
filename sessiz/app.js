@@ -121,7 +121,7 @@ function tick(){
 setInterval(tick, 300);
 setInterval(function(){
   if (!K.room || K.busy()) return; var st = K.room.state;
-  if (st.phase === 'turn' && Date.now() > st.deadline + (st.narr === K.myIdx(st) || st.hostId === K.pid ? 200 : 4000)) K.act({ type: 'timeout' });
+  if ((st.phase === 'turn' || st.phase === 'ready') && st.deadline && Date.now() > st.deadline + (st.narr === K.myIdx(st) || st.hostId === K.pid ? 200 : 4000)) K.act({ type: 'timeout' });
 }, 500);
 function renderLog(st){ var k = st.log.length + ':' + (st.log.length ? st.log[st.log.length - 1].t : 0); if (k === renderLog.k) return; renderLog.k = k; var box = $('log'); box.innerHTML = ''; st.log.slice(-60).reverse().forEach(function(l){ box.appendChild(el('div', { text: l.m })); }); }
 

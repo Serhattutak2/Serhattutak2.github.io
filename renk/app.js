@@ -221,7 +221,7 @@ var nextBotAt = 0;
 setInterval(function(){
   if (!K.room || K.busy()) return;
   var st = K.room.state; if (st.phase === 'lobby' || st.phase === 'over') return;
-  var mi = K.myIdx(st), host = st.hostId === K.pid, idle = Date.now() - K.lastChangeAt > 9000 + (mi >= 0 ? mi * 1500 : 20000);
+  var mi = K.myIdx(st), host = st.hostId === K.pid, idle = Date.now() - (K.droveAt || 0) < 15000 || Date.now() - K.lastChangeAt > 9000 + (mi >= 0 ? mi * 1500 : 20000);
   if (!host && !idle) return;
   if (st.phase === 'roundover'){ if (Date.now() - st.log[st.log.length - 1].t > 16000) K.act({ type: 'nextRound' }); return; }
   if (Date.now() - st.turnAt > E.TURN_MS + (host ? 300 : 4000)){ K.act({ type: 'timeout' }); return; }
