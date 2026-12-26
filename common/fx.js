@@ -107,7 +107,40 @@ function watchModals(){
     var t = null; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ check(m); }, 60); }).observe(m, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true });
   });
 }
-function init(){ watchLobby(); watchModals(); }
+// ---------- Bağlantı şeridi ----------
+var netBar = null, netT = null, wasOff = false;
+function netShow(off){
+  if (!netBar){ netBar = document.createElement('div'); netBar.className = 'netbar'; document.body.appendChild(netBar); }
+  clearTimeout(netT);
+  if (off){ netT = setTimeout(function(){ wasOff = true; netBar.textContent = '📶 Bağlantı koptu, yeniden bağlanıyor… Hamlelerin kaybolmaz.'; netBar.className = 'netbar on off'; }, 1500); }
+  else if (wasOff){ wasOff = false; netBar.textContent = '✅ Tekrar bağlandın'; netBar.className = 'netbar on ok'; netT = setTimeout(function(){ netBar.className = 'netbar'; }, 1800); }
+  else netBar.className = 'netbar';
+}
+function watchNet(){
+  var d = document.getElementById('netDot');
+  if (d) new MutationObserver(function(){ netShow(/danger/.test(d.style.background)); }).observe(d, { attributes: true, attributeFilter: ['style'] });
+  window.addEventListener('offline', function(){ netShow(true); });
+  window.addEventListener('online', function(){ if (!d || !/danger/.test(d.style.background)) netShow(false); });
+}
+var css2 = '.netbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-160%);z-index:70;padding:8px 16px;border-radius:999px;font:800 13px/1.3 system-ui,sans-serif;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .3s;pointer-events:none;max-width:92vw;text-align:center}.netbar.on{transform:translate(-50%,0)}.netbar.off{background:#c0392b}.netbar.ok{background:#27ae60}';
+var s2 = document.createElement('style'); s2.textContent = css2; (document.head || document.documentElement).appendChild(s2);
+function init(){ watchLobby(); watchModals(); watchNet(); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-window.AhbapFX = { confetti: confetti, fanfare: fanfare };
+// ---------- Avatarın üstünde emoji ----------
+var SEATS = '.pcd,.ct-seat,.ct-meplate,.pseat,.bseat,.rk-seat,.seat,.pcard,.pz,.pl .card,.player,.plate,.meplate,.ls';
+function floatAt(name, e){
+  if (RM || !name) return;
+  var best = null, area = 1e12;
+  Array.prototype.forEach.call(document.querySelectorAll(SEATS), function(n){
+    if (!n.offsetParent && getComputedStyle(n).position !== 'fixed') return;
+    var t = n.textContent || ''; if (t.indexOf(name) === -1 && t.indexOf(name.replace(/^Bot /, '')) === -1) return;
+    var r = n.getBoundingClientRect(); if (!r.width || r.width * r.height > area) return; area = r.width * r.height; best = r;
+  });
+  var x = best ? best.left + best.width / 2 : innerWidth / 2, y = best ? best.top + best.height * .55 : innerHeight * .3;
+  var d = document.createElement('div'); d.className = 'fxemo'; d.textContent = e; d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 1900);
+}
+var s3 = document.createElement('style'); s3.textContent = '.fxemo{position:fixed;z-index:65;font-size:46px;line-height:1;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:fxemo 1.9s cubic-bezier(.2,.9,.3,1) forwards}@keyframes fxemo{0%{transform:translate(-50%,-20%) scale(.2);opacity:0}15%{transform:translate(-50%,-70%) scale(1.25);opacity:1}30%{transform:translate(-50%,-80%) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-190%) scale(.9);opacity:0}}body.nudged{animation:nudge .5s ease-in-out 2}@keyframes nudge{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}.tallybox{width:100%;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px;margin-bottom:6px;font-size:13.5px}.tallybox>b{display:block;margin-bottom:4px;color:#ffd166}.tallybox .tl{display:flex;justify-content:space-between;padding:3px 0;border-top:1px dashed rgba(255,255,255,.12)}.tallybox .tl.top{font-weight:900}button.big2{flex:1;min-width:150px;padding:13px 14px;font-size:15px}.emojibar .nudge{border-left:1px solid rgba(255,255,255,.2)!important;margin-left:2px}';
+(document.head || document.documentElement).appendChild(s3);
+window.AhbapFX = { confetti: confetti, fanfare: fanfare, floatAt: floatAt };
 })();

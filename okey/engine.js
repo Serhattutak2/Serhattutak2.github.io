@@ -109,7 +109,7 @@
     var s = (st.dealer + 1) % 4;
     for (var p = 0; p < 4; p++) { var k = (s + p) % 4; setHand(st, k, all.splice(0, p === 0 ? 15 : 14)); }
     setCenter(st, all);
-    st.disc = [[], [], [], []]; st.turn = s; st.step = 'discard'; st.turnAt = Date.now(); st.phase = 'play';
+    st.disc = [[], [], [], []]; st.took = {}; st.turn = s; st.step = 'discard'; st.turnAt = Date.now(); st.phase = 'play';
     st.acted = [false, false, false, false]; st.gost = null; st.last = null; st.handRes = null;
     log(st, '🀄 ' + st.handNo + '. el dağıtıldı. Gösterge: ' + tname(st, st.ind) + ' → okey ' + TC[okeyOf(st.ind).c] + ' ' + okeyOf(st.ind).n + '.');
   }
@@ -140,7 +140,7 @@
   }
   function draw(st, me, fromLeft) {
     var h = hand(st, me), id;
-    if (fromLeft) { var L = st.disc[(me + 3) % 4]; need(L.length, 'Soldan alınacak taş yok'); id = L.pop(); }
+    if (fromLeft) { var L = st.disc[(me + 3) % 4]; need(L.length, 'Soldan alınacak taş yok'); id = L.pop(); st.took = st.took || {}; st.took[me] = (st.took[me] || []).concat([id]).slice(-8); }
     else { var c = center(st); need(c.length, 'Ortada taş kalmadı'); id = c.shift(); setCenter(st, c); }
     h.push(id); setHand(st, me, h); st.step = 'discard'; st.acted[me] = true;
     st.last = { i: me, id: fromLeft ? id : null, t: Date.now(), kind: fromLeft ? 'sol' : 'orta' }; st.drawn = id;

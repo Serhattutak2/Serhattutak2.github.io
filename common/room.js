@@ -55,6 +55,7 @@ window.RoomKit = function(opts){
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'fetih_chat', filter: 'code=eq.' + code }, function(p){ if (p.new) addMsg(p.new); })
       .on('broadcast', { event: 'voice' }, function(m){ if (window.Voice) window.Voice.onMsg(m.payload); })
       .on('broadcast', { event: 'emoji' }, function(m){ var p = m.payload; if (p && EMOJIS.indexOf(p.e) !== -1){ showBubble(String(p.n).slice(0, 16), p.c, p.e); K.sfx && K.sfx('pop'); } })
+      .on('broadcast', { event: 'nudge' }, function(m){ gotNudge(m.payload); })
       .on('broadcast', { event: 'x' }, function(m){ var p = m.payload; if (p && p.k && K.listeners[p.k]) K.listeners[p.k](p.d); })
       .subscribe(function(status){
         if (ch !== K.channel) return;
@@ -78,9 +79,10 @@ window.RoomKit = function(opts){
   async function checkVersion(){
     try {
       var r = await sb.rpc('fetih_ver', { p_code: K.room.code });
-      if (r.error){ refresh(); return; }
+      if (r.error){ setOnline(false); refresh(); return; }
+      setOnline(true);
       if (r.data != null && K.room && r.data > (server ? server.version : 0)) refresh();
-    } catch(e){}
+    } catch(e){ setOnline(false); }
   }
   // Oyuna özel anlık yayın (ör. çizim çizgileri)
   K.send = function(k, d){ if (K.channel) K.channel.send({ type: 'broadcast', event: 'x', payload: { k: k, d: d } }); };
@@ -107,7 +109,7 @@ window.RoomKit = function(opts){
     var who = asId || pid, next, base = K.room.state;
     // uzaklaşıp geri dönen oyuncu: botu bırak, kendisi oynasın
     if (!asId && base.players && action && action.type !== 'timeout' && action.type !== 'qTimeout'){ for (var ri = 0; ri < base.players.length; ri++){ var rp = base.players[ri]; if (rp.id === pid && rp.afk){ base = JSON.parse(JSON.stringify(base)); base.players[ri].bot = false; delete base.players[ri].afk; if (base.afk) delete base.afk[pid]; toast('👋 Tekrar hoş geldin! Yerine oynayan bot çekildi.', true); break; } } }
-    try { next = E.apply(base, who, action); if (action && action.type === 'timeout') next = afkCheck(base, next); else if (action && !asId && next.afk && next.afk[who]){ next.afk = Object.assign({}, next.afk); delete next.afk[who]; } }
+    try { next = E.apply(base, who, action); next = K.tallyAfter(base, next); if (action && action.type === 'timeout') next = afkCheck(base, next); else if (action && !asId && next.afk && next.afk[who]){ next.afk = Object.assign({}, next.afk); delete next.afk[who]; } }
     catch(err){
       if (asId) return Promise.resolve(false);
       if (queue.length || inflight || act._retry){ if (err.message) toast(err.message); return Promise.resolve(false); }
@@ -142,7 +144,7 @@ window.RoomKit = function(opts){
         var pv = K.room.state; K.room = { code: K.room.code, version: fresh.version, state: st }; doRender(pv);
       }
     } catch(e){
-      setOnline(false); toast('Bağlantı zayıf, tekrar deneniyor…');
+      setOnline(false);
       await new Promise(function(res){ setTimeout(res, 1500); });
     } finally { inflight = false; }
     if (queue.length) flush();
@@ -225,6 +227,7 @@ window.RoomKit = function(opts){
   // ---------- Emoji ----------
   var EMOJIS = opts.emojis || ['👍', '😂', '😡', '😱', '🔥', '🤝', '😭', '👑'], lastEmojiAt = 0;
   function showBubble(name, color, e, txt){
+    if (!txt && window.AhbapFX && AhbapFX.floatAt) AhbapFX.floatAt(name, e);
     if (opts.bubble){ try { if (opts.bubble(name, color, e, txt)) return; } catch(err){} }
     var bx = $('bubbles'); if (!bx) return;
     var kids = [ el('span', { class: 'e', text: e }), el('span', { class: 'dot', style: 'background:' + colorHex(color) }), el('b', { text: name }) ];
@@ -234,6 +237,25 @@ window.RoomKit = function(opts){
     while (bx.children.length > 4) bx.firstChild.remove();
   }
   K.showBubble = showBubble;
+  // ---------- Dürtme: sırası gelen oyuncunun telefonu titrer ----------
+  var lastNudge = 0;
+  K.nudge = function(){
+    var st = K.room && K.room.state; if (!st || st.turn == null || !st.players[st.turn]) return toast('Şu an dürtülecek kimse yok', true);
+    var mi = K.myIdx(st), t = st.players[st.turn];
+    if (st.turn === mi) return toast('Sıra zaten sende 🙂', true);
+    if (t.bot) return toast(t.name + ' bot, dürtmeye gerek yok 🤖', true);
+    if (Date.now() - lastNudge < 15000) return toast('Biraz bekle, az önce dürttün', true);
+    lastNudge = Date.now();
+    var me = mi >= 0 ? st.players[mi].name : (K.myName || 'Biri');
+    if (K.channel) K.channel.send({ type: 'broadcast', event: 'nudge', payload: { to: t.id, from: me } });
+    toast('👉 ' + t.name + ' dürtüldü', true); if (window.AhbapFX) AhbapFX.floatAt(t.name, '👉');
+  };
+  function gotNudge(p){
+    if (!p || p.to !== pid) { if (p && window.AhbapFX && K.room){ var tp = K.room.state.players.filter(function(x){ return x.id === p.to; })[0]; if (tp) AhbapFX.floatAt(tp.name, '👉'); } return; }
+    try { navigator.vibrate && navigator.vibrate([120, 80, 120, 80, 240]); } catch(e){}
+    K.sfx && K.sfx('turn'); toast('👉 ' + String(p.from).slice(0, 16) + ' seni dürttü: sıra sende!');
+    document.body.classList.remove('nudged'); void document.body.offsetWidth; document.body.classList.add('nudged');
+  }
   K.initUI = function(){
     var eb = $('emojiBar');
     if (eb) EMOJIS.forEach(function(e){
@@ -245,6 +267,7 @@ window.RoomKit = function(opts){
         eb.classList.add('hidden');
       } }));
     });
+    if (eb) eb.appendChild(el('button', { class: 'nudge', title: 'Sırası geleni dürt', text: '👉', onclick: function(){ eb.classList.add('hidden'); K.nudge(); } }));
     if ($('emojiBtn')) $('emojiBtn').onclick = function(){ eb.classList.toggle('hidden'); };
     if ($('voiceBtn') && window.Voice){
       $('voiceBtn').onclick = function(){ window.Voice.open(); };
@@ -260,12 +283,29 @@ window.RoomKit = function(opts){
     if (K.busy()){ toast('Bir saniye, hamle kaydediliyor…'); return; }
     window.AhbapSwitch.open({ code: K.room.code, version: K.room.version, state: K.room.state, pid: pid, current: GAME });
   };
+  // ---------- Masa skor tablosu: bu odada kim kaç kez kazandı ----------
+  function winnersOf(st){
+    var w = st.winner; if (w == null || w < 0 || !st.players) return [];
+    var teamPl = st.players.filter(function(p){ return p.team === w; });
+    if (st.players.some(function(p){ return p.team != null; }) && (w === 0 || w === 1) && teamPl.length && ['tabu', 'sessiz', 'sifre'].indexOf(st.game) !== -1) return teamPl.map(function(p){ return p.name; });
+    if (Array.isArray(w)) return w.map(function(i){ return st.players[i] && st.players[i].name; }).filter(Boolean);
+    return st.players[w] ? [st.players[w].name] : [];
+  }
+  function addTally(t, st){ t = Object.assign({}, t || {}); winnersOf(st).forEach(function(n){ n = String(n).replace(/^Bot /, '🤖 '); t[n] = (t[n] || 0) + 1; }); return t; }
+  K.tallyAfter = function(prev, next){ if (prev && prev.phase === 'over' && next && next.phase !== 'over'){ next.tally = addTally(prev.tally, prev); } return next; };
+  K.addTally = addTally; window.__ahbapAddTally = addTally;
   K.rematch = function(){ K.act({ type: 'again' }).then(function(ok){ if (ok){ var a = { type: 'start' }; if (K.startExtra){ var x = K.startExtra(); for (var k in x) a[k] = x[k]; } K.act(a); } }); };
   K.overButtons = function(bar, title){
     var st = K.room.state;
+    var t = addTally(st.tally, st), names = Object.keys(t).sort(function(a, b){ return t[b] - t[a]; });
+    if (names.length){
+      var tb = el('div', { class: 'tallybox' }, [ el('b', { text: '🏅 Bu masada kim kaç kez kazandı' }) ]);
+      names.slice(0, 8).forEach(function(n, k){ tb.appendChild(el('div', { class: 'tl' + (k === 0 ? ' top' : '') }, [ el('span', { text: (k === 0 ? '👑 ' : (k + 1) + '. ') + n }), el('b', { text: t[n] + ' 🏆' }) ])); });
+      bar.appendChild(tb);
+    }
     if (st.hostId === pid){
-      bar.appendChild(el('button', { class: 'primary', text: '🔁 Rövanş', onclick: function(){ K.rematch(); } }));
-      bar.appendChild(el('button', { text: '🎲 Başka oyun', onclick: function(){ K.switchGame(); } }));
+      bar.appendChild(el('button', { class: 'primary big2', text: '🔁 Aynı masayla tekrar', onclick: function(){ K.rematch(); } }));
+      bar.appendChild(el('button', { class: 'big2', text: '🎲 Başka oyuna geç', onclick: function(){ K.switchGame(); } }));
       bar.appendChild(el('button', { class: 'small ghost', text: '⚙ Lobiye dön', onclick: function(){ K.act({ type: 'again' }); } }));
     } else {
       bar.appendChild(el('span', { class: 'muted', style: 'font-size:13px;width:100%;text-align:center', text: '👑 Kurucu rövanş ya da başka oyun seçecek, otomatik geçeceksin.' }));
@@ -288,7 +328,7 @@ window.RoomKit = function(opts){
     box.appendChild(l); $('menu').classList.remove('hidden');
   };
   // switch.js'yi kendiliğinden yükle
-  if (!window.AhbapSwitch && !document.querySelector('script[src*="common/switch.js"]')){ var sw = document.createElement('script'); sw.src = '../common/switch.js?v=2'; document.head.appendChild(sw); }
+  if (!window.AhbapSwitch && !document.querySelector('script[src*="common/switch.js"]')){ var sw = document.createElement('script'); sw.src = '../common/switch.js?v=3'; document.head.appendChild(sw); }
 
   // ---------- Ses efektleri ----------
   var soundOn = store('ahbap_sound') !== '0', actx = null;

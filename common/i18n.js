@@ -83,7 +83,7 @@ if (lang !== 'tr'){
   document.documentElement.classList.add('i18n-wait');
   var st = document.createElement('style'); st.textContent = 'html.i18n-wait body{opacity:0}'; document.head.appendChild(st);
   setTimeout(function(){ document.documentElement.classList.remove('i18n-wait'); }, 1500);
-  var V = '?v=3';
+  var V = '?v=4';
   Promise.all([load('i18n/keys.js' + V), lang !== 'en' ? load('i18n/en.js' + V) : null, load('i18n/' + lang + '.js' + V)]).then(function(){
     var D = window.AHBAP_I18N || {};
     if (window.AHBAP_KEYS) build(window.AHBAP_KEYS, D[lang], D.en, window.AHBAP_RX);

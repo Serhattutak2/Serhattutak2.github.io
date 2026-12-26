@@ -105,7 +105,7 @@
     st.h = {}; st.n = {};
     for (var i = 0; i < 4; i++) setHand(st, i, sortHand(d.slice(i * 13, i * 13 + 13)));
     st.chooser = (st.handNo - 1) % 4; st.turn = st.chooser; st.turnAt = Date.now();
-    st.phase = 'choose'; st.contract = null; st.trump = null; st.trick = []; st.lastTrick = null; st.tricksDone = 0;
+    st.phase = 'choose'; st.contract = null; st.trump = null; st.trick = []; st.lastTrick = null; st.tricksDone = 0; st.played = []; st.void = {};
     st.heartsBroken = false; st.trumpBroken = false; st.handPts = [0, 0, 0, 0]; st.handRes = null;
     log(st, '🂠 ' + st.handNo + '. el. Seçim ' + st.players[st.chooser].name + '\'da.');
   }
@@ -130,6 +130,8 @@
     var h = hand(st, me); h.splice(h.indexOf(c), 1); setHand(st, me, h);
     if (suit(c) === 'H') st.heartsBroken = true;
     if (st.contract === 'koz' && suit(c) === st.trump) st.trumpBroken = true;
+    if (st.trick.length && suit(c) !== suit(st.trick[0].c)) { st.void = st.void || {}; st.void[me] = st.void[me] || {}; st.void[me][suit(st.trick[0].c)] = 1; }
+    st.played = (st.played || []).concat([c]);
     st.trick.push({ i: me, c: c }); st.lastPlay = { i: me, c: c, t: Date.now() };
     if (st.trick.length === 4) {
       var w = trickWinner(st, st.trick), p = trickPen(st, st.trick, st.tricksDone);

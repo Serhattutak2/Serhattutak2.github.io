@@ -17,6 +17,7 @@
     if (k === 'soniki') return h.filter(function (c) { return E.rv(c) >= 10; }).length * .4;
     return 5;
   }
+  function higherLeft(st, c, h) { var s = E.suit(c), r = E.rv(c), gone = (st.played || []).concat(h), n = 0; for (var q = r + 1; q <= 12; q++) if (!gone.some(function (x) { return E.suit(x) === s && E.rv(x) === q; })) n++; return n; }
   function decide(st, i) {
     if (st.turn !== i) return null;
     var h = E.hand(st, i);
@@ -31,13 +32,17 @@
     var L = E.legal(st, i), tr = st.trick, koz = st.contract === 'koz';
     var asc = L.slice().sort(function (a, b) { return E.rv(a) - E.rv(b); });
     if (koz) {
-      if (!tr.length) { var aces = L.filter(function (c) { return E.rv(c) === 12; }); return { type: 'play', c: aces[0] || asc[0] }; }
+      if (!tr.length) { var ms = L.filter(function (c) { return higherLeft(st, c, h) === 0; }).sort(function (a, b) { return (E.suit(b) === st.trump) - (E.suit(a) === st.trump); }); return { type: 'play', c: ms[0] || asc[0] }; }
       var wins = L.filter(function (c) { return E.trickWinner(st, tr.concat([{ i: i, c: c }])) === i; });
       if (wins.length) return { type: 'play', c: wins.sort(function (a, b) { return E.rv(a) - E.rv(b); })[tr.length === 3 ? 0 : wins.length - 1] };
       return { type: 'play', c: asc[0] };
     }
     // ceza: el almamaya çalış, ceza kartını başkasına yıkıştır
-    if (!tr.length) return { type: 'play', c: asc.filter(function (c) { return !E.isPenCard(st, c); })[0] || asc[0] };
+    if (!tr.length) {
+      // ceza: önünde daha büyük kart çok olan (almayacağı kesin) küçük kartla başla
+      var safe = L.filter(function (c) { return !E.isPenCard(st, c); }).sort(function (a, b) { return higherLeft(st, b, h) - higherLeft(st, a, h) || E.rv(a) - E.rv(b); });
+      return { type: 'play', c: safe[0] || asc[0] };
+    }
     var lose = L.filter(function (c) { return E.trickWinner(st, tr.concat([{ i: i, c: c }])) !== i; });
     if (lose.length) {
       var pen = lose.filter(function (c) { return E.isPenCard(st, c); });

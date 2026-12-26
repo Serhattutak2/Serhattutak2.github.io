@@ -49,6 +49,7 @@ async function switchTo(o, g){
   humans.forEach(function(p){ if (p.id === host.id) return; try { ns = E.apply(ns, p.id, { type: 'join', name: p.name }); } catch(e){ skipped.push(p.name); } });
   if (!ns.game && g.id !== 'fetih') ns.game = g.id;
   ns.from = o.current; ns.switchedAt = Date.now();
+  try { ns.tally = o.state.phase === 'over' && window.__ahbapAddTally ? window.__ahbapAddTally(o.state.tally, o.state) : (o.state.tally || undefined); } catch(e){}
   var sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
   var r = await sb.rpc('fetih_save', { p_code: o.code, p_version: o.version, p_state: ns });
   if (r.error) throw r.error;

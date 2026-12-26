@@ -74,7 +74,7 @@
     st.h = {}; st.n = {};
     for (var i = 0; i < 4; i++) setHand(st, i, sortHand(d.slice(i * 13, i * 13 + 13)));
     st.bids = [null, null, null, null]; st.passed = [false, false, false, false];
-    st.high = null; st.trump = null; st.broken = false; st.trick = []; st.lastTrick = null;
+    st.high = null; st.trump = null; st.broken = false; st.trick = []; st.lastTrick = null; st.played = []; st.void = {};
     st.tricks = [0, 0, 0, 0]; st.turn = (st.dealer + 1) % 4; st.turnAt = Date.now(); st.phase = 'bid'; st.handRes = null;
     log(st, '🂠 ' + st.handNo + '. el dağıtıldı. İhale ' + st.players[st.turn].name + '\'dan başlıyor.');
   }
@@ -105,6 +105,8 @@
     var L = legal(st, me); need(L.indexOf(c) !== -1, st.trick.length ? 'Bu kart oynanamaz (renge uy / yükselt / koz at)' : 'Koz açılmadan kozla başlanmaz');
     var h = hand(st, me); h.splice(h.indexOf(c), 1); setHand(st, me, h);
     if (suit(c) === st.trump && !st.broken) { st.broken = true; if (st.trick.length) log(st, '♠ Koz açıldı!'); }
+    if (st.trick.length && suit(c) !== suit(st.trick[0].c)) { st.void = st.void || {}; st.void[me] = st.void[me] || {}; st.void[me][suit(st.trick[0].c)] = 1; }
+    st.played = (st.played || []).concat([c]);
     st.trick.push({ i: me, c: c }); st.lastPlay = { i: me, c: c, t: Date.now() };
     if (st.trick.length === 4) {
       var w = trickWinner(st, st.trick); st.tricks[w]++;

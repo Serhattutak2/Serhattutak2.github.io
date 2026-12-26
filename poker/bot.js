@@ -6,7 +6,7 @@
     var deck = []; E.RANKS.forEach(function (r) { E.SUITS.forEach(function (s) { if (!used[r + s]) deck.push(r + s); }); });
     var win = 0, t0 = Date.now(), n = 0;
     for (var it = 0; it < iters; it++) {
-      if ((it & 15) === 0 && Date.now() - t0 > 60) break;
+      if ((it & 7) === 0 && Date.now() - t0 > 28) break;
       for (var k = deck.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var x = deck[k]; deck[k] = deck[j]; deck[j] = x; }
       var p = 0, bd = board.concat(deck.slice(0, 5 - board.length)); p = 5 - board.length;
       var me = E.best(hole.concat(bd)), ok = 1;

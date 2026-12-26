@@ -19,6 +19,9 @@
     });
     return { tricks: bestV, trump: best };
   }
+  // hafıza: oynanmış kartlar ve elimdekiler dışında bu renkte daha büyük kart kaldı mı?
+  function master(st, c, h) { var s = E.suit(c), r = E.rv(c), gone = (st.played || []).concat(h); for (var k = r + 1; k <= 12; k++) { var hi = E.RANKS ? E.RANKS[k] : null; var ok = gone.some(function (x) { return E.suit(x) === s && E.rv(x) === k; }); if (!ok) return false; } return true; }
+  function oppVoid(st, i, s) { var v = st.void || {}; for (var k = 0; k < 4; k++) if (k !== i && (!st.settings || st.settings.mode !== 'esli' || E.side(st, k) !== E.side(st, i)) && v[k] && v[k][s]) return true; return false; }
   function decide(st, i) {
     if (st.turn !== i) return null;
     var h = E.hand(st, i), pair = st.settings.mode === 'esli';
@@ -34,8 +37,10 @@
     var L = E.legal(st, i), tr = st.trick;
     var low = function (arr) { return arr.slice().sort(function (a, b) { return E.rv(a) - E.rv(b) || (E.suit(a) === st.trump) - (E.suit(b) === st.trump); })[0]; };
     if (!tr.length) {
-      var aces = L.filter(function (c) { return E.rv(c) === 12 && E.suit(c) !== st.trump; });
-      if (aces.length) return { type: 'play', c: aces[0] };
+      var aces = L.filter(function (c) { return E.suit(c) !== st.trump && master(st, c, h) && !oppVoid(st, i, E.suit(c)); });
+      if (aces.length) return { type: 'play', c: aces.sort(function (a, b) { return E.rv(b) - E.rv(a); })[0] };
+      var tm = L.filter(function (c) { return E.suit(c) === st.trump && master(st, c, h); });
+      if (tm.length && E.side(st, st.bidder) === E.side(st, i) && st.broken) return { type: 'play', c: tm[0] };
       var trumps = L.filter(function (c) { return E.suit(c) === st.trump; });
       var myS = E.side(st, i);
       var bidSide = E.side(st, st.bidder) === myS;
@@ -44,6 +49,8 @@
       return { type: 'play', c: low(non.length ? non : L) };
     }
     var cur = E.trickWinner(st, tr), partnerWins = pair && E.side(st, cur) === E.side(st, i);
+    var curCard = tr.filter(function (x) { return x.i === cur; })[0];
+    if (partnerWins && curCard && (master(st, curCard.c, h) || tr.length === 3)) return { type: 'play', c: low(L) };
     var wins = L.filter(function (c) { return E.trickWinner(st, tr.concat([{ i: i, c: c }])) === i; });
     if (wins.length && !(partnerWins && tr.length >= 2)) {
       if (tr.length === 3) return { type: 'play', c: low(wins) };
