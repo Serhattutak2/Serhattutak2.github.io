@@ -21,7 +21,70 @@
     took.forEach(function (x) { var w = E.val(st, x); if (w.c === v.c && Math.abs(w.n - v.n) <= 2) d += 2; else if (w.n === v.n) d += 1.4; });
     return d;
   }
+  var MEMO = { n: 0 };
+  // el değerlendirmesi: perlerdeki taşlar 10, yarım perler 4/2.5, okey 10; çift dizilimi de hesaba katılır
+  function evalHand(st, ids) {
+    var C = [], j = 0, i, c;
+    for (c = 0; c < 4; c++) { C.push([]); for (i = 0; i <= 14; i++) C[c].push(0); }
+    ids.forEach(function (id) { if (E.isJoker(st, id)) j++; else { var v = E.val(st, id); C[v.c][v.n]++; } });
+    var memo = MEMO; if (MEMO.n > 200000) { MEMO = memo = { n: 0 }; }
+    function key(jj) { var k = jj + ':'; for (var a = 0; a < 4; a++) k += C[a].slice(1, 14).join('') + '|'; return k; }
+    function rec(jj) {
+      var cc = -1, nn = 0;
+      for (var a = 0; a < 4 && cc < 0; a++) for (var b = 1; b <= 13; b++) if (C[a][b]) { cc = a; nn = b; break; }
+      if (cc < 0) return jj * 10;
+      var k = key(jj); if (memo[k] != null) return memo[k];
+      var best, r, x;
+      C[cc][nn]--;
+      best = rec(jj); // tek kalsın
+      // seri: nn, nn+1, ... (13'ten sonra 1 gelebilir)
+      var used = [], jUsed = 0;
+      for (var len = 2; len <= 13; len++) {
+        var m = nn + len - 1; if (m > 14) break;
+        var mm = m === 14 ? 1 : m;
+        if (m === 14 && nn === 1) break;
+        if (C[cc][mm]) { C[cc][mm]--; used.push(mm); } else if (jUsed < jj) { jUsed++; used.push(-1); } else break;
+        var real = used.filter(function (q) { return q > 0; }).length;
+        if (len >= 3) { r = rec(jj - jUsed) + 10 * len; if (r > best) best = r; }
+        else if (real) { r = rec(jj - jUsed) + 4; if (r > best) best = r; }
+      }
+      used.forEach(function (q) { if (q > 0) C[cc][q]++; });
+      // boşluklu yarım seri (nn, nn+2)
+      if (nn + 2 <= 13 && C[cc][nn + 2]) { C[cc][nn + 2]--; r = rec(jj) + 2.5; if (r > best) best = r; C[cc][nn + 2]++; }
+      // aynı sayı farklı renk
+      var oth = [0, 1, 2, 3].filter(function (q) { return q !== cc && C[q][nn]; });
+      for (var mask = 1; mask < (1 << oth.length); mask++) {
+        var pick = oth.filter(function (q, t) { return mask & (1 << t); });
+        pick.forEach(function (q) { C[q][nn]--; });
+        var size = pick.length + 1;
+        if (size >= 3) { r = rec(jj) + 10 * size; if (r > best) best = r; }
+        else { r = rec(jj) + 4; if (r > best) best = r; for (x = 1; x <= jj && size + x <= 4; x++) { if (size + x >= 3) { r = rec(jj - x) + 10 * (size + x); if (r > best) best = r; } } }
+        pick.forEach(function (q) { C[q][nn]++; });
+      }
+      // tek taş + okey ile üçlü
+      if (jj >= 2) { r = rec(jj - 2) + 30; if (r > best) best = r; }
+      C[cc][nn]++;
+      memo[k] = best; memo.n++; return best;
+    }
+    var meld = rec(j);
+    var pairs = pairCount(st, ids) * 20 + j * 12;
+    return Math.max(meld, pairs);
+  }
   function pickDiscard(st, h, i) {
+    var best = null, bs = -1e9, seen = {};
+    h.forEach(function (id) {
+      if (E.isJoker(st, id)) return;
+      var v = E.val(st, id), k = v.c + ':' + v.n;
+      if (seen[k] != null) return; seen[k] = 1;
+      var s = evalHand(st, h.filter(function (x) { return x !== id; }));
+      s -= Math.max(0, danger(st, i, id)) * 1.2;
+      s += (v.n === 1 || v.n === 13 ? 0 : -0.2) + Math.random() * .1; // uç taşlar daha az işe yarar
+      if (s > bs) { bs = s; best = id; }
+    });
+    return best == null ? h[h.length - 1] : best;
+  }
+  function bestAfter(st, h, i) { var d = pickDiscard(st, h, i); return evalHand(st, h.filter(function (x) { return x !== d; })); }
+  function pickDiscardOld(st, h, i) {
     var best = null, bs = 1e9, pairMode = pairCount(st, h) >= 5;
     h.forEach(function (id) {
       if (E.isJoker(st, id)) return;
@@ -42,8 +105,7 @@
         var h2 = h.concat([top]);
         if (E.isJoker(st, top)) return { type: 'drawLeft' };
         for (var k = 0; k < h2.length; k++) if (h2[k] !== top && E.canFinishWith(st, h2, h2[k])) return { type: 'drawLeft' };
-        if (score(st, h2, top) >= 3) return { type: 'drawLeft' };
-        if (pairCount(st, h) >= 5 && h.some(function (x) { return same(st, x, top); }) && pairCount(st, h2) > pairCount(st, h)) return { type: 'drawLeft' };
+        if (bestAfter(st, h2, i) - evalHand(st, h) >= 4) return { type: 'drawLeft' };
       }
       return { type: 'drawCenter' };
     }

@@ -20,6 +20,9 @@ var lang = detect();
 var base = (function(){ var s = document.currentScript && document.currentScript.src; return s ? s.replace(/common\/i18n\.js.*$/, '') : '../'; })();
 var I = window.AhbapI18n = { lang: lang, LANGS: LANGS, ready: false, map: null, cache: new Map() };
 document.documentElement.lang = lang === 'zt' ? 'zh-Hant' : lang === 'zh' ? 'zh-Hans' : lang;
+if (lang === 'ar'){ // Arapça: oyun tahtaları soldan sağa kalsın, metinler kendi yönünde aksın
+  try { var st = document.createElement('style'); st.textContent = 'body,p,div,span,button,li,label,h1,h2,h3,h4,td,th,a,b,small,input,textarea{unicode-bidi:plaintext}input,textarea{text-align:start}'; (document.head || document.documentElement).appendChild(st); } catch(e){}
+}
 
 I.set = function(k){ store('ahbap_lang', k); location.reload(); };
 I.exact = function(s){ if (lang === 'tr' || !I.map || typeof s !== 'string') return s; var v = I.map.get(s.trim()); return v == null ? s : v; };
@@ -83,7 +86,7 @@ if (lang !== 'tr'){
   document.documentElement.classList.add('i18n-wait');
   var st = document.createElement('style'); st.textContent = 'html.i18n-wait body{opacity:0}'; document.head.appendChild(st);
   setTimeout(function(){ document.documentElement.classList.remove('i18n-wait'); }, 1500);
-  var V = '?v=4';
+  var V = '?v=5';
   Promise.all([load('i18n/keys.js' + V), lang !== 'en' ? load('i18n/en.js' + V) : null, load('i18n/' + lang + '.js' + V)]).then(function(){
     var D = window.AHBAP_I18N || {};
     if (window.AHBAP_KEYS) build(window.AHBAP_KEYS, D[lang], D.en, window.AHBAP_RX);
